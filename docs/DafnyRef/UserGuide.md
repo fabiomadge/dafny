@@ -1786,6 +1786,36 @@ Detailed description of the `dafny build` and `dafny run` commands and
 the `--input` option (needed when `dafny run` has more than one input file)
 is contained [in the section on command-line structure](#command-line).
 
+#### 13.8.2.1. Equality of extern types {#sec-extern-equality}
+
+The verifier treats two values of a [reference type](#sec-reference-types) as
+equal only if they are the same object, and relies on this wherever such values
+are compared: with `==`, inside collections, tuples and datatypes, and in
+generic code. Compiled code makes most of these comparisons with the objects'
+own equality methods, which must therefore compare by identity. Otherwise, a
+compiled program can contradict what was verified: for example, a set of two
+objects that were proved distinct can have only one element at run time. Dafny
+does not check this. Depending on the target, an external class must:
+
+- C#: keep the `Equals` and `==` of `object`;
+- Java: keep the `equals` of `Object`;
+- Python: keep the `__eq__` of `object`;
+- JavaScript: implement `equals` as identity, since the runtime compares
+  objects with it;
+- Go: implement `EqualsGeneric` as identity, since the runtime compares
+  objects that lack it structurally.
+
+In Rust, objects are always compared by identity. In C#, Java and Python, the
+hash (`GetHashCode`, `hashCode`, `__hash__`) must not depend on mutable state
+either, or a mutated object is no longer found in a set that contains it.
+
+For values that should be compared structurally, use a `datatype` or, if the
+type must be implemented externally, an abstract type `type {:extern} T(==)`.
+The verifier assumes only that functions give equal results for equal arguments
+of such a type, so a structural target equality is sound for it, provided every
+`{:extern}` function satisfies this and external code never changes the state
+that equality compares.
+
 ### 13.8.3. Replaceable modules
 To enable easily customising runtime behavior across an entire Dafny program, Dafny has placeholder modules. Here follows an example:
 
