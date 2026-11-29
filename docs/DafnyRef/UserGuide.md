@@ -1786,6 +1786,40 @@ Detailed description of the `dafny build` and `dafny run` commands and
 the `--input` option (needed when `dafny run` has more than one input file)
 is contained [in the section on command-line structure](#command-line).
 
+#### 13.8.2.1. Equality of extern types {#sec-extern-equality}
+
+The verifier treats two values of a [reference type](#sec-reference-types) as
+equal only if they are the same object, and relies on this wherever such values
+are compared: with `==`, inside collections, tuples and datatypes, and in
+generic code. Compiled code makes most of these comparisons with the objects'
+own equality methods, which must therefore compare by identity. Otherwise, a
+compiled program can contradict what was verified: for example, a set of two
+objects that were proved distinct can have only one element at run time. Dafny
+does not check this. Depending on the target, an external class must:
+
+- C#: keep the `Equals` and `==` of `object`, not implement `IEquatable<T>`,
+  and not base `GetHashCode` on mutable state;
+- Java: keep the `equals` of `Object`, and not base `hashCode` on mutable
+  state;
+- Python: keep the `__eq__` of `object`, and not base `__hash__` on mutable
+  state;
+- JavaScript: implement `equals` as identity, since the runtime compares
+  objects with it;
+- Go: implement `EqualsGeneric` as identity, since the runtime compares
+  objects that lack it structurally.
+
+In Rust, objects are always compared by identity. A target class that does not
+meet these requirements, such as a library class with structural equality, can
+still be used through a wrapper class that meets them and delegates to it.
+
+For values that should be compared structurally, use a `datatype` or, if the
+type must be implemented externally, an abstract type `type {:extern} T(==)`.
+The verifier knows nothing about which values of such a type are equal, so a
+structural target equality is sound for it, provided it is an equivalence
+relation, equal values have equal hashes, every `{:extern}` function gives equal
+results for equal arguments, and external code never changes the state that
+equality compares.
+
 ### 13.8.3. Replaceable modules
 To enable easily customising runtime behavior across an entire Dafny program, Dafny has placeholder modules. Here follows an example:
 
