@@ -11,12 +11,12 @@
 // RUN: cp -r %S/SequenceRace-java %S/java/src/jmh/java
 
 // Note the intentional ">" as opposed to ">>", so we can check just the benchmark run output.
-// RUN: %S/java/gradlew jmh -p %S/java > "%t"
+// RUN: %S/java/gradlew jmh -p %S/java -PdafnyRuntimeJar=%repositoryRoot/Binaries/DafnyRuntime.jar > "%t"
 // RUN: %OutputCheck --file-to-check "%t" "%s"
 
 // Verify the benchmark actually ran and did not hit any exceptions.
 // CHECK: # Benchmark: _System.SequenceRace.LazyRace
-// CHECK-NOT: <failure>
+// RUN: ! grep "<failure>" "%t"
 // Verify the teardown is only run once per iteration
 // CHECK: Iteration   1: That's all folks!
 // CHECK: Iteration   2: That's all folks!
