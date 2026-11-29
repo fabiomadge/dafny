@@ -5,7 +5,7 @@
 // RUN: %exits-with 3 %baredafny translate cs %args "%s" --plugin:DafnyBenchmarkingPlugin.dll > "%t"
 // RUN: %diff "%s.expect" "%t"
 
-// RUN: %baredafny translate java %args "%s" --plugin:DafnyBenchmarkingPlugin.dll
+// RUN: %baredafny translate java %args --include-runtime "%s" --plugin:DafnyBenchmarkingPlugin.dll
 // RUN: rm -rf %S/java/src/jmh
 // RUN: mkdir -p %S/java/src/jmh
 // RUN: cp -r %S/SequenceRace-java %S/java/src/jmh/java
@@ -16,7 +16,7 @@
 
 // Verify the benchmark actually ran and did not hit any exceptions.
 // CHECK: # Benchmark: _System.SequenceRace.LazyRace
-// CHECK-NOT: <failure>
+// RUN: ! grep "<failure>" "%t"
 // Verify the teardown is only run once per iteration
 // CHECK: Iteration   1: That's all folks!
 // CHECK: Iteration   2: That's all folks!
