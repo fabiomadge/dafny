@@ -421,7 +421,7 @@ public record IdeState(
     var hitErrorLimit = previousView?.HitErrorLimit ?? false;
 
     var internalErrorDiagnostic = new Diagnostic {
-      Message = boogieException.Exception.Message,
+      Message = ErrorReporterExtensions.WithSolverErrors(boogieException.Exception),
       Severity = DiagnosticSeverity.Error,
       Range = range
     };

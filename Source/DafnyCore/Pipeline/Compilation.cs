@@ -603,6 +603,9 @@ public class Compilation : IDisposable {
 
     var outcomeError = ReportOutcome(options, outcome, name, token, timeLimit, result.CounterExamples);
     if (outcomeError != null) {
+      foreach (var solverError in ErrorReporterExtensions.DescribeSolverErrors(result.SolverErrors)) {
+        outcomeError.AddAuxInfo(outcomeError.Tok, solverError, ErrorReporterExtensions.RelatedMessageCategory);
+      }
       errorReporter.ReportBoogieError(outcomeError, null, false);
     }
   }
