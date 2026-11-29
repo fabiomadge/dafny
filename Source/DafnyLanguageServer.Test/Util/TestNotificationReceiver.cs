@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
+using System.Threading.Channels;
 using System.Threading.Tasks;
 using Microsoft.Boogie;
 using Microsoft.Extensions.Logging;
@@ -16,7 +17,7 @@ namespace Microsoft.Dafny.LanguageServer.IntegrationTest.Util {
   /// <typeparam name="TNotification">The type of the notifications sent by the language server.</typeparam>
   public class TestNotificationReceiver<TNotification> {
 
-    private readonly AsyncQueue<TNotification> notifications = new();
+    private readonly Channel<TNotification> notifications = Channel.CreateUnbounded<TNotification>();
     private readonly List<TNotification> notificationHistory = [];
     private readonly ILogger logger;
 
@@ -30,11 +31,11 @@ namespace Microsoft.Dafny.LanguageServer.IntegrationTest.Util {
 
       lock (this) {
         notificationHistory.Add(request);
-        notifications.Enqueue(request);
+        notifications.Writer.TryWrite(request);
       }
     }
 
-    public bool HasPendingNotifications => notifications.Size != 0;
+    public bool HasPendingNotifications => notifications.Reader.Count != 0;
 
     public IReadOnlyList<TNotification> History => notificationHistory;
 
@@ -44,8 +45,7 @@ namespace Microsoft.Dafny.LanguageServer.IntegrationTest.Util {
 
     public TNotification? GetLatestAndClearQueue(Func<TNotification, bool> predicate) {
       lock (this) {
-        while (notifications.Size > 0) {
-          _ = notifications.Dequeue();
+        while (notifications.Reader.TryRead(out _)) {
         }
 
         return History.LastOrDefault(predicate);
@@ -55,7 +55,7 @@ namespace Microsoft.Dafny.LanguageServer.IntegrationTest.Util {
     public async Task<TNotification> AwaitNextNotificationAsync(CancellationToken cancellationToken) {
       var start = DateTime.Now;
       try {
-        return await notifications.Dequeue().WaitAsync(cancellationToken);
+        return await notifications.Reader.ReadAsync(cancellationToken);
       } catch (OperationCanceledException) {
         var last = History.Any() ? History[^1].Stringify() : "none";
         logger.LogInformation($"Waited for {(DateTime.Now - start).Seconds} seconds for new notification.\n" +

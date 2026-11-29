@@ -10,6 +10,7 @@ using System.Linq;
 using System.Reactive;
 using System.Reactive.Subjects;
 using System.Threading;
+using System.Threading.Channels;
 using System.Threading.Tasks;
 using Microsoft.Boogie;
 using Microsoft.Dafny.Compilers;
@@ -104,7 +105,7 @@ public class Compilation : IDisposable {
     cancellationSource = new();
     cancellationSource.Token.Register(() => started.TrySetCanceled(cancellationSource.Token));
 
-    verificationTickets.Enqueue(Unit.Default);
+    verificationTickets.Writer.TryWrite(Unit.Default);
 
     RootFiles = DetermineRootFiles();
     ParsedProgram = ParseAsync();
@@ -297,7 +298,7 @@ public class Compilation : IDisposable {
   }
 
   // When verifying a symbol, a ticket must be acquired before the SMT part of verification may start.
-  private readonly AsyncQueue<Unit> verificationTickets = new();
+  private readonly Channel<Unit> verificationTickets = Channel.CreateUnbounded<Unit>();
   public async Task<bool> VerifyLocation(FilePosition verifiableLocation, Func<IVerificationTask, bool>? taskFilter = null,
     int? randomSeed = null,
     bool onlyPrepareVerificationForGutterTests = false) {
@@ -362,7 +363,7 @@ public class Compilation : IDisposable {
     ResolutionResult resolution, Func<IVerificationTask, bool> taskFilter, int? randomSeed) {
     try {
 
-      var ticket = verificationTickets.Dequeue();
+      var ticket = verificationTickets.Reader.ReadAsync().AsTask();
       var containingModule = canVerify.ContainingModule;
 
       IReadOnlyDictionary<ICanVerify, IReadOnlyList<IVerificationTask>> tasksForModule;
@@ -426,7 +427,7 @@ public class Compilation : IDisposable {
 
     }
     finally {
-      verificationTickets.Enqueue(Unit.Default);
+      verificationTickets.Writer.TryWrite(Unit.Default);
     }
   }
 
