@@ -66,6 +66,9 @@ namespace Microsoft.Dafny.Compilers {
     private ModuleDefinition CurrentModule;
     private ConcreteSyntaxTree RootImportWriter;
     private ConcreteSyntaxTree RootImportDummyWriter;
+    private ConcreteSyntaxTree ModuleInitWriter;
+    private readonly SortedDictionary<string, TopLevelDecl> UsedClassTypes = new(StringComparer.Ordinal);
+    private readonly HashSet<TopLevelDecl> EmittedClasses = new();
 
     private string MainModuleName;
     private static List<Import> StandardImports = [
@@ -209,6 +212,7 @@ namespace Microsoft.Dafny.Compilers {
       string libraryName /*?*/, Attributes moduleAttributes, ConcreteSyntaxTree wr) {
       if (isDefault) {
         // Fold the default module into the main module
+        ModuleInitWriter = wr.Fork();
         return wr;
       }
 
@@ -226,6 +230,7 @@ namespace Microsoft.Dafny.Compilers {
       var filename = string.Format("{0}/{0}.go", import.Path);
       var w = wr.NewFile(filename);
       EmitModuleHeader(w);
+      ModuleInitWriter = w.Fork();
 
       import.Path = goModuleName + import.Path;
       AddImport(module, import);
@@ -273,8 +278,38 @@ namespace Microsoft.Dafny.Compilers {
     }
 
     protected override void FinishModule() {
+      var externClassTypes = UsedClassTypes.Where(t => !EmittedClasses.Contains(t.Value)).Select(t => t.Key).ToList();
+      if (externClassTypes.Count != 0) {
+        var wInit = ModuleInitWriter.NewBlock("func init()");
+        foreach (var type in externClassTypes) {
+          wInit.WriteLine($"{HelperModulePrefix}RegisterReferenceType(({type})(nil))");
+        }
+      }
+      UsedClassTypes.Clear();
+      ModuleInitWriter = null;
       CurrentModule = null;
       ModuleName = MainModuleName;
+    }
+
+    public override void EmitExpr(Expression expr, bool inLetExprBody, ConcreteSyntaxTree wr, ConcreteSyntaxTree wStmts) {
+      // A static receiver's class need not have a Go type
+      if (ModuleInitWriter != null && expr is not StaticReceiverExpr) {
+        RecordClassTypes(expr.Type, wr);
+      }
+      base.EmitExpr(expr, inLetExprBody, wr, wStmts);
+    }
+
+    private void RecordClassTypes(Type type, ConcreteSyntaxTree wr) {
+      if (type is null or TypeProxy) {
+        return;
+      }
+      type = DatatypeWrapperEraser.SimplifyType(Options, type);
+      if (type is UserDefinedType { ResolvedClass: ClassDecl and not ArrayClassDecl } udt) {
+        UsedClassTypes[TypeName(udt, wr, null)] = udt.ResolvedClass;
+      }
+      foreach (var typeArg in type.TypeArgs) {
+        RecordClassTypes(typeArg, wr);
+      }
     }
 
     private void AddImport(ModuleDefinition module, Import import) {
@@ -383,6 +418,11 @@ namespace Microsoft.Dafny.Compilers {
       // }
       //
       var name = Capitalize(IdName(classContext));
+      // The Go file supplied for an extern module replaces what is emitted for it,
+      // except for the runtime's own module
+      if (CurrentModule == null || !CurrentModule.IsExtern(Options) || ModuleName == "dafny") {
+        EmittedClasses.Add(classContext);
+      }
 
       var w = CreateDescribedSection("class {0}", wr, name);
 

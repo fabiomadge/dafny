@@ -43,10 +43,20 @@ type EqualsGeneric interface {
 	EqualsGeneric(other interface{}) bool
 }
 
+var referenceTypes = map[refl.Type]bool{}
+
+// RegisterReferenceType makes AreEqual compare values of ptr's type, a class
+// type implemented outside Dafny, by identity: Go does not allow declaring an
+// EqualsGeneric method on another package's type. It must only be called
+// during package initialization.
+func RegisterReferenceType(ptr interface{}) {
+	referenceTypes[refl.TypeOf(ptr)] = true
+}
+
 // AreEqual compares two values for equality in a generic way.  Besides the
 // refl.DeepEqual logic (to which this method defers as a last resort), the
-// values are handled intelligently if their type is refl.Value or any type that
-// implements the EqualsGeneric interface.
+// values are handled intelligently if their type is refl.Value, any type that
+// implements the EqualsGeneric interface, or a registered reference type.
 func AreEqual(x, y interface{}) bool {
 	if IsDafnyNull(x) {
 		return IsDafnyNull(y)
@@ -64,6 +74,9 @@ func AreEqual(x, y interface{}) bool {
 	case EqualsGeneric:
 		return x.EqualsGeneric(y)
 	default:
+		if referenceTypes[refl.TypeOf(x)] {
+			return x == y
+		}
 		return refl.DeepEqual(x, y)
 	}
 }
