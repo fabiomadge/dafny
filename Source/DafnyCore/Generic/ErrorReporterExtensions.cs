@@ -1,7 +1,9 @@
 #nullable enable
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using DafnyCore;
+using Microsoft.Boogie;
 using VCGeneration;
 
 namespace Microsoft.Dafny;
@@ -42,7 +44,31 @@ public static class ErrorReporterExtensions {
   }
 
   private const string RelatedLocationCategory = "Related location";
-  private const string RelatedMessageCategory = "Related message";
+  public const string RelatedMessageCategory = "Related message";
+
+  /// <summary>
+  /// What the solver reported, without what only makes sense next to the SMT-LIB input Boogie sent it: z3 starts an
+  /// error with its position there and follows it with long listings, and an error reply comes as (error "...").
+  /// </summary>
+  public static IEnumerable<string> DescribeSolverErrors(IEnumerable<string> solverErrors) =>
+    solverErrors.Select(error => {
+      var line = error.Split('\n').Select(l => l.Trim()).FirstOrDefault(l => l != "") ?? error;
+      line = Regex.Replace(line, "^\\(error \"(.*)\"\\)$", "$1");
+      line = Regex.Replace(line, "^line \\d+ column \\d+: ", "");
+      return "the solver reported: " + line;
+    }).Distinct();
+
+  /// <summary>
+  /// The message with the errors the solver reported, as ReportBoogieError shows related messages.
+  /// </summary>
+  public static string WithSolverErrors(string message, IEnumerable<string> solverErrors) =>
+    DescribeSolverErrors(solverErrors).Aggregate(message, (text, error) => text + "\n" + RelatedMessageCategory + ": " + error);
+
+  /// <summary>
+  /// The exception's message with the errors a dead solver reported.
+  /// </summary>
+  public static string WithSolverErrors(System.Exception exception) =>
+    WithSolverErrors(exception.Message, (exception as ProverDiedException)?.SolverErrors ?? []);
   public const string AssertedExprCategory = "Asserted expression";
 
   public static IEnumerable<DafnyRelatedInformation> CreateDiagnosticRelatedInformationFor(IOrigin token, bool usingSnippets) {

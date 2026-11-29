@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using Microsoft.Dafny.LanguageServer.IntegrationTest.Extensions;
 using Microsoft.Dafny.LanguageServer.IntegrationTest.Util;
 using Microsoft.Dafny.LanguageServer.Workspace;
@@ -1088,6 +1089,37 @@ method test() {
       Assert.True(diagnostics.Length is 1 or 2); // Ack and Test sometimes time out at the same time
       for (var i = 0; i < diagnostics.Length; i++) {
         Assert.True(diagnostics[i].Message.Contains("timed out") || diagnostics[i].Message.Contains("Prover died"));
+      }
+    }
+
+    [Fact]
+    public async Task AnErrorTheSolverReportsIsPartOfTheDiagnostic() {
+      await SetUp(options => options.Set(BoogieOptionBag.SolverOption, new List<string> { "O:smt.bogus=1" }));
+      var documentItem = CreateTestDocument("method M(x: int) ensures x + 1 > x {}",
+        "AnErrorTheSolverReportsIsPartOfTheDiagnostic.dfy");
+      client.OpenDocument(documentItem);
+      var diagnostics = await GetLastDiagnostics(documentItem);
+      Assert.Contains(diagnostics, d => d.Message.Contains("the solver reported: unknown parameter 'bogus'"));
+    }
+
+    [Fact]
+    public async Task AnErrorADeadSolverReportedIsPartOfTheDiagnostic() {
+      if (OperatingSystem.IsWindows()) {
+        return;
+      }
+
+      var solver = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName() + ".sh");
+      await File.WriteAllTextAsync(solver, "#!/bin/sh\necho 'fatal error: cannot continue' >&2\nexit 1\n");
+      File.SetUnixFileMode(solver, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+      try {
+        await SetUp(options => options.Set(BoogieOptionBag.SolverPath, new FileInfo(solver)));
+        var documentItem = CreateTestDocument("method M(x: int) ensures x + 1 > x {}",
+          "AnErrorADeadSolverReportedIsPartOfTheDiagnostic.dfy");
+        client.OpenDocument(documentItem);
+        var diagnostics = await GetLastDiagnostics(documentItem);
+        Assert.Contains(diagnostics, d => d.Message.Contains("the solver reported: fatal error: cannot continue"));
+      } finally {
+        File.Delete(solver);
       }
     }
 
