@@ -274,7 +274,8 @@ public class CliCompilation {
           await results.Finished.Task;
           done++;
         } catch (ProverException e) {
-          Compilation.Reporter.Error(MessageSource.Verifier, ResolutionErrors.ErrorId.none, canVerify.Origin, e.Message);
+          Compilation.Reporter.Error(MessageSource.Verifier, ResolutionErrors.ErrorId.none, canVerify.Origin,
+            ErrorReporterExtensions.WithSolverErrors(e.Message, (e as ProverDiedException)?.SolverErrors ?? []));
           yield break;
         } catch (OperationCanceledException) {
 
