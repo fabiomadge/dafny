@@ -49,7 +49,9 @@ namespace Microsoft.Dafny.Compilers {
       Feature.SubsetTypeTests,
       Feature.AllUnderscoreExternalModuleNames,
       Feature.RuntimeCoverageReport,
-      Feature.StandardLibrariesActionsExterns
+      Feature.StandardLibrariesActionsExterns,
+      Feature.ExternalDatatypeMembers,
+      Feature.ExternalNewtypeMembers
     };
 
     public override string ModuleSeparator => "_";

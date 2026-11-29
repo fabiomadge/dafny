@@ -155,6 +155,12 @@ public enum Feature {
   [FeatureDescription("Externally-implemented constructors", "sec-extern-decls")]
   ExternalConstructors,
 
+  [FeatureDescription("Externally-implemented datatype members", "sec-extern-decls")]
+  ExternalDatatypeMembers,
+
+  [FeatureDescription("Externally-implemented newtype members", "sec-extern-decls")]
+  ExternalNewtypeMembers,
+
   [FeatureDescription("Auto-initialization of tuple variables", "sec-tuple-types")]
   TupleInitialization,
 

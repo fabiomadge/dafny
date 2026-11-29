@@ -1,0 +1,1 @@
+A body-less `{:extern}` member of a datatype or newtype is now rejected with "Feature not supported for this compilation target" by the backends that give external code no way to implement it (for datatypes: C#, Java, JavaScript, Python, Go, and C++; for newtypes: the same except C#), instead of producing code that fails to compile or crashes when the member is called.

@@ -28,7 +28,9 @@ namespace Microsoft.Dafny.Compilers {
       Feature.SubsetTypeTests,
       Feature.SeparateCompilation,
       Feature.RuntimeCoverageReport,
-      Feature.StandardLibrariesActionsExterns
+      Feature.StandardLibrariesActionsExterns,
+      Feature.ExternalDatatypeMembers,
+      Feature.ExternalNewtypeMembers
     };
 
     public override string ModuleSeparator => "_";

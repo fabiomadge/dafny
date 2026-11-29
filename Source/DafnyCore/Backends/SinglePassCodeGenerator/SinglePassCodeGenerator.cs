@@ -1552,6 +1552,19 @@ namespace Microsoft.Dafny.Compilers {
       return me.IsExtern(Options);
     }
 
+    private void ReportUnsupportedExternMembers(TopLevelDeclWithMembers decl, Feature feature) {
+      if (!UnsupportedFeatures.Contains(feature)) {
+        return;
+      }
+      foreach (var member in decl.Members) {
+        // {:extern "Q", "N"} names an implementation outside the compiled type
+        if (!member.IsGhost && IsExternallyImported(member) &&
+            member.IsExtern(Options, out var qualification, out _) && qualification == null) {
+          UnsupportedFeatureError(member.Origin, feature);
+        }
+      }
+    }
+
     protected virtual bool AllowMixingImportsAndNonImports => true;
 
     protected (bool ClassIsExtern, bool Included) GetIsExternAndIncluded(ClassLikeDecl cl) {
@@ -1654,6 +1667,7 @@ namespace Microsoft.Dafny.Compilers {
           var nt = (NewtypeDecl)d;
           var w = DeclareNewtype(nt, wr);
           v.Visit(nt);
+          ReportUnsupportedExternMembers(nt, Feature.ExternalNewtypeMembers);
           CompileClassMembers(program, nt, w);
           w.Finish();
         } else if ((d as TupleTypeDecl)?.NonGhostDims == 1 && SupportsDatatypeWrapperErasure &&
@@ -1667,6 +1681,7 @@ namespace Microsoft.Dafny.Compilers {
           }
 
           var w = DeclareDatatype(dt, wr);
+          ReportUnsupportedExternMembers(dt, Feature.ExternalDatatypeMembers);
           if (w != null) {
             CompileClassMembers(program, dt, w);
             w.Finish();

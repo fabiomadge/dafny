@@ -32,6 +32,8 @@ namespace Microsoft.Dafny.Compilers {
       Feature.ArraysWithMoreThan16Dims,
       Feature.ArrowsWithMoreThan16Arguments,
       Feature.RuntimeCoverageReport,
+      Feature.ExternalDatatypeMembers,
+      Feature.ExternalNewtypeMembers,
     };
 
     const string DafnySetClass = "dafny.DafnySet";

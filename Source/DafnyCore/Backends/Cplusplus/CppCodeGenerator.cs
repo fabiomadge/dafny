@@ -59,7 +59,9 @@ namespace Microsoft.Dafny.Compilers {
       Feature.BuiltinsInRuntime,
       Feature.RuntimeCoverageReport,
       Feature.StandardLibraries,
-      Feature.StandardLibrariesActionsExterns
+      Feature.StandardLibrariesActionsExterns,
+      Feature.ExternalDatatypeMembers,
+      Feature.ExternalNewtypeMembers
     };
 
     private List<DatatypeDecl> datatypeDecls = [];

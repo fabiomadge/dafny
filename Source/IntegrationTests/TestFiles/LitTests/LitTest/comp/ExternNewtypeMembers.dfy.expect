@@ -1,0 +1,19 @@
+
+Dafny program verifier finished with 2 verified, 0 errors
+8
+
+Dafny program verifier finished with 2 verified, 0 errors
+ExternNewtypeMembers.dfy(9,21): Error: Feature not supported for this compilation target: Externally-implemented newtype members
+Translation was aborted because errors were found
+
+Dafny program verifier finished with 2 verified, 0 errors
+ExternNewtypeMembers.dfy(9,21): Error: Feature not supported for this compilation target: Externally-implemented newtype members
+Translation was aborted because errors were found
+
+Dafny program verifier finished with 2 verified, 0 errors
+ExternNewtypeMembers.dfy(9,21): Error: Feature not supported for this compilation target: Externally-implemented newtype members
+Translation was aborted because errors were found
+
+Dafny program verifier finished with 2 verified, 0 errors
+ExternNewtypeMembers.dfy(9,21): Error: Feature not supported for this compilation target: Externally-implemented newtype members
+Translation was aborted because errors were found
