@@ -1,0 +1,1 @@
+Go backend: sets, multisets, maps, sequences, tuples and generic code now compare objects of extern classes by identity, as the verifier assumes, unless Dafny code only handles them as trait or `object` values
