@@ -1782,6 +1782,35 @@ Types marked with `{:extern}` must be opaque. The name argument, if any,
 usually refers to the type name in the target language, but some
 compilers treat it differently.
 
+The verifier treats two values of a [reference type](#sec-reference-types) as
+equal only if they are the same object. Compiled code compares such values not
+only with `==` but also inside collections, tuples and datatypes, and in generic
+code, where most targets call the objects' own equality methods. These must
+compare by identity, or a compiled program can contradict what was verified:
+for example, a set of two objects that were proved distinct can have only one
+element at run time. Dafny does not check this. Depending on the target, an
+external class must:
+
+- C#: not redefine `Equals`, `GetHashCode` or `==`;
+- Java: not redefine `equals` or `hashCode`;
+- Python: not redefine `__eq__` or `__hash__`;
+- JavaScript: implement `equals` as identity, since the runtime compares
+  objects with it;
+- Go: implement `EqualsGeneric` as identity, since the runtime compares
+  objects that lack it structurally.
+
+In Rust, objects are always compared by identity. In C#, Java and Python,
+redefining only the hash is harmful too if the hash depends on mutable state,
+because a mutated object is then no longer found in a set that contains it.
+
+For values that should be compared structurally, use a `datatype` or, if the
+type must be implemented externally, an abstract type `type {:extern} T(==)`.
+The verifier knows nothing about which values of such a type are equal, except
+that functions give equal results for equal arguments. The target's structural
+equality is therefore sound for such a type, provided external code never
+changes the state it compares and every `{:extern}` function returns equal
+results for equal arguments.
+
 Detailed description of the `dafny build` and `dafny run` commands and 
 the `--input` option (needed when `dafny run` has more than one input file)
 is contained [in the section on command-line structure](#command-line).
