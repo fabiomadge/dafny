@@ -29,9 +29,7 @@ jobs:
     - name: Setup dotnet
       uses: actions/setup-dotnet@v6
       with:
-        dotnet-version: |
-          8.0.x
-          10.0.x
+        dotnet-version: 10.0.x
     - name: Checkout Dafny
       uses: actions/checkout@v7
       with:

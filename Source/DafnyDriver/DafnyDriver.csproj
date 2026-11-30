@@ -18,16 +18,8 @@
     <PackageReference Include="Microsoft.TestPlatform.Extensions.TrxLogger" Version="17.9.0" />
     <PackageReference Include="Microsoft.TestPlatform.TestHost" Version="17.9.0" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
-      
-    <!-- Locking down versions that would otherwise be downgraded -->
-    <PackageReference Include="System.Security.Principal.Windows" Version="4.6.0" />
-    <PackageReference Include="System.Collections" Version="4.3.0" />
-    <PackageReference Include="System.Diagnostics.Debug" Version="4.3.0" />
-    <PackageReference Include="System.IO.FileSystem.Primitives" Version="4.3.0" />
-    <PackageReference Include="System.Runtime.Handles" Version="4.3.0" />
-    <PackageReference Include="System.Runtime.InteropServices" Version="4.3.0" />
-    <PackageReference Include="System.Text.Encoding.Extensions" Version="4.3.0" />
-    <PackageReference Include="System.Threading" Version="4.3.0" />
+    <!-- Boogie brings in System.Linq.Async, whose LINQ methods clash with .NET 10's own; the alias keeps them apart -->
+    <PackageReference Include="System.Linq.Async" Version="6.0.1" Aliases="SystemLinqAsync" PrivateAssets="all" />
   </ItemGroup>
     
   <ItemGroup>

@@ -7,10 +7,7 @@ on:
       - 'v*'
 
 env:
-  # SDK 10 builds Dafny; the .NET 8 runtime runs its net8.0 tests
-  dotnet-version: |
-    8.0.x
-    10.0.x
+  dotnet-version: 10.0.x # SDK Version for building Dafny
 
 jobs:
   deep-integration-tests:
