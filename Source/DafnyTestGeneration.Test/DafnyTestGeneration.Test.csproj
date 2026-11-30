@@ -14,6 +14,8 @@
             <PrivateAssets>all</PrivateAssets>
         </PackageReference>
         <PackageReference Include="coverlet.collector" Version="3.2.0" />
+        <!-- Boogie brings in System.Linq.Async, whose LINQ methods clash with .NET 10's own -->
+        <PackageReference Include="System.Linq.Async" Version="6.0.1" ExcludeAssets="compile" PrivateAssets="all" />
     </ItemGroup>
 
     <ItemGroup>

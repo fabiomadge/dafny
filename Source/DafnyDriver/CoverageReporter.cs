@@ -341,7 +341,7 @@ public class CoverageReporter {
         new ConsoleErrorReporter(options), options, uri, Token.Cli).ToListAsync();
     var dafnyFile = files[0];
     var source = await dafnyFile.GetContent().Reader.ReadToEndAsync();
-    var lines = source.Split([Environment.NewLine], StringSplitOptions.None);
+    var lines = source.Split(Environment.NewLine, StringSplitOptions.None);
     var characterLabels = new CoverageLabel[lines.Length][];
     for (int i = 0; i < lines.Length; i++) {
       characterLabels[i] = new CoverageLabel[lines[i].Length];
