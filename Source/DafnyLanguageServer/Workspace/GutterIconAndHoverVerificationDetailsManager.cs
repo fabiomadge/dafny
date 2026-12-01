@@ -427,7 +427,7 @@ Send notifications about the verification status of each line in the program.
   /// <summary>
   /// An object to lock so that the updating of the verification trees is always not concurrent
   /// </summary>
-  private readonly object LockProcessing = new();
+  private readonly System.Threading.Lock LockProcessing = new();
 
   /// <summary>
   /// Converts a ProverInterface.Outcome to a VerificationStatus
