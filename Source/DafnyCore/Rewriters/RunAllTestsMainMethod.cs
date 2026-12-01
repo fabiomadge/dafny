@@ -10,7 +10,7 @@ namespace Microsoft.Dafny;
 
 public class RunAllTestsMainMethod : IRewriter {
 
-  static RunAllTestsMainMethod() {
+  internal static void RegisterOptions() {
     OptionRegistry.RegisterOption(IncludeTestRunner, OptionScope.Cli);
   }
 

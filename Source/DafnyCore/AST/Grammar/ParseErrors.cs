@@ -149,7 +149,7 @@ public class ParseErrors {
     p_needs_referrers
   }
 
-  static ParseErrors() {
+  internal static void RegisterErrors() {
     Add(ErrorId.p_extra_attributes,
       @"
 @-attributes are not supported here".TrimStart(), Remove(true, "Remove this @-attribute"));

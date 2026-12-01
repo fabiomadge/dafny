@@ -12,7 +12,6 @@ namespace Microsoft.Dafny;
 
 public class CommonOptionBag {
 
-  public static void EnsureStaticConstructorHasRun() { }
 
   public static readonly Option<bool> CheckSourceLocationConsistency =
     new("--check-source-location-consistency", "Check that parent nodes contain their children") {
@@ -424,6 +423,17 @@ If verification fails, report a detailed counterexample for the first failing as
   };
 
   static CommonOptionBag() {
+    QuantifierSyntax = QuantifierSyntax.FromAmong("3", "4");
+    RelaxDefiniteAssignment.AddValidator(optionResult => {
+      var enforceDeterminismResult = optionResult.FindResultFor(EnforceDeterminism);
+      if (enforceDeterminismResult is not null && enforceDeterminismResult.GetValueOrDefault<bool>()) {
+        optionResult.ErrorMessage =
+          $"The option {RelaxDefiniteAssignment.Name} can not be used in conjunction with {EnforceDeterminism.Name}.";
+      }
+    });
+  }
+
+  internal static void RegisterOptions() {
     DafnyOptions.RegisterLegacyBinding(WarnAsErrors, (options, value) => {
       if (!options.Get(AllowWarnings) && !options.Get(WarnAsErrors)) {
         // If allow warnings is at the default value, and warn-as-errors is not, use the warn-as-errors value
@@ -539,7 +549,6 @@ NoGhost - disable printing of functions, ghost methods, and proof
 
     DafnyOptions.RegisterLegacyUi(AddCompileSuffix, DafnyOptions.ParseBoolean, "Compilation options", "compileSuffix");
 
-    QuantifierSyntax = QuantifierSyntax.FromAmong("3", "4");
     DafnyOptions.RegisterLegacyBinding(JsonDiagnostics, (options, value) => {
       if (value) {
         options.Printer = new DafnyJsonConsolePrinter(options);
@@ -610,13 +619,6 @@ NoGhost - disable printing of functions, ghost methods, and proof
       options.ForbidNondeterminism = value;
       if (!options.Get(RelaxDefiniteAssignment)) {
         options.DefiniteAssignmentLevel = 4;
-      }
-    });
-    RelaxDefiniteAssignment.AddValidator(optionResult => {
-      var enforceDeterminismResult = optionResult.FindResultFor(EnforceDeterminism);
-      if (enforceDeterminismResult is not null && enforceDeterminismResult.GetValueOrDefault<bool>()) {
-        optionResult.ErrorMessage =
-          $"The option {RelaxDefiniteAssignment.Name} can not be used in conjunction with {EnforceDeterminism.Name}.";
       }
     });
     DafnyOptions.RegisterLegacyBinding(RelaxDefiniteAssignment,

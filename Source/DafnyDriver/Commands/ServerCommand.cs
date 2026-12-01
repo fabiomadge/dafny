@@ -11,7 +11,12 @@ public class ServerCommand {
   private ServerCommand() {
   }
 
+  // Explicit, so that Instance is created when ServerCommand is first used and not earlier.
   static ServerCommand() {
+  }
+
+  internal static void RegisterOptions() {
+    CachingProjectFileOpener.RegisterOptions();
     DafnyOptions.RegisterLegacyBinding(LanguageServer.VerifySnapshots, (options, u) => options.VerifySnapshots = (int)u);
 
     OptionRegistry.RegisterOption(ProjectManager.Verification, OptionScope.Cli);

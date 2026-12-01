@@ -98,6 +98,15 @@ public static class BoogieOptionBag {
 
   static BoogieOptionBag() {
     Cores.SetDefaultValue((uint)((Environment.ProcessorCount + 1) / 2));
+    SolverPlugin.AddValidator(r => {
+      var fi = r.GetValueOrDefault<string>();
+      if (!File.Exists(fi)) {
+        r.ErrorMessage = $"--solver-plugin: File {fi} does not exist";
+      }
+    });
+  }
+
+  internal static void RegisterOptions() {
 
     DafnyOptions.RegisterLegacyBinding(BoogieArguments, (o, boogieOptions) => {
       var splitOptions = boogieOptions.SelectMany(SplitArguments).ToArray();
@@ -122,12 +131,6 @@ public static class BoogieOptionBag {
       if (value != null) {
         options.ProverOptions.RemoveAll(s => s.StartsWith("PROVER_PATH="));
         options.ProverOptions.Add($"PROVER_PATH={value?.FullName}");
-      }
-    });
-    SolverPlugin.AddValidator(r => {
-      var fi = r.GetValueOrDefault<string>();
-      if (!File.Exists(fi)) {
-        r.ErrorMessage = $"--solver-plugin: File {fi} does not exist";
       }
     });
     DafnyOptions.RegisterLegacyBinding(SolverPlugin, (o, v) => {

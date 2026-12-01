@@ -4,6 +4,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Collections.ObjectModel;
 using System.CommandLine;
 using System.CommandLine.Binding;
@@ -121,8 +122,9 @@ namespace Microsoft.Dafny {
     }
 
     public void ApplyBinding(Option option) {
-      if (legacyBindings.ContainsKey(option)) {
-        legacyBindings[option](this, Get(option));
+      Registrations.Ensure();
+      if (legacyBindings.TryGetValue(option, out var bind)) {
+        bind(this, Get(option));
       }
     }
 
@@ -163,7 +165,9 @@ namespace Microsoft.Dafny {
       base.AddFile(file, ps);
     }
 
-    private static Dictionary<Option, Action<DafnyOptions, object>> legacyBindings = new();
+    // Registrations fills legacyBindings and legacyUis. Plugins and DafnyDriver's commands add to them too, possibly
+    // while other threads read them, so both must stay consistent under concurrent use.
+    private static readonly ConcurrentDictionary<Option, Action<DafnyOptions, object>> legacyBindings = new();
     public static void RegisterLegacyBinding<T>(Option<T> option, Action<DafnyOptions, T> bind) {
       legacyBindings[option] = (options, o) => bind(options, (T)o);
     }
@@ -224,19 +228,27 @@ namespace Microsoft.Dafny {
       }
     }
 
-    private static readonly List<LegacyUiForOption> LegacyUis = [];
+    private static ImmutableArray<LegacyUiForOption> legacyUis = ImmutableArray<LegacyUiForOption>.Empty;
+
+    private static ImmutableArray<LegacyUiForOption> LegacyUis {
+      get {
+        Registrations.Ensure();
+        return legacyUis;
+      }
+    }
 
     public static void RegisterLegacyUi<T>(Option<T> option,
       Action<Option<T>, Bpl.CommandLineParseState, DafnyOptions> parse,
       string category, string legacyName = null, string legacyDescription = null, T defaultValue = default(T), string argumentName = null) {
-      LegacyUis.Add(new LegacyUiForOption(
+      var legacyUi = new LegacyUiForOption(
         option,
         (state, options) => parse(option, state, options),
         category,
         legacyName ?? option.Name,
         legacyDescription ?? option.Description,
         argumentName ?? option.ArgumentHelpName ?? "value",
-        defaultValue));
+        defaultValue);
+      ImmutableInterlocked.Update(ref legacyUis, uis => uis.Add(legacyUi));
     }
 
     private static DafnyOptions defaultImmutableOptions;
@@ -245,7 +257,10 @@ namespace Microsoft.Dafny {
     public static DafnyOptions CreateUsingOldParser(TextWriter outputWriter, TextReader input = null, params string[] arguments) {
       input ??= TextReader.Null;
       var result = new DafnyOptions(input, outputWriter, outputWriter);
-      result.Parse(arguments);
+      if (!result.Parse(arguments)) {
+        throw new ArgumentException($"Could not parse '{string.Join(" ", arguments)}'; the errors went to the output writer.",
+          nameof(arguments));
+      }
       return result;
     }
 
@@ -263,8 +278,10 @@ namespace Microsoft.Dafny {
         }
         MainArgs = arguments.Skip(i + 1).ToList();
         return BaseParse(arguments.Take(i).ToArray(), true);
-      } catch (Exception e) {
-        ErrorWriter.WriteLine("Invalid filename: " + e.Message);
+      } catch (Exception e) when (e is ArgumentException or FormatException or OverflowException or NotSupportedException
+                                   or IOException or UnauthorizedAccessException) {
+        // A malformed file name or option value; other exceptions are bugs and propagate.
+        ErrorWriter.WriteLine("Invalid argument: " + e.Message);
         return false;
       }
     }
@@ -916,9 +933,9 @@ namespace Microsoft.Dafny {
         if (!Options.OptionArguments.ContainsKey(legacyUiOption.Option)) {
           Options.OptionArguments[legacyUiOption.Option] = legacyUiOption.DefaultValue;
         }
-        if (legacyBindings.ContainsKey(legacyUiOption.Option)) {
+        if (legacyBindings.TryGetValue(legacyUiOption.Option, out var bind)) {
           var value = Get(legacyUiOption.Option);
-          legacyBindings[legacyUiOption.Option](this, value);
+          bind(this, value);
         }
       }
 

@@ -92,7 +92,7 @@ public class ResolutionErrors {
     r_decreases_to_only_in_specification
   }
 
-  static ResolutionErrors() {
+  internal static void RegisterErrors() {
     Add(ErrorId.r_assume_statement_without_axiom,
       @"
 ".TrimStart(), InsertBefore("{:axiom}"));

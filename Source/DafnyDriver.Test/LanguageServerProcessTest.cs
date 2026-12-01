@@ -181,7 +181,7 @@ public class ShortLivedProcessStarter {{
     return 0;
   }}
 }}";
-      var temp = Path.GetTempFileName();
+      var temp = Path.Combine(Directory.CreateTempSubdirectory().FullName, "tempAssembly");
       var compilation = CSharpCompilation.Create("tempAssembly");
       var standardLibraries = new List<string>()
       {

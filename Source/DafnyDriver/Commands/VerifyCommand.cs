@@ -17,7 +17,7 @@ namespace Microsoft.Dafny;
 
 public static class VerifyCommand {
 
-  static VerifyCommand() {
+  internal static void RegisterOptions() {
     // Note these don't need checks because they are only "dafny verify" options;
     // they can't be specified when building a doo file.
     OptionRegistry.RegisterOption(FilterSymbol, OptionScope.Cli);

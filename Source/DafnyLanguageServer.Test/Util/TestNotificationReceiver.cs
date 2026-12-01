@@ -16,6 +16,7 @@ namespace Microsoft.Dafny.LanguageServer.IntegrationTest.Util {
   /// <typeparam name="TNotification">The type of the notifications sent by the language server.</typeparam>
   public class TestNotificationReceiver<TNotification> {
 
+    private readonly Lock notificationsLock = new();
     private readonly AsyncQueue<TNotification> notifications = new();
     private readonly List<TNotification> notificationHistory = [];
     private readonly ILogger logger;
@@ -28,7 +29,7 @@ namespace Microsoft.Dafny.LanguageServer.IntegrationTest.Util {
       Assert.NotNull(request);
       logger.LogTrace($"Received {request.Stringify()}");
 
-      lock (this) {
+      lock (notificationsLock) {
         notificationHistory.Add(request);
         notifications.Enqueue(request);
       }
@@ -43,7 +44,7 @@ namespace Microsoft.Dafny.LanguageServer.IntegrationTest.Util {
     }
 
     public TNotification? GetLatestAndClearQueue(Func<TNotification, bool> predicate) {
-      lock (this) {
+      lock (notificationsLock) {
         while (notifications.Size > 0) {
           _ = notifications.Dequeue();
         }
