@@ -32,8 +32,11 @@ namespace XUnitExtensions {
     public static void Equal(string expected, string actual) {
       var diffMessage = GetDiffMessage(expected, actual);
       if (diffMessage != null) {
-        throw new AssertActualExpectedException(expected, actual, diffMessage);
+        throw new XunitException($"{diffMessage}Expected: {Indent(expected)}\nActual:   {Indent(actual)}");
       }
     }
+
+    // Continuation lines start under the value, as xunit printed them before 2.5.
+    private static string Indent(string value) => value.Replace("\n", "\n          ");
   }
 }
