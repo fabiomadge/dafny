@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
-using Castle.Core.Internal;
 using Microsoft.Dafny.LanguageServer.IntegrationTest.Util;
 using Xunit;
 using Xunit.Abstractions;
@@ -627,7 +626,7 @@ function Foo(i: int): int
           }
         }
 
-        if (otherTitles.IsNullOrEmpty()) {
+        if (otherTitles.Count == 0) {
           // Parsing gone wrong, we display diagnostics
           Assert.Fail(output + "\n" + string.Join("\n", diagnostics.Select(d => d.ToString())));
         } else {
