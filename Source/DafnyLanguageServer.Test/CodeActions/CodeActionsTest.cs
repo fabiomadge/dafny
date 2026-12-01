@@ -576,7 +576,7 @@ function Foo(i: int): int
         out var ranges);
       var documentItem = await CreateOpenAndWaitForResolve(output);
       var diagnostics = await GetLastDiagnostics(documentItem);
-      Assert.Equal(0, ranges.Count);
+      Assert.Empty(ranges);
       foreach (var position in positions) {
         var completionList = await RequestCodeActionAsync(documentItem, new Range(position, position));
         completionList = excepted == null
@@ -629,7 +629,7 @@ function Foo(i: int): int
 
         if (otherTitles.IsNullOrEmpty()) {
           // Parsing gone wrong, we display diagnostics
-          Assert.True(false, output + "\n" + string.Join("\n", diagnostics.Select(d => d.ToString())));
+          Assert.Fail(output + "\n" + string.Join("\n", diagnostics.Select(d => d.ToString())));
         } else {
           Assert.True(found,
             $"Did not find the code action '{expectedTitle}'. Available were:{string.Join(",", otherTitles)}");
