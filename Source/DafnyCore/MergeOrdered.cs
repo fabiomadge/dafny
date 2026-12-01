@@ -17,6 +17,7 @@ namespace Microsoft.Dafny;
 ///   MergeOrdered         : +-------A-----------------B--C--------D--E--F-----|
 /// </summary>
 public class MergeOrdered<T> : IObservable<T>, IObserver<IObservable<T>>, IDisposable {
+  private readonly System.Threading.Lock stateLock = new();
   private readonly Queue<IObservable<T>> allUpdates = new();
   public bool Idle { get; private set; } = true;
   private bool outerCompleted;
@@ -26,7 +27,7 @@ public class MergeOrdered<T> : IObservable<T>, IObserver<IObservable<T>>, IDispo
   public IObservable<bool> IdleChangesIncludingLast => idleStates.DistinctUntilChanged();
 
   public void OnNext(IObservable<T> next) {
-    lock (this) {
+    lock (stateLock) {
       if (Idle) {
         Idle = false;
         next.Subscribe(InnerNext, InnerError, InnerCompleted);
@@ -46,7 +47,7 @@ public class MergeOrdered<T> : IObservable<T>, IObserver<IObservable<T>>, IDispo
   }
 
   private void InnerCompleted() {
-    lock (this) {
+    lock (stateLock) {
       Idle = true;
       if (allUpdates.Any()) {
         var next = allUpdates.Dequeue();
