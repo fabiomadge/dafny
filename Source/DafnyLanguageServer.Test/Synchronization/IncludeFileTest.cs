@@ -118,7 +118,7 @@ include ""./semanticError.dfy""
 
   [Fact]
   public async Task MethodWhosePostConditionFailsAndDependsOnIncludedFile() {
-    var temp = (Path.GetTempFileName() + ".dfy").Replace("\\", "/");
+    var temp = Path.Combine(Directory.CreateTempSubdirectory().FullName, "producer.dfy").Replace("\\", "/");
     var producer = @"
 function Foo(x: int): bool {
   x == 2

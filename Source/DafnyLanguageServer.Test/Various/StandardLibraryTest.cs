@@ -31,7 +31,7 @@ standard-libraries = true";
     var diagnostics1 = await GetLastDiagnostics(withoutStandardLibraries, DiagnosticSeverity.Error);
     Assert.Single(diagnostics1);
 
-    var directory = Path.GetTempFileName();
+    var directory = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
     CreateAndOpenTestDocument(projectSource, Path.Combine(directory, DafnyProject.FileName));
     var document = CreateAndOpenTestDocument(source, Path.Combine(directory, "document.dfy"));
     var diagnostics2 = await GetLastDiagnostics(document);

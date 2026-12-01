@@ -47,7 +47,8 @@ public class FormatterCommandTest {
       sourceFormatted += oneSourceFormatted(i);
     }
 
-    var file = Path.GetTempFileName() + ".dfy";
+    var directory = Directory.CreateTempSubdirectory();
+    var file = Path.Combine(directory.FullName, "file.dfy");
 
     await File.WriteAllTextAsync(file, source);
     StringWriter strWriter = new StringWriter();
@@ -60,6 +61,6 @@ public class FormatterCommandTest {
 
     var result = await File.ReadAllTextAsync(file);
     Assert.Equal(sourceFormatted, result);
-    File.Delete(file);
+    directory.Delete(true);
   }
 }

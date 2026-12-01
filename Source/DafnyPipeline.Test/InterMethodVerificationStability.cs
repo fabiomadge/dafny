@@ -94,7 +94,7 @@ method M(heap: object)
   }
   var y := 200;
 }";
-      var tempPath = Path.GetTempFileName() + ".dfy";
+      var tempPath = Path.Combine(Directory.CreateTempSubdirectory().FullName, "program.dfy");
       var beforeBoogie = GetBoogie(beforeChange, tempPath);
       var afterBoogie = GetBoogie(afterChange, tempPath);
       var diff = GetDiff(beforeBoogie, afterBoogie);
@@ -194,7 +194,7 @@ method M(heap: object)
     private static string DefaultDafnyArgs => $"run --no-build --project \"{DafnyProjectFile}\" -- -useBaseNameForFileName -compileVerbose:0 /errorTrace:0";
 
     string GetBoogie(string dafnyProgram, string optionalFileName = null) {
-      string fileName = optionalFileName ?? Path.GetTempFileName() + ".dfy";
+      string fileName = optionalFileName ?? Path.Combine(Directory.CreateTempSubdirectory().FullName, "program.dfy");
       File.WriteAllText(fileName, dafnyProgram);
       var processStartInfo = new ProcessStartInfo {
         FileName = "dotnet",
