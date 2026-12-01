@@ -1,4 +1,4 @@
-﻿using MediatR;
+﻿using Unit = MediatR.Unit;
 using Microsoft.Dafny.LanguageServer.Workspace;
 using Microsoft.Extensions.Logging;
 using OmniSharp.Extensions.LanguageServer.Protocol;
@@ -48,9 +48,9 @@ namespace Microsoft.Dafny.LanguageServer.Handlers {
       this.notificationPublisher = notificationPublisher;
     }
 
-    protected override TextDocumentSyncRegistrationOptions CreateRegistrationOptions(SynchronizationCapability capability, ClientCapabilities clientCapabilities) {
+    protected override TextDocumentSyncRegistrationOptions CreateRegistrationOptions(TextSynchronizationCapability capability, ClientCapabilities clientCapabilities) {
       return new TextDocumentSyncRegistrationOptions {
-        DocumentSelector = new DocumentSelector(DocumentFilter.ForLanguage(DafnyLanguage), DocumentFilter.ForPattern("**/*dfyconfig.toml")),
+        DocumentSelector = new TextDocumentSelector(TextDocumentFilter.ForLanguage(DafnyLanguage), TextDocumentFilter.ForPattern("**/*dfyconfig.toml")),
         Change = TextDocumentSyncKind.Incremental
       };
     }
