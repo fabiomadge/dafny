@@ -17,6 +17,11 @@ public class DafnyOptionsTest {
       nameof(MethodOrConstructor.ReadsClausesOnMethods)));
   }
 
+  [Fact]
+  public void CreateUsingOldParserRejectsArgumentsItCannotParse() {
+    Assert.Throws<ArgumentException>(() => DafnyOptions.CreateUsingOldParser(TextWriter.Null, null, "-noSuchOption"));
+  }
+
   /// <summary>
   /// The registered options are static state, so this parses the arguments in a second copy of DafnyCore, in which
   /// nothing has been used yet, and returns the value of the given Boolean option.

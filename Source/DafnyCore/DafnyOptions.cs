@@ -257,7 +257,10 @@ namespace Microsoft.Dafny {
     public static DafnyOptions CreateUsingOldParser(TextWriter outputWriter, TextReader input = null, params string[] arguments) {
       input ??= TextReader.Null;
       var result = new DafnyOptions(input, outputWriter, outputWriter);
-      result.Parse(arguments);
+      if (!result.Parse(arguments)) {
+        throw new ArgumentException($"Could not parse '{string.Join(" ", arguments)}'; the errors went to the output writer.",
+          nameof(arguments));
+      }
       return result;
     }
 
@@ -275,8 +278,10 @@ namespace Microsoft.Dafny {
         }
         MainArgs = arguments.Skip(i + 1).ToList();
         return BaseParse(arguments.Take(i).ToArray(), true);
-      } catch (Exception e) {
-        ErrorWriter.WriteLine("Invalid filename: " + e.Message);
+      } catch (Exception e) when (e is ArgumentException or FormatException or OverflowException or NotSupportedException
+                                   or IOException or UnauthorizedAccessException) {
+        // A malformed file name or option value; other exceptions are bugs and propagate.
+        ErrorWriter.WriteLine("Invalid argument: " + e.Message);
         return false;
       }
     }
