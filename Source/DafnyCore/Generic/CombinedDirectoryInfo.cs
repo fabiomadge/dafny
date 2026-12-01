@@ -22,8 +22,15 @@ public class CombinedDirectoryInfo : DirectoryInfoBase {
   public override string Name => Parts[0].Name;
   public override string FullName => Parts[0].FullName;
 
-  public override DirectoryInfoBase ParentDirectory =>
-    new CombinedDirectoryInfo(Parts.Select(part => part.ParentDirectory).ToArray());
+  public override DirectoryInfoBase? ParentDirectory => Combine(Parts.Select(part => part.ParentDirectory));
+
+  /// <summary>
+  /// Combines the parts that have the directory; null if none has it.
+  /// </summary>
+  private static DirectoryInfoBase? Combine(IEnumerable<DirectoryInfoBase?> directories) {
+    var present = directories.OfType<DirectoryInfoBase>().ToArray();
+    return present.Length == 0 ? null : new CombinedDirectoryInfo(present);
+  }
 
   public override IEnumerable<FileSystemInfoBase> EnumerateFileSystemInfos() {
     return Parts.SelectMany(part => part.EnumerateFileSystemInfos()).GroupBy(f => f.FullName).SelectMany(g => {
@@ -43,20 +50,23 @@ public class CombinedDirectoryInfo : DirectoryInfoBase {
     });
   }
 
-  public override DirectoryInfoBase GetDirectory(string path) {
-    return new CombinedDirectoryInfo(Parts.Select(part => part.GetDirectory(path)).ToArray());
+  public override DirectoryInfoBase? GetDirectory(string path) {
+    return Combine(Parts.Select(part => part.GetDirectory(path)));
   }
 
   public override FileInfoBase GetFile(string path) {
     Exception? lastException = null;
     foreach (var part in Parts) {
       try {
-        return part.GetFile(path);
+        var file = part.GetFile(path);
+        if (file != null) {
+          return file;
+        }
       } catch (IOException e) {
         lastException = e;
       }
     }
 
-    throw lastException!;
+    throw lastException ?? new FileNotFoundException($"Could not find file '{path}'.", path);
   }
 }
