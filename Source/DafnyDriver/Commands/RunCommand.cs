@@ -21,7 +21,9 @@ public static class RunCommand {
   static RunCommand() {
     UserProgramArguments = new Argument<IEnumerable<string>>("program-arguments", "arguments to the Dafny program");
     UserProgramArguments.SetDefaultValue(new List<string>());
+  }
 
+  internal static void RegisterOptions() {
     DafnyOptions.RegisterLegacyBinding(Inputs, (options, files) => {
       foreach (var file in files) {
         options.CliRootSourceUris.Add(new Uri(Path.GetFullPath(file)));

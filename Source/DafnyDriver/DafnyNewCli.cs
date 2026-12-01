@@ -29,6 +29,21 @@ public static class DafnyNewCli {
     RootCommand.TreatUnmatchedTokensAsErrors = false;
   }
 
+  /// <summary>
+  /// The commands register their options in these methods, which run once, when the command line is built.
+  /// </summary>
+  public static readonly IReadOnlyList<System.Action> CommandOptionRegistrations = [
+    CoverageReportCommand.RegisterOptions,
+    DocCommand.RegisterOptions,
+    FormatCommand.RegisterOptions,
+    GenerateTestsCommand.RegisterOptions,
+    MeasureComplexityCommand.RegisterOptions,
+    RunCommand.RegisterOptions,
+    ServerCommand.RegisterOptions,
+    TestCommand.RegisterOptions,
+    VerifyCommand.RegisterOptions,
+  ];
+
   static DafnyNewCli() {
     DafnyFile.RegisterExtensionHandler(DafnyProject.Extension, (options, fileSystem, reporter, uri, uriOrigin, asLibrary) => HandleDafnyProject(fileSystem, options, reporter, uri, uriOrigin, asLibrary));
     AddCommand(ResolveCommand.Create());
@@ -48,6 +63,9 @@ public static class DafnyNewCli {
     AddCommand(DocumentationCommand.Create());
     AddCommand(ExtractCommand.Create());
 
+    foreach (var register in CommandOptionRegistrations) {
+      register();
+    }
     OptionRegistry.CheckOptionsAreKnown(AllOptions);
 
     // This SHOULD find the same method but returns null for some reason:

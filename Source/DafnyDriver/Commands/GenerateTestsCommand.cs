@@ -145,7 +145,7 @@ Path - Generate tests targeting path-coverage.");
   };
   public static readonly Option<bool> ForcePrune = new("--force-prune",
     "Enable axiom pruning that Dafny uses to speed up verification. This may negatively affect the quality of tests.");
-  static GenerateTestsCommand() {
+  internal static void RegisterOptions() {
     DafnyOptions.RegisterLegacyBinding(IgnoreWarnings, (options, value) => {
       options.TestGenOptions.IgnoreWarnings = value;
     });

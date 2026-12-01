@@ -26,6 +26,9 @@ static class CoverageReportCommand {
     ReportsArgument = new("reports", r => {
       return r.Tokens.Where(t => !string.IsNullOrEmpty(t.Value)).Select(t => new FileInfo(t.Value)).ToList();
     }, true, "directories with coverage reports to be merged");
+  }
+
+  internal static void RegisterOptions() {
     OptionRegistry.RegisterOption(OnlyLabelOption, OptionScope.Cli);
   }
 

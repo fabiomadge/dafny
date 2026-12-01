@@ -25,7 +25,7 @@ static class DocCommand {
     DocShowModifyTime,
   }.Concat(DafnyCommands.ResolverOptions);
 
-  static DocCommand() {
+  internal static void RegisterOptions() {
     OptionRegistry.RegisterOption(DocProgramNameOption, OptionScope.Cli);
     OptionRegistry.RegisterOption(DocFilenameFormat, OptionScope.Cli);
     OptionRegistry.RegisterOption(DocShowModifyTime, OptionScope.Cli);

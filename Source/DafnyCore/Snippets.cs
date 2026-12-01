@@ -14,7 +14,7 @@ public class Snippets {
   public static readonly Option<bool> ShowSnippets = new("--show-snippets", () => true,
     "Show a source code snippet for each Dafny message.");
 
-  static Snippets() {
+  internal static void RegisterOptions() {
     OptionRegistry.RegisterOption(ShowSnippets, OptionScope.Cli);
   }
 

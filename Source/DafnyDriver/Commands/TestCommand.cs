@@ -6,7 +6,7 @@ namespace Microsoft.Dafny;
 
 static class TestCommand {
 
-  static TestCommand() {
+  internal static void RegisterOptions() {
     DafnyOptions.RegisterLegacyBinding(MethodsToTest, (o, v) => { o.MethodsToTest = v; });
 
     OptionRegistry.RegisterOption(MethodsToTest, OptionScope.Cli);
@@ -51,5 +51,4 @@ static class TestCommand {
     return result;
   }
 
-  public static void EnsureStaticConstructorHasRun() { }
 }

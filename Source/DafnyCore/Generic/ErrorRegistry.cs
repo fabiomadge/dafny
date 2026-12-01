@@ -47,6 +47,7 @@ public static class ErrorRegistry {
   public static string NoneId => "none";
 #nullable enable
   public static List<ActionSignature>? GetAction(string? errorId) {
+    Registrations.Ensure();
     return errorId != null && codeActionMap.TryGetValue(errorId, out var value) ? [value] : null;
   }
 #nullable disable
@@ -138,8 +139,7 @@ public static class ErrorRegistry {
 
   /// <summary>
   /// Maps an errorID (error code) to a code action and explanatory text (which could be moderately lengthy).
-  /// The static constructors of the classes that define errors fill these maps when such a class is first used,
-  /// possibly while other threads look errors up.
+  /// Registrations fills these maps; plugins may add to them while other threads look errors up.
   /// </summary>
   private static readonly ConcurrentDictionary<string, string> errorDetailMap = new();
   private static readonly ConcurrentDictionary<string, ActionSignature> codeActionMap = new();
@@ -186,6 +186,7 @@ public static class ErrorRegistry {
 
 #nullable enable
   public static string? GetDetail(string? errorId) {
+    Registrations.Ensure();
     return errorId == null ? null : errorDetailMap.GetValueOrDefault(errorId);
   }
 #nullable disable

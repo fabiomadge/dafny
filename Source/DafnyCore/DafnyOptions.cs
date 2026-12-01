@@ -122,7 +122,7 @@ namespace Microsoft.Dafny {
     }
 
     public void ApplyBinding(Option option) {
-      EnsureLegacyOptionsAreRegistered();
+      Registrations.Ensure();
       if (legacyBindings.TryGetValue(option, out var bind)) {
         bind(this, Get(option));
       }
@@ -165,8 +165,8 @@ namespace Microsoft.Dafny {
       base.AddFile(file, ps);
     }
 
-    // The static constructors of the classes that declare options fill legacyBindings and legacyUis, each on whichever
-    // thread first uses its class, so both must stay consistent while other threads read them.
+    // Registrations fills legacyBindings and legacyUis. Plugins and DafnyDriver's commands add to them too, possibly
+    // while other threads read them, so both must stay consistent under concurrent use.
     private static readonly ConcurrentDictionary<Option, Action<DafnyOptions, object>> legacyBindings = new();
     public static void RegisterLegacyBinding<T>(Option<T> option, Action<DafnyOptions, T> bind) {
       legacyBindings[option] = (options, o) => bind(options, (T)o);
@@ -232,19 +232,9 @@ namespace Microsoft.Dafny {
 
     private static ImmutableArray<LegacyUiForOption> LegacyUis {
       get {
-        EnsureLegacyOptionsAreRegistered();
+        Registrations.Ensure();
         return legacyUis;
       }
-    }
-
-    /// <summary>
-    /// CommonOptionBag's static constructor registers nearly all legacy options and bindings, and it runs only when
-    /// that class is first used. Running it before the registrations are read keeps the options that are recognized,
-    /// and their default values, from depending on whether some other code, possibly on another thread, used
-    /// CommonOptionBag first.
-    /// </summary>
-    private static void EnsureLegacyOptionsAreRegistered() {
-      CommonOptionBag.EnsureStaticConstructorHasRun();
     }
 
     public static void RegisterLegacyUi<T>(Option<T> option,

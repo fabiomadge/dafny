@@ -12,7 +12,7 @@ public class CachingProjectFileOpener : ProjectFileOpener {
   private readonly MemoryCache projectFilePerFolderCache = new("projectFiles");
 
 
-  static CachingProjectFileOpener() {
+  public static void RegisterOptions() {
     OptionRegistry.RegisterOption(ProjectFileCacheExpiry, OptionScope.Cli);
   }
 

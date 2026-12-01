@@ -33,7 +33,7 @@ public class DafnyFile {
   // Filled by DafnyMain's static constructor, which may run while other threads look files up.
   private static readonly ConcurrentDictionary<Uri, Uri> ExternallyVisibleEmbeddedFiles = new();
 
-  static DafnyFile() {
+  internal static void RegisterOptions() {
     OptionRegistry.RegisterGlobalOption(DoNotVerifyDependencies, OptionCompatibility.OptionLibraryImpliesLocalError);
   }
 
