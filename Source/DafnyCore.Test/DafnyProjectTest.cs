@@ -5,7 +5,7 @@ namespace DafnyCore.Test;
 public class DafnyProjectTest {
   [Fact]
   public void Equality() {
-    var randomFileName = Path.GetTempFileName();
+    var randomFileName = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
     var first = new DafnyProject(null, new Uri(randomFileName, UriKind.Absolute), null,
       new[] { "a", "a2" }.ToHashSet(),
       new[] { "b", "b2" }.ToHashSet(), new Dictionary<string, object>() {

@@ -31,7 +31,7 @@ public class PluginsTest {
     Assert.NotNull(codeStream);
     string code = new StreamReader(codeStream).ReadToEnd();
 
-    var temp = Path.GetTempFileName();
+    var temp = Path.Combine(Directory.CreateTempSubdirectory().FullName, name);
     var compilation = CSharpCompilation.Create(name);
     var standardLibraries = new List<string>()
     {

@@ -26,7 +26,7 @@ public abstract class PluginsTestBase : ClientBasedLanguageServerTest {
     Assert.NotNull(codeStream);
     string code = new StreamReader(codeStream).ReadToEnd();
 
-    var temp = Path.GetTempFileName();
+    var temp = Path.Combine(Directory.CreateTempSubdirectory().FullName, assemblyName);
     var compilation = CSharpCompilation.Create(assemblyName);
     var standardLibraries = new List<string>()
     {
