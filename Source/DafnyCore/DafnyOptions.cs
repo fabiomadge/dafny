@@ -4,6 +4,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Collections.ObjectModel;
 using System.CommandLine;
 using System.CommandLine.Binding;
@@ -121,8 +122,9 @@ namespace Microsoft.Dafny {
     }
 
     public void ApplyBinding(Option option) {
-      if (legacyBindings.ContainsKey(option)) {
-        legacyBindings[option](this, Get(option));
+      EnsureLegacyOptionsAreRegistered();
+      if (legacyBindings.TryGetValue(option, out var bind)) {
+        bind(this, Get(option));
       }
     }
 
@@ -163,7 +165,9 @@ namespace Microsoft.Dafny {
       base.AddFile(file, ps);
     }
 
-    private static Dictionary<Option, Action<DafnyOptions, object>> legacyBindings = new();
+    // The static constructors of the classes that declare options fill legacyBindings and legacyUis, each on whichever
+    // thread first uses its class, so both must stay consistent while other threads read them.
+    private static readonly ConcurrentDictionary<Option, Action<DafnyOptions, object>> legacyBindings = new();
     public static void RegisterLegacyBinding<T>(Option<T> option, Action<DafnyOptions, T> bind) {
       legacyBindings[option] = (options, o) => bind(options, (T)o);
     }
@@ -224,19 +228,37 @@ namespace Microsoft.Dafny {
       }
     }
 
-    private static readonly List<LegacyUiForOption> LegacyUis = [];
+    private static ImmutableArray<LegacyUiForOption> legacyUis = ImmutableArray<LegacyUiForOption>.Empty;
+
+    private static ImmutableArray<LegacyUiForOption> LegacyUis {
+      get {
+        EnsureLegacyOptionsAreRegistered();
+        return legacyUis;
+      }
+    }
+
+    /// <summary>
+    /// CommonOptionBag's static constructor registers nearly all legacy options and bindings, and it runs only when
+    /// that class is first used. Running it before the registrations are read keeps the options that are recognized,
+    /// and their default values, from depending on whether some other code, possibly on another thread, used
+    /// CommonOptionBag first.
+    /// </summary>
+    private static void EnsureLegacyOptionsAreRegistered() {
+      CommonOptionBag.EnsureStaticConstructorHasRun();
+    }
 
     public static void RegisterLegacyUi<T>(Option<T> option,
       Action<Option<T>, Bpl.CommandLineParseState, DafnyOptions> parse,
       string category, string legacyName = null, string legacyDescription = null, T defaultValue = default(T), string argumentName = null) {
-      LegacyUis.Add(new LegacyUiForOption(
+      var legacyUi = new LegacyUiForOption(
         option,
         (state, options) => parse(option, state, options),
         category,
         legacyName ?? option.Name,
         legacyDescription ?? option.Description,
         argumentName ?? option.ArgumentHelpName ?? "value",
-        defaultValue));
+        defaultValue);
+      ImmutableInterlocked.Update(ref legacyUis, uis => uis.Add(legacyUi));
     }
 
     private static DafnyOptions defaultImmutableOptions;
@@ -916,9 +938,9 @@ namespace Microsoft.Dafny {
         if (!Options.OptionArguments.ContainsKey(legacyUiOption.Option)) {
           Options.OptionArguments[legacyUiOption.Option] = legacyUiOption.DefaultValue;
         }
-        if (legacyBindings.ContainsKey(legacyUiOption.Option)) {
+        if (legacyBindings.TryGetValue(legacyUiOption.Option, out var bind)) {
           var value = Get(legacyUiOption.Option);
-          legacyBindings[legacyUiOption.Option](this, value);
+          bind(this, value);
         }
       }
 
