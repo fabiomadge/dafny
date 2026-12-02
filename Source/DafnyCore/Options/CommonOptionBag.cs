@@ -682,6 +682,10 @@ NoGhost - disable printing of functions, ghost methods, and proof
       }
     });
     RelaxDefiniteAssignment.Validators.Add(optionResult => {
+      // Validators also run for an option that only has its default value.
+      if (optionResult.Implicit) {
+        return;
+      }
       var enforceDeterminismResult = optionResult.GetResult(EnforceDeterminism);
       if (enforceDeterminismResult is not null && enforceDeterminismResult.GetValueOrDefault<bool>()) {
         optionResult.AddError($"The option {RelaxDefiniteAssignment.NameWithoutDashes()} can not be used in conjunction with {EnforceDeterminism.NameWithoutDashes()}.");

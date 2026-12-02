@@ -136,6 +136,10 @@ public static class BoogieOptionBag {
       }
     });
     SolverPlugin.Validators.Add(r => {
+      // Validators also run for an option that only has its default value.
+      if (r.Implicit) {
+        return;
+      }
       var fi = r.GetValueOrDefault<string>();
       if (!File.Exists(fi)) {
         r.AddError($"--solver-plugin: File {fi} does not exist");
