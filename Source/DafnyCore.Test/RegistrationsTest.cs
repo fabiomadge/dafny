@@ -16,7 +16,7 @@ public class RegistrationsTest {
   [Fact]
   public void EnsureRunsEveryStaticConstructorThatRegisters() {
     var core = FreshDafnyCore();
-    Copy(core, typeof(Registrations)).GetMethod(nameof(Registrations.Ensure))!.Invoke(null, null);
+    Ensure(core);
     var registered = Registered(core).ToList();
     foreach (var type in core.GetTypes().Where(type => !type.ContainsGenericParameters)) {
       RuntimeHelpers.RunClassConstructor(type.TypeHandle);
@@ -34,23 +34,58 @@ public class RegistrationsTest {
   [InlineData(nameof(ErrorRegistry.GetAction))]
   [InlineData(nameof(ErrorRegistry.GetDetail))]
   [InlineData(nameof(DafnyOptions.CreateUsingOldParser))]
-  public void ReadingARegistryRegistersEverythingFirst(string reader) {
+  [InlineData(nameof(DafnyOptions.ApplyBinding))]
+  [InlineData(nameof(DafnyFile.CreateAndValidate))]
+  public async Task ReadingARegistryRegistersEverythingFirst(string reader) {
     var core = FreshDafnyCore();
-    var optionRegistry = Copy(core, typeof(OptionRegistry));
-    var errorRegistry = Copy(core, typeof(ErrorRegistry));
-    _ = reader switch {
-      nameof(OptionRegistry.CheckOptionsAreKnown) => optionRegistry.GetMethod(reader)!.Invoke(null, [Array.Empty<Option>()]),
-      nameof(OptionRegistry.GlobalCheck) => optionRegistry.GetMethod(reader)!.Invoke(null, [new Option<bool>("--unregistered")]),
-      nameof(ErrorRegistry.GetAction) or nameof(ErrorRegistry.GetDetail) => errorRegistry.GetMethod(reader)!.Invoke(null, ["unregistered"]),
-      nameof(DafnyOptions.CreateUsingOldParser) => Copy(core, typeof(DafnyOptions)).GetMethod(reader)!
-        .Invoke(null, [TextWriter.Null, null, Array.Empty<string>()]),
-      _ => optionRegistry.GetProperty(reader)!.GetValue(null)
-    };
+    await Read(core, reader);
     var registered = Registered(core).ToList();
-    Copy(core, typeof(Registrations)).GetMethod(nameof(Registrations.Ensure))!.Invoke(null, null);
+    Ensure(core);
 
     Assert.Empty(Registered(core).Except(registered));
   }
+
+  private static async Task Read(Assembly core, string reader) {
+    var unregistered = new Option<bool>("--unregistered");
+    object? Call(System.Type type, object? instance, object?[] arguments) =>
+      Copy(core, type).GetMethod(reader)!.Invoke(instance, arguments);
+    switch (reader) {
+      case nameof(OptionRegistry.CheckOptionsAreKnown):
+        Call(typeof(OptionRegistry), null, [Array.Empty<Option>()]);
+        break;
+      case nameof(OptionRegistry.GlobalCheck):
+        Call(typeof(OptionRegistry), null, [unregistered]);
+        break;
+      case nameof(ErrorRegistry.GetAction) or nameof(ErrorRegistry.GetDetail):
+        Call(typeof(ErrorRegistry), null, ["unregistered"]);
+        break;
+      case nameof(DafnyOptions.CreateUsingOldParser):
+        Call(typeof(DafnyOptions), null, [TextWriter.Null, null, Array.Empty<string>()]);
+        break;
+      case nameof(DafnyOptions.ApplyBinding):
+        Call(typeof(DafnyOptions), NewOptions(core), [unregistered]);
+        break;
+      case nameof(DafnyFile.CreateAndValidate): {
+          var options = NewOptions(core);
+          var reporter = Activator.CreateInstance(Copy(core, typeof(BatchErrorReporter)), options);
+          var fileSystem = Copy(core, typeof(OnDiskFileSystem)).GetField(nameof(OnDiskFileSystem.Instance))!.GetValue(null);
+          // An unknown extension, so that only the registries are consulted.
+          var files = (IAsyncEnumerable<object>)Call(typeof(DafnyFile), null, [fileSystem, reporter, options,
+            new Uri("file:///unregistered.unknown"), null, false, null])!;
+          await files.GetAsyncEnumerator().MoveNextAsync();
+          break;
+        }
+      default:
+        Copy(core, typeof(OptionRegistry)).GetProperty(reader)!.GetValue(null);
+        break;
+    }
+  }
+
+  private static object NewOptions(Assembly core) =>
+    Activator.CreateInstance(Copy(core, typeof(DafnyOptions)), TextReader.Null, TextWriter.Null, TextWriter.Null)!;
+
+  private static void Ensure(Assembly core) =>
+    Copy(core, typeof(Registrations)).GetMethod(nameof(Registrations.Ensure))!.Invoke(null, null);
 
   private static Assembly FreshDafnyCore() =>
     new AssemblyLoadContext("DafnyCore with fresh static state").LoadFromAssemblyPath(typeof(Registrations).Assembly.Location);

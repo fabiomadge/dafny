@@ -122,6 +122,7 @@ namespace Microsoft.Dafny {
     }
 
     public void ApplyBinding(Option option) {
+      Registrations.Ensure();
       if (legacyBindings.ContainsKey(option)) {
         legacyBindings[option](this, Get(option));
       }
