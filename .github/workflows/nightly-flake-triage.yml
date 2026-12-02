@@ -45,7 +45,7 @@ jobs:
     steps:
       # Only to get the script below onto disk, so take nothing else.
       - name: Checkout the triage script
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           sparse-checkout: .github/workflows
           sparse-checkout-cone-mode: false
@@ -54,7 +54,7 @@ jobs:
       # integration-tests-reusable.yml. Best effort - the upload may have been skipped.
       # Both prefixes are matched because #6517 moves the .trx into its own artifact.
       - name: Download the run's test results
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         continue-on-error: true
         with:
           run-id: ${{ env.TRIAGE_RUN_ID }}
@@ -62,7 +62,7 @@ jobs:
           pattern: integration-test-*
           path: test-results
 
-      - uses: actions/github-script@v9
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
             const triage = require('${{ github.workspace }}/.github/workflows/nightly-flake-triage.js')

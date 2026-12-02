@@ -22,7 +22,7 @@ jobs:
       contents: read
     steps:
       - name: Checkout Dafny
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # actionlint publishes no action, hence the container image. Dependabot ignores `docker://`,
       # so bump this tag by hand - including when it rejects a new runner label as unknown.
