@@ -4,3 +4,19 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+  - package-ecosystem: "nuget"
+    directory: "/Source"
+    schedule:
+      interval: "weekly"
+    groups:
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
+    ignore:
+      # Updated together with the boogie tool in dotnet-tools.json, which the lit tests run.
+      - dependency-name: "Boogie.*"
+      # DafnyRuntime targets net452, which later major versions do not support.
+      - dependency-name: "System.Collections.Immutable"
+        update-types:
+          - "version-update:semver-major"
