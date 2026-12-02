@@ -825,13 +825,13 @@ public partial class Parser {
       foreach (var (token, opts) in overrides) {
 
         var newOptionsCommand = new RootCommand();
-        newOptionsCommand.AddOption(CommonOptionBag.QuantifierSyntax);
-        newOptionsCommand.AddOption(Function.FunctionSyntaxOption);
+        newOptionsCommand.Add(CommonOptionBag.QuantifierSyntax);
+        newOptionsCommand.Add(Function.FunctionSyntaxOption);
         var result = newOptionsCommand.Parse(string.Join(' ', opts));
 
         if (!result.Errors.Any()) {
           foreach (var option in newOptionsCommand.Options) {
-            var value = result.GetValueForOption(option);
+            var value = (object)result.GetValue((dynamic)option);
             options.Options.OptionArguments[option] = value;
             options.ApplyBinding(option);
           }
