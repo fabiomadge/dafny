@@ -46,8 +46,7 @@ public static class DafnyBackwardsCompatibleCli {
 
     var legacyResult = await TryLegacyArgumentParser(inputReader, outputWriter, errorWriter, args);
     if (legacyResult == null) {
-      var console = new WritersConsole(inputReader, outputWriter, errorWriter);
-      return await DafnyNewCli.Execute(console, args);
+      return await DafnyNewCli.Execute(inputReader, outputWriter, errorWriter, args);
     }
 
     switch (legacyResult) {
