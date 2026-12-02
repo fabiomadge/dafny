@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - id: get-version
-        uses: battila7/get-version-action@v2
+        uses: battila7/get-version-action@d97fbc34ceb64d1f5d95f4dfd6dce33521ccccf5 # v2.3.0
       - run: echo ${{ steps.get-version.outputs.version }}
       - run: echo ${{ steps.get-version.outputs.version-without-v }}
     outputs:

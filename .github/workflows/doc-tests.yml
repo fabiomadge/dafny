@@ -29,11 +29,11 @@ jobs:
     # The Windows image was recently updated with a .NET 9 CLI which made CI fail, 
     # We added a global.json to force it to use any .NET CLI with 8 as a major version
     - name: Setup dotnet
-      uses: actions/setup-dotnet@v6
+      uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
       with:
         dotnet-version: 8.0.x
     - name: Checkout Dafny
-      uses: actions/checkout@v7
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         submodules: recursive
         path: dafny

@@ -44,12 +44,12 @@ jobs:
     - name: OS
       run: echo ${{ runner.os }} ${{ matrix.os }}
     - name: Set up JDK 18
-      uses: actions/setup-java@v6
+      uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
       with:
         java-version: 18
         distribution: corretto
     - name: Setup dotnet
-      uses: actions/setup-dotnet@v6
+      uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
       with:
         dotnet-version: ${{env.dotnet-version}}
     - name: Load Z3
@@ -86,7 +86,7 @@ jobs:
     - name: Fatch latest release version string
       id: dafny
       continue-on-error: true
-      uses: pozetroninc/github-action-get-latest-release@v0.8.0
+      uses: pozetroninc/github-action-get-latest-release@2a61c339ea7ef0a336d1daa35ef0cb1418e7676c # v0.8.0
       with:
         repository: ${{ github.repository }}
         excludes: prerelease, draft
@@ -98,7 +98,7 @@ jobs:
     ## Now that the dotnet tool distribution doesn't include the Scripts,
     ## so we need to clone the repository to get them.
     - name: Checkout Dafny
-      uses: actions/checkout@v7
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         submodules: recursive
         path: dafny-repo
