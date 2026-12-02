@@ -5,8 +5,8 @@ using Microsoft.Dafny.Plugins;
 namespace Microsoft.Dafny;
 
 /// <summary>
-/// Every registry calls Ensure before it is read, so that what it contains does not depend on which classes were used
-/// before. Ensure is empty: the static constructor runs the static constructors that register options, errors and
+/// The registries that DafnyCore fills call Ensure before they are read, so that what they contain does not depend on
+/// which classes were used before. Ensure is empty: the static constructor runs the static constructors that register options, errors and
 /// embedded files, and readers on other threads wait for it. A lock instead could deadlock with one of those static
 /// constructors, and a call to Ensure from one of them returns before everything is registered.
 /// </summary>
