@@ -1,5 +1,7 @@
 <Project>
-  <PropertyGroup>
+  <!-- For Dafny's own projects, which are the ones directly below this directory. The projects that tests write or
+       build further down, such as the C# projects that Dafny generates, specify their own package versions. -->
+  <PropertyGroup Condition="'$([MSBuild]::EnsureTrailingSlash($([System.IO.Path]::GetDirectoryName($(MSBuildProjectDirectory)))))' == '$(MSBuildThisFileDirectory)'">
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
   <ItemGroup>

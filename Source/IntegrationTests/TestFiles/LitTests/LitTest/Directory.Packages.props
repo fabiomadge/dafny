@@ -1,6 +1,0 @@
-<Project>
-  <!-- Test inputs, which the tests build with package versions of their own. -->
-  <PropertyGroup>
-    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
-  </PropertyGroup>
-</Project>
