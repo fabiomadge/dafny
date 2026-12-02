@@ -1,0 +1,1 @@
+Fix old-style `DafnyOptions` parsing outside the `dafny` CLI: early in a process it could reject options or apply wrong defaults, and it could abandon the rest of the parse while another thread set up options

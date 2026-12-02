@@ -4,6 +4,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Collections.ObjectModel;
 using System.CommandLine;
 using System.CommandLine.Binding;
@@ -12,6 +13,7 @@ using System.Globalization;
 using System.Linq;
 using System.IO;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using JetBrains.Annotations;
@@ -163,7 +165,7 @@ namespace Microsoft.Dafny {
       base.AddFile(file, ps);
     }
 
-    private static Dictionary<Option, Action<DafnyOptions, object>> legacyBindings = new();
+    private static readonly ConcurrentDictionary<Option, Action<DafnyOptions, object>> legacyBindings = new();
     public static void RegisterLegacyBinding<T>(Option<T> option, Action<DafnyOptions, T> bind) {
       legacyBindings[option] = (options, o) => bind(options, (T)o);
     }
@@ -224,19 +226,39 @@ namespace Microsoft.Dafny {
       }
     }
 
-    private static readonly List<LegacyUiForOption> LegacyUis = [];
+    private static ImmutableArray<LegacyUiForOption> legacyUis = [];
 
+    private static ImmutableArray<LegacyUiForOption> LegacyUis {
+      get {
+        EnsureLegacyOptionsAreRegistered();
+        return legacyUis;
+      }
+    }
+
+    private static void EnsureLegacyOptionsAreRegistered() {
+      RuntimeHelpers.RunClassConstructor(typeof(CommonOptionBag).TypeHandle);
+      RuntimeHelpers.RunClassConstructor(typeof(MethodOrConstructor).TypeHandle);
+      RuntimeHelpers.RunClassConstructor(typeof(ModuleDefinition).TypeHandle);
+      RuntimeHelpers.RunClassConstructor(typeof(JavaBackend).TypeHandle);
+      RuntimeHelpers.RunClassConstructor(typeof(RunAllTestsMainMethod).TypeHandle);
+    }
+
+    /// <summary>
+    /// Call only from the static constructor of a class that EnsureLegacyOptionsAreRegistered runs, so that a parse
+    /// knows the option whichever classes were used before it.
+    /// </summary>
     public static void RegisterLegacyUi<T>(Option<T> option,
       Action<Option<T>, Bpl.CommandLineParseState, DafnyOptions> parse,
       string category, string legacyName = null, string legacyDescription = null, T defaultValue = default(T), string argumentName = null) {
-      LegacyUis.Add(new LegacyUiForOption(
+      var legacyUi = new LegacyUiForOption(
         option,
         (state, options) => parse(option, state, options),
         category,
         legacyName ?? option.Name,
         legacyDescription ?? option.Description,
         argumentName ?? option.ArgumentHelpName ?? "value",
-        defaultValue));
+        defaultValue);
+      ImmutableInterlocked.Update(ref legacyUis, uis => uis.Add(legacyUi));
     }
 
     private static DafnyOptions defaultImmutableOptions;
