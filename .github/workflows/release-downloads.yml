@@ -34,10 +34,10 @@ jobs:
     steps:
     - name: OS
       run: echo ${{ runner.os }} ${{ matrix.os }}
-    - name: Set up JDK 18
+    - name: Set up JDK 21
       uses: actions/setup-java@v6
       with:
-        java-version: 18
+        java-version: 21
         distribution: corretto
     - name: Download ${{matrix.os}} releases
       uses: dsaltares/fetch-gh-release-asset@master
