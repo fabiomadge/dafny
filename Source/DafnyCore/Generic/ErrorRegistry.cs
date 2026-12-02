@@ -47,6 +47,7 @@ public static class ErrorRegistry {
   public static string NoneId => "none";
 #nullable enable
   public static List<ActionSignature>? GetAction(string? errorId) {
+    Registrations.Ensure();
     return errorId != null && codeActionMap.TryGetValue(errorId, out var value) ? [value] : null;
   }
 #nullable disable
@@ -184,6 +185,7 @@ public static class ErrorRegistry {
 
 #nullable enable
   public static string? GetDetail(string? errorId) {
+    Registrations.Ensure();
     return errorId == null ? null : errorDetailMap.GetValueOrDefault(errorId);
   }
 #nullable disable

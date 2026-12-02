@@ -13,7 +13,6 @@ using System.Globalization;
 using System.Linq;
 using System.IO;
 using System.Reflection;
-using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using JetBrains.Annotations;
@@ -230,23 +229,11 @@ namespace Microsoft.Dafny {
 
     private static ImmutableArray<LegacyUiForOption> LegacyUis {
       get {
-        EnsureLegacyOptionsAreRegistered();
+        Registrations.Ensure();
         return legacyUis;
       }
     }
 
-    private static void EnsureLegacyOptionsAreRegistered() {
-      RuntimeHelpers.RunClassConstructor(typeof(CommonOptionBag).TypeHandle);
-      RuntimeHelpers.RunClassConstructor(typeof(MethodOrConstructor).TypeHandle);
-      RuntimeHelpers.RunClassConstructor(typeof(ModuleDefinition).TypeHandle);
-      RuntimeHelpers.RunClassConstructor(typeof(JavaBackend).TypeHandle);
-      RuntimeHelpers.RunClassConstructor(typeof(RunAllTestsMainMethod).TypeHandle);
-    }
-
-    /// <summary>
-    /// Call only from the static constructor of a class that EnsureLegacyOptionsAreRegistered runs, so that a parse
-    /// knows the option whichever classes were used before it.
-    /// </summary>
     public static void RegisterLegacyUi<T>(Option<T> option,
       Action<Option<T>, Bpl.CommandLineParseState, DafnyOptions> parse,
       string category, string legacyName = null, string legacyDescription = null, T defaultValue = default(T), string argumentName = null) {
