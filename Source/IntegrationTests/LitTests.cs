@@ -321,7 +321,7 @@ namespace IntegrationTests {
           }
           break;
         case "only-multi-backend":
-          Skip.IfNot(IsMultiBackend(LitTestCase.Read(path, Config)));
+          Assert.SkipUnless(IsMultiBackend(LitTestCase.Read(path, Config)), "Not a multi-backend test");
           LitTestCase.Run(path, Config, output);
           break;
         case null or "":
