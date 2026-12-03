@@ -105,7 +105,6 @@ namespace Microsoft.Dafny.Compilers {
       this.Options = options;
       Reporter = reporter;
       Coverage = new CoverageInstrumenter(this);
-      System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(GeneratorErrors).TypeHandle);
     }
 
     protected static void ReportError(ErrorId errorId, ErrorReporter reporter, IOrigin tok, ConcreteSyntaxTree/*?*/ wr, params object[] messageParts) {
@@ -1086,7 +1085,7 @@ namespace Microsoft.Dafny.Compilers {
           for (var i = 0; i < formals.Count; i++) {
             r.Add(new TypeArgumentInstantiation(formals[i], actuals[i]));
           }
-        };
+        }
 
         if (classActuals != null && classActuals.Count != 0) {
           Contract.Assert(member.EnclosingClass.TypeArgs.TrueForAll(ta => ta.Parent is TopLevelDecl));
