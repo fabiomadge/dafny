@@ -23,8 +23,8 @@ namespace Microsoft.Dafny.LanguageServer.IntegrationTest.Various {
       return CreateTestDocument(source);
     }
 
-    public async ValueTask InitializeAsync() {
-      (client, Server) = await Initialize(_ => { }, _ => { });
+    public ValueTask InitializeAsync() {
+      return DisposeIfSetUpFails(async () => (client, Server) = await Initialize(_ => { }, _ => { }));
     }
 
     public ValueTask DisposeAsync() {
