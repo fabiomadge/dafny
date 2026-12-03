@@ -22,9 +22,8 @@ using Microsoft.Dafny.LanguageServer.IntegrationTest.Various;
 using Microsoft.Dafny.LanguageServer.Language;
 using OmniSharp.Extensions.LanguageServer.Client;
 using Xunit;
-using Xunit.Abstractions;
 
-[assembly: TestCollectionOrderer("XUnitExtensions.TestCollectionShardFilter", "XUnitExtensions")]
+[assembly: TestCollectionOrderer(typeof(XUnitExtensions.TestCollectionShardFilter))]
 
 namespace Microsoft.Dafny.LanguageServer.IntegrationTest {
   public class DafnyLanguageServerTestBase : LanguageProtocolTestBase {
@@ -93,6 +92,23 @@ lemma {:neverVerify} HasNeverVerifyAttribute(p: nat, q: nat)
         database.Dispose();
       }));
       return base.Initialize(clientOptionsAction, GetServerOptionsAction(serverOptionsAction));
+    }
+
+    /// <summary>
+    /// Runs the asynchronous set-up of a test class, and disposes the test if it throws: xUnit.net then disposes
+    /// nothing, so a server that the set-up started would outlive the test.
+    /// </summary>
+    protected async ValueTask DisposeIfSetUpFails(Func<Task> setUp) {
+      try {
+        await setUp();
+      } catch {
+        try {
+          Dispose();
+        } catch {
+          // A partial set-up can make disposal fail too; the set-up's exception is the one to report.
+        }
+        throw;
+      }
     }
 
     private sealed class AnonymousDisposable : IDisposable {
