@@ -22,7 +22,6 @@ using Microsoft.Dafny.LanguageServer.IntegrationTest.Various;
 using Microsoft.Dafny.LanguageServer.Language;
 using OmniSharp.Extensions.LanguageServer.Client;
 using Xunit;
-using Xunit.Abstractions;
 
 [assembly: TestCollectionOrderer(typeof(XUnitExtensions.TestCollectionShardFilter))]
 

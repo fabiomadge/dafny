@@ -4,7 +4,6 @@ using OmniSharp.Extensions.LanguageServer.Protocol.Models;
 using System.IO;
 using System.Threading.Tasks;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace Microsoft.Dafny.LanguageServer.IntegrationTest.Various {
   /// <summary>
@@ -24,12 +23,14 @@ namespace Microsoft.Dafny.LanguageServer.IntegrationTest.Various {
       return CreateTestDocument(source);
     }
 
-    public async Task InitializeAsync() {
+    public async ValueTask InitializeAsync() {
       (client, Server) = await Initialize(_ => { }, _ => { });
     }
 
-    public Task DisposeAsync() {
-      return Task.CompletedTask;
+    public ValueTask DisposeAsync() {
+      // xUnit.net v3 calls only DisposeAsync on a test class that also implements IDisposable.
+      Dispose();
+      return ValueTask.CompletedTask;
     }
 
     [Fact(Timeout = MaxTestExecutionTimeMs)]
