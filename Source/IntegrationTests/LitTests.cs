@@ -16,7 +16,7 @@ using Xunit.Abstractions;
 using XUnitExtensions;
 using XUnitExtensions.Lit;
 
-[assembly: TestCollectionOrderer("XUnitExtensions.TestCollectionShardFilter", "XUnitExtensions")]
+[assembly: TestCollectionOrderer(typeof(TestCollectionShardFilter))]
 
 namespace IntegrationTests {
 
