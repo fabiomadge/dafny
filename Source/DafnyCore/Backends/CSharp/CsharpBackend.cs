@@ -83,12 +83,18 @@ public class CsharpBackend : ExecutableBackend {
     var itemGroup = @$"
   <ItemGroup>
       {sourceFiles}
-      <PackageReference Include=""System.Runtime.Numerics"" Version=""4.3.0"" />
-      <PackageReference Include=""System.Collections.Immutable"" Version=""1.7.1"" />
       {itemGroupExtra}
   </ItemGroup>";
 
-    var projectFile = @$"<Project Sdk=""Microsoft.NET.Sdk"">
+    // Programs built into the same directory must not share intermediate files like obj/Debug/net8.0/apphost,
+    // or concurrent builds race on them. BaseIntermediateOutputPath has to be set before Sdk.props is imported.
+    var projectFile = @$"<Project>
+
+  <PropertyGroup>
+    <BaseIntermediateOutputPath>obj/$(MSBuildProjectName)/</BaseIntermediateOutputPath>
+  </PropertyGroup>
+
+  <Import Project=""Sdk.props"" Sdk=""Microsoft.NET.Sdk"" />
 
   <PropertyGroup>
     <OutputType>{outputType}</OutputType>
@@ -101,6 +107,8 @@ public class CsharpBackend : ExecutableBackend {
   </PropertyGroup>
 
   {itemGroup}
+
+  <Import Project=""Sdk.targets"" Sdk=""Microsoft.NET.Sdk"" />
 </Project>
 ";
 
