@@ -17,6 +17,8 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.TestPlatform.Extensions.TrxLogger" Version="18.12.0" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+    <!-- Boogie brings in System.Linq.Async, whose LINQ methods clash with .NET 10's own. The alias hides them; VerifyCommand uses it for ToObservable, which .NET 10 lacks -->
+    <PackageReference Include="System.Linq.Async" Version="6.0.1" Aliases="SystemLinqAsync" PrivateAssets="all" />
   </ItemGroup>
     
   <ItemGroup>
