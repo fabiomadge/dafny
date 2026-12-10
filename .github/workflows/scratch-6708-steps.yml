@@ -1,0 +1,81 @@
+name: Scratch steps (dafny#6708)
+
+on:
+  workflow_call:
+    inputs:
+      name:
+        required: true
+        type: string
+      tag_name:
+        required: true
+        type: string
+      inject:
+        required: true
+        type: string
+      release_notes:
+        type: string
+        default: scratch release notes
+      draft:
+        type: boolean
+        default: false
+      prerelease:
+        type: boolean
+        default: true
+
+jobs:
+  steps:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+    - name: Set up a scratch release
+      env:
+        GH_TOKEN: ${{ github.token }}
+        TAG: ${{ inputs.tag_name }}
+        NAME: ${{ inputs.name }}
+      run: |
+        mkdir -p dafny/Package
+        for p in a b; do echo "$NAME $p" > "dafny/Package/dafny-$NAME-$p.zip"; done
+        gh release delete "$TAG" -R "$GITHUB_REPOSITORY" --cleanup-tag --yes || true
+        gh release create "$TAG" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title old --notes old
+
+    - name: Create GitHub release (prerelease)
+      id: create-prerelease
+      if: ${{ inputs.prerelease }}
+      # The action does not retry a failed release update or upload, so the step is retried below.
+      continue-on-error: true
+      env:
+        HTTPS_PROXY: ${{ inputs.inject != 'none' && 'http://127.0.0.1:9' || '' }}
+        NODE_USE_ENV_PROXY: '1'
+      uses: softprops/action-gh-release@v3
+      with: &prerelease
+        name: Dafny ${{ inputs.name }}
+        tag_name: ${{ inputs.tag_name }}
+        body: ${{ inputs.release_notes }}
+        draft: ${{ inputs.draft }}
+        prerelease: ${{ inputs.prerelease }}
+        files: |
+          dafny/Package/dafny-${{ inputs.name }}*
+        fail_on_unmatched_files: true
+    - name: Wait before retrying the GitHub release
+      if: ${{ steps.create-prerelease.outcome == 'failure' }}
+      run: sleep 60
+    - name: Retry GitHub release (prerelease)
+      if: ${{ steps.create-prerelease.outcome == 'failure' }}
+      env:
+        HTTPS_PROXY: ${{ inputs.inject == 'both' && 'http://127.0.0.1:9' || '' }}
+        NODE_USE_ENV_PROXY: '1'
+      uses: softprops/action-gh-release@v3
+      with: *prerelease
+
+    - name: Report
+      if: always()
+      env:
+        GH_TOKEN: ${{ github.token }}
+        TAG: ${{ inputs.tag_name }}
+        OUTCOME: ${{ steps.create-prerelease.outcome }}
+        CONCLUSION: ${{ steps.create-prerelease.conclusion }}
+      run: |
+        echo "first attempt: outcome=$OUTCOME conclusion=$CONCLUSION"
+        gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json name,body,isPrerelease,isDraft,assets \
+          --jq '{name, body, isPrerelease, isDraft, assets: [.assets[].name]}'

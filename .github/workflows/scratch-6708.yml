@@ -1,0 +1,28 @@
+name: Scratch - retry the nightly release (dafny#6708)
+
+on:
+  push:
+    branches: [scratch/6708-release-retry]
+
+permissions:
+  contents: write
+
+jobs:
+  none:
+    uses: ./.github/workflows/scratch-6708-steps.yml
+    with:
+      name: scratch-6708-none
+      tag_name: scratch-6708-none
+      inject: none
+  first:
+    uses: ./.github/workflows/scratch-6708-steps.yml
+    with:
+      name: scratch-6708-first
+      tag_name: scratch-6708-first
+      inject: first
+  both:
+    uses: ./.github/workflows/scratch-6708-steps.yml
+    with:
+      name: scratch-6708-both
+      tag_name: scratch-6708-both
+      inject: both
