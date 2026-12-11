@@ -234,7 +234,7 @@ public class ClientBasedLanguageServerTest : DafnyLanguageServerTestBase, IAsync
   }
 
   public virtual ValueTask InitializeAsync() {
-    return new(SetUp(null));
+    return DisposeIfSetUpFails(() => SetUp(null));
   }
 
   public async ValueTask DisposeAsync() {

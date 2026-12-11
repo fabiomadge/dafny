@@ -10,8 +10,8 @@ namespace Microsoft.Dafny.LanguageServer.IntegrationTest.Synchronization {
   public class SynchronizationTestBase : DafnyLanguageServerTestBase, IAsyncLifetime {
     protected ILanguageClient Client { get; set; }
 
-    public virtual async ValueTask InitializeAsync() {
-      (Client, Server) = await Initialize(_ => { }, _ => { });
+    public virtual ValueTask InitializeAsync() {
+      return DisposeIfSetUpFails(async () => (Client, Server) = await Initialize(_ => { }, _ => { }));
     }
 
     public ValueTask DisposeAsync() {

@@ -14,8 +14,8 @@ using Xunit;
 namespace Microsoft.Dafny.LanguageServer.Formatting;
 
 public class FormattingTest : ClientBasedLanguageServerTest {
-  public override async ValueTask InitializeAsync() {
-    await SetUp(o => o.ProverOptions.Add("SOLVER=noop"));
+  public override ValueTask InitializeAsync() {
+    return DisposeIfSetUpFails(() => SetUp(o => o.ProverOptions.Add("SOLVER=noop")));
   }
 
   [Fact]
