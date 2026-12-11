@@ -19,10 +19,8 @@ using OmniSharp.Extensions.LanguageServer.Protocol.Client;
 using OmniSharp.Extensions.LanguageServer.Protocol.Document;
 using OmniSharp.Extensions.LanguageServer.Protocol.Models;
 using OmniSharp.Extensions.LanguageServer.Protocol.Window;
-using Xunit.Abstractions;
 using Xunit;
 using Xunit.Sdk;
-using XunitAssertMessages;
 using Range = OmniSharp.Extensions.LanguageServer.Protocol.Models.Range;
 
 namespace Microsoft.Dafny.LanguageServer.IntegrationTest.Util;
@@ -235,12 +233,18 @@ public class ClientBasedLanguageServerTest : DafnyLanguageServerTestBase, IAsync
     return paramsResult.Diagnostics.Where(d => d.Severity <= minimumSeverity).ToArray();
   }
 
-  public virtual Task InitializeAsync() {
-    return SetUp(null);
+  public virtual ValueTask InitializeAsync() {
+    return DisposeIfSetUpFails(() => SetUp(null));
   }
 
-  public Task DisposeAsync() {
-    return client.Shutdown();
+  public async ValueTask DisposeAsync() {
+    try {
+      await client.Shutdown();
+    }
+    finally {
+      // xUnit.net calls only DisposeAsync, not Dispose, on a test class that implements both.
+      Dispose();
+    }
   }
 
   protected virtual async Task SetUp(Action<DafnyOptions> modifyOptions) {
