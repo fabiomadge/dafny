@@ -824,14 +824,16 @@ public partial class Parser {
       var options = new DafnyAttributeOptions(theOptions, errors);
       foreach (var (token, opts) in overrides) {
 
+        Option[] attributeOptions = [CommonOptionBag.QuantifierSyntax, Function.FunctionSyntaxOption];
         var newOptionsCommand = new RootCommand();
-        newOptionsCommand.AddOption(CommonOptionBag.QuantifierSyntax);
-        newOptionsCommand.AddOption(Function.FunctionSyntaxOption);
+        foreach (var option in attributeOptions) {
+          newOptionsCommand.Add(option);
+        }
         var result = newOptionsCommand.Parse(string.Join(' ', opts));
 
         if (!result.Errors.Any()) {
-          foreach (var option in newOptionsCommand.Options) {
-            var value = result.GetValueForOption(option);
+          foreach (var option in attributeOptions) {
+            var value = (object)result.GetValue((dynamic)option);
             options.Options.OptionArguments[option] = value;
             options.ApplyBinding(option);
           }

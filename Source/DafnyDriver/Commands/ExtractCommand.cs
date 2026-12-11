@@ -14,12 +14,12 @@ public static class ExtractCommand {
 
     var result = new Command("extract", "Can be used to generate DafnyPrelude.bpl. Uses the ':extract_boogie_name' attribute to rename symbols. Turns lemmas into universally quantified axioms, as opposed to verify which turns them into Boogie procedures. When translating Dafny expressions to Boogie ones, no well-formedness checks are created.");
 
-    result.IsHidden = true;
-    result.AddArgument(SourceModule);
-    result.AddArgument(Target);
-    result.AddArgument(DafnyCommands.FilesArgument);
+    result.Hidden = true;
+    result.Add(SourceModule);
+    result.Add(Target);
+    result.Add(DafnyCommands.FilesArgument);
     foreach (var option in ExtractOptions) {
-      result.AddOption(option);
+      result.Add(option);
     }
     DafnyNewCli.SetHandlerUsingDafnyOptionsContinuation(result, (options, _) => HandleExtraction(options));
     return result;
