@@ -5167,7 +5167,9 @@ namespace Microsoft.Dafny.Compilers {
           return EmitBetaRedex(bvars.ConvertAll(IdName), fexprs, bvars.ConvertAll(bv => bv.Type), expr.Type, expr.Origin, inLetExprBody, wr, ref wStmts);
         }
       }
-      su = Substituter.EMPTY;
+      // Not Substituter.EMPTY: substituting into binders adds to and removes from substMap, and EMPTY is shared by
+      // all compilations in the process.
+      su = new Substituter(null, new Dictionary<IVariable, Expression>(), new Dictionary<TypeParameter, Type>());
       return wr;
     }
 
