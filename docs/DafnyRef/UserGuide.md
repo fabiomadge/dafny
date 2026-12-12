@@ -856,7 +856,7 @@ Here's an example of a Dafny project file:
 includes = ["src/**/*.dfy"]
 excludes = ["**/ignore.dfy"]
 
-base = ["../commonOptions.dfyconfig.toml"]
+base = "../commonOptions.dfyconfig.toml"
 
 [options]
 enforce-determinism = true
