@@ -34,6 +34,6 @@ public class TranslationRecordTest {
       python-module-name = "SomeNestedModule"
       [options_by_module."Odd_Name'"]
 
-      """, writer.ToString());
+      """.ReplaceLineEndings("\n"), writer.ToString());
   }
 }
