@@ -78,7 +78,7 @@ public class DooFileTest {
       unicode-char = true
       boogie = ["/vcsCores:2", "\"quoted\" \\ é"]
 
-      """, WriteManifest(manifest));
+      """.ReplaceLineEndings("\n"), WriteManifest(manifest));
   }
 
   private static string WriteManifest(DooFile.ManifestData manifest) {
