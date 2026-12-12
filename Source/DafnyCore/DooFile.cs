@@ -8,6 +8,7 @@ using System.IO.Compression;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using DafnyCore.Generic;
 using DafnyCore.Options;
 using Microsoft.Dafny;
 using Tomlyn;
@@ -51,7 +52,7 @@ public class DooFile {
       // options.SolverVersion may be null (if --no-verify is used for example)
       SolverVersion = options.SolverVersion?.ToString();
 
-      Options = new Dictionary<string, object>();
+      var values = new Dictionary<string, object>();
       foreach (var option in OptionRegistry.GlobalOptions.Concat(OptionRegistry.ModuleOptions)) {
         if (option == CommonOptionBag.Libraries) {
           // We don't want to serialize the FileInfo objects of this option
@@ -72,8 +73,9 @@ public class DooFile {
               break;
           }
         }
-        Options.Add(option.NameWithoutDashes(), optionValue);
+        values.Add(option.NameWithoutDashes(), optionValue);
       }
+      Options = TomlUtil.RecordedOptions(values);
     }
 
     public static ManifestData Read(TextReader reader) {
@@ -201,8 +203,8 @@ public class DooFile {
         }
         libraryValue = parseResult.GetValue(option);
       } else {
-        // This else can occur because Tomlyn will drop aggregate properties with no values.
-        // When this happens, use the default value
+        // The manifest leaves out an option whose value is empty (see TomlUtil.RecordedOptions),
+        // and a project file may not set it at all: use the default value.
         libraryValue = option.ParseAlone([]).GetValue(option);
       }
 

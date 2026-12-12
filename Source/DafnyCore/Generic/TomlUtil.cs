@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -9,6 +10,23 @@ using Type = System.Type;
 namespace DafnyCore.Generic;
 
 public static class TomlUtil {
+
+  /// <summary>
+  /// The options to record in a .doo manifest, in the order to write them.
+  /// An option whose value is null or an empty list is left out, since Dafny reads a missing option as its default,
+  /// and lists come after the other values, as in the manifests of earlier Dafny releases.
+  /// So the manifest does not depend on how a version of Tomlyn writes such values.
+  /// </summary>
+  public static Dictionary<string, object> RecordedOptions(IEnumerable<KeyValuePair<string, object>> options) {
+    return options
+      .Where(option => option.Value != null && !IsEmptyList(option.Value))
+      .OrderBy(option => IsList(option.Value))
+      .ToDictionary(option => option.Key, option => option.Value);
+  }
+
+  private static bool IsList(object value) => value is IEnumerable and not string;
+
+  private static bool IsEmptyList(object value) => IsList(value) && !((IEnumerable)value).Cast<object>().Any();
 
   public static bool TryGetValueFromToml(ErrorReporter reporter, IOrigin origin, string sourceDir, string tomlPath,
     Type type, object tomlValue, out object value) {
