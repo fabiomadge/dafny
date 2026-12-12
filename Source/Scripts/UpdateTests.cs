@@ -27,7 +27,8 @@ public class UpdateTests {
       return match.Success;
     });
     var failedTestNames = integrationFiles.SelectMany(entry => {
-      var content = new StreamReader(entry.Open()).ReadToEnd();
+      // CI's logs keep dotnet test's colors.
+      var content = Regex.Replace(new StreamReader(entry.Open()).ReadToEnd(), @"\x1b\[[0-9;]*m", "");
       // How dotnet test reports a failed test, after the log's timestamp: "failed comp/Hello.dfy (3s 104ms)"
       var regex = new Regex(@"^(?:\S+ )?failed (.+?) \(\d", RegexOptions.Multiline);
       var matches = regex.Matches(content);
