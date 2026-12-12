@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Settings for dotnet test's coverage (Microsoft.Testing.Extensions.CodeCoverage), passed with coverage-settings. -->
+<!-- Code coverage settings for dotnet test's coverage-settings option (Microsoft.Testing.Extensions.CodeCoverage). -->
 <Configuration>
   <CodeCoverage>
     <!-- The code generated from Dafny, which test-coverage-analysis leaves out of the report as well. -->
