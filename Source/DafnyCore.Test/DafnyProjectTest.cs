@@ -35,6 +35,27 @@ public class DafnyProjectTest {
     Assert.NotEqual(first, second);
   }
 
+  [Theory]
+  // The user guide's example gave `base` an array, which crashed Dafny.
+  [InlineData("base = [\"common.dfyconfig.toml\"]", 1, 8)]
+  // TOML does not allow a key to be defined twice.
+  [InlineData("includes = [\"a.dfy\"]\nincludes = [\"b.dfy\"]", 2, 1)]
+  [InlineData("# a comment\n\nincludess = [\"a.dfy\"]", 3, 1)]
+  public async Task MalformedProjectFileGivesAnErrorAtItsPosition(string text, int line, int column) {
+    var directory = Path.Combine(Path.GetTempPath(), "dafny-project-" + Guid.NewGuid().ToString("N"));
+    Directory.CreateDirectory(directory);
+    try {
+      var path = Path.Combine(directory, DafnyProject.FileName);
+      await File.WriteAllTextAsync(path, text);
+      var project = await DafnyProject.Open(OnDiskFileSystem.Instance, new Uri(path), Token.Cli);
+      var error = Assert.Single(project.Errors.AllMessagesByLevel[ErrorLevel.Error]);
+      Assert.Equal((line, column), (error.Range.StartToken.line, error.Range.StartToken.col));
+    }
+    finally {
+      Directory.Delete(directory, true);
+    }
+  }
+
   // Regression test for https://github.com/dafny-lang/dafny/issues/6476: an include like `file.dfy` must not
   // also match `File.dfy`. The strict check only applies where it's both relevant and constructible -- a
   // case-sensitive OS whose filesystem actually distinguishes the two files (e.g. a typical Linux runner).

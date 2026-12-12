@@ -11,9 +11,6 @@ using System.Threading.Tasks;
 using DafnyCore.Generic;
 using DafnyCore.Options;
 using Microsoft.Dafny;
-using Tomlyn;
-using Tomlyn.Helpers;
-using Tomlyn.Model;
 
 namespace DafnyCore;
 
@@ -79,21 +76,11 @@ public class DooFile {
     }
 
     public static ManifestData Read(TextReader reader) {
-      return Toml.ToModel<ManifestData>(reader.ReadToEnd(), null, new TomlModelOptions());
+      return TomlUtil.Read<ManifestData>(reader.ReadToEnd());
     }
 
     public void Write(TextWriter writer) {
-      var content = Toml.FromModel(this, new TomlModelOptions() {
-        ConvertToToml = obj => {
-          if (obj is Enum) {
-            TomlFormatHelper.ToString(obj.ToString()!, TomlPropertyDisplayKind.Default);
-            return obj.ToString();
-          }
-
-          return obj;
-        }
-      }).Replace("\r\n", "\n");
-      writer.Write(content);
+      writer.Write(TomlUtil.Write(this));
     }
   }
 

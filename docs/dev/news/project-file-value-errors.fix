@@ -1,0 +1,1 @@
+Dafny reports an error, instead of crashing, when a project file gives `base`, `includes` or `excludes` a value of the wrong kind, such as `base = ["common.toml"]`. Project files may now use TOML 1.1, and an integer that does not fit in 64 bits is an error instead of wrapping around.
