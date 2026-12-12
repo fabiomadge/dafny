@@ -116,7 +116,7 @@ namespace Microsoft.Dafny {
         } else if (ps.args[ps.i].Equals("opaque")) {
           options.Set(option, CommonOptionBag.DefaultFunctionOpacityOptions.Opaque);
         } else {
-          InvalidArgumentError(option.Name, ps);
+          InvalidArgumentError(option.NameWithoutDashes(), ps);
         }
       }
     }
@@ -140,11 +140,7 @@ namespace Microsoft.Dafny {
 
     public T GetOrOptionDefault<T>(Option<T> option) {
       return (T)Options.OptionArguments.GetOrDefault(option, () =>
-       ((IValueDescriptor<T>)option) is {
-         HasDefaultValue: true
-       } valueDescriptor
-          ? valueDescriptor.GetDefaultValue()
-          : (object)default(T)
+       option.HasDefaultValue ? option.GetDefaultValue() : default(T)
       );
     }
 
@@ -220,7 +216,7 @@ namespace Microsoft.Dafny {
             options.Set(option, CommonOptionBag.GeneralTraitsOptions.Full);
             break;
           default:
-            InvalidArgumentError(option.Name, ps);
+            InvalidArgumentError(option.NameWithoutDashes(), ps);
             break;
         }
       }
@@ -242,9 +238,9 @@ namespace Microsoft.Dafny {
         option,
         (state, options) => parse(option, state, options),
         category,
-        legacyName ?? option.Name,
+        legacyName ?? option.NameWithoutDashes(),
         legacyDescription ?? option.Description,
-        argumentName ?? option.ArgumentHelpName ?? "value",
+        argumentName ?? option.HelpName ?? "value",
         defaultValue);
       ImmutableInterlocked.Update(ref legacyUis, uis => uis.Add(legacyUi));
     }
@@ -472,7 +468,7 @@ namespace Microsoft.Dafny {
 
     public bool AuditProgram = false;
 
-    public static string DefaultZ3Version = "4.16.0";
+    public static readonly string DefaultZ3Version = "4.16.0";
     // Not directly user-configurable, only recorded once we discover it
     public string SolverIdentifier { get; private set; }
     public Version SolverVersion { get; set; }
@@ -1189,7 +1185,7 @@ namespace Microsoft.Dafny {
       TODO".Replace("%SUPPORTED_OPTIONS%",
         string.Join(", ", DafnyAttributeOptions.KnownOptions));
 
-    private static ConcurrentDictionary<string, Version> z3VersionPerPath = new();
+    private static readonly ConcurrentDictionary<string, Version> z3VersionPerPath = new();
     /// <summary>
     /// Dafny releases come with their own copy of Z3, to save users the trouble of having to install extra dependencies.
     /// For this to work, Dafny first tries any prover path explicitly provided by the user, then looks for the copy
