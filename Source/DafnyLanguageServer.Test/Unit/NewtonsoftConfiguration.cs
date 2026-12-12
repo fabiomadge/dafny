@@ -4,20 +4,18 @@ using Xunit;
 namespace Microsoft.Dafny.LanguageServer.IntegrationTest.Unit {
 
   public class NewtonsoftConfiguration {
-    private string GetLibraryVersion(string csprojFile, string library) {
-      var libraryVersionExtractor = new Regex(
-        $"Include=\"{Regex.Escape(library)}\" Version=\"([^\"]+)\"");
-      var csprojContent = System.IO.File.ReadAllText(csprojFile);
-      var libraryVersion = libraryVersionExtractor.Match(csprojContent);
-      Assert.True(libraryVersion.Success, $"Could not extract {library}'s version from {csprojFile}");
-      return libraryVersion.Groups[1].ToString();
+    private void AssertUsesCentralVersion(string csprojFile, string library) {
+      var reference = new Regex($"<PackageReference Include=\"{Regex.Escape(library)}\"[^>]*>")
+        .Match(System.IO.File.ReadAllText(csprojFile));
+      Assert.True(reference.Success, $"Could not find {library}'s reference in {csprojFile}");
+      Assert.DoesNotContain("Version", reference.Value);
     }
 
+    // Both projects use Newtonsoft.Json's version in Directory.Packages.props, since neither overrides it.
     [Fact]
     public void NewtonsoftVersionMatch() {
-      var dlsNewtonsoftVersion = GetLibraryVersion(@"../../../../DafnyLanguageServer/DafnyLanguageServer.csproj", "Newtonsoft.Json");
-      var ddNewtonsoftVersion = GetLibraryVersion(@"../../../../DafnyDriver/DafnyDriver.csproj", "Newtonsoft.Json");
-      Assert.Equal(dlsNewtonsoftVersion, ddNewtonsoftVersion);
+      AssertUsesCentralVersion(@"../../../../DafnyLanguageServer/DafnyLanguageServer.csproj", "Newtonsoft.Json");
+      AssertUsesCentralVersion(@"../../../../DafnyDriver/DafnyDriver.csproj", "Newtonsoft.Json");
     }
   }
 }
