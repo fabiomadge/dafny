@@ -160,6 +160,11 @@ jobs:
         XUNIT_SHARD: ${{ matrix.shard }}
         XUNIT_SHARD_COUNT: ${{ inputs.num_shards }}
       run: dotnet test --no-restore --project Source/DafnyRuntime.Tests --results-directory Source/DafnyRuntime.Tests/TestResults --output Detailed --report-trx --coverage --coverage-output-format cobertura --coverage-settings Source/coverage-settings.xml
+    - name: Name the tests that hung
+      # dotnet test does not print them; the hang dump extension writes them next to the dump.
+      if: failure()
+      shell: bash
+      run: cat Source/*/TestResults/*_hang.log 2>/dev/null || true
     - uses: actions/upload-artifact@v7
       if: always() && !inputs.soak_test
       with:
