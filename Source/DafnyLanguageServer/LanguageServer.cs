@@ -50,6 +50,7 @@ namespace Microsoft.Dafny.LanguageServer {
     };
 
     public static void ConfigureDafnyOptionsForServer(DafnyOptions dafnyOptions) {
+      LanguageServerRegistrations.Ensure();
       dafnyOptions.Set(Snippets.ShowSnippets, true);
     }
 

@@ -24,6 +24,7 @@ namespace Microsoft.Dafny.LanguageServer {
     }
 
     public static LanguageServerOptions WithDafnyLanguageServer(this LanguageServerOptions options, DafnyOptions dafnyOptions, Action killLanguageServer) {
+      LanguageServerRegistrations.Ensure();
       options.ServerInfo = new ServerInfo {
         Name = "Dafny",
         Version = DafnyVersion

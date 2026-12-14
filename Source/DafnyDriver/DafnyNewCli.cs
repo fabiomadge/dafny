@@ -28,6 +28,7 @@ public static class DafnyNewCli {
   }
 
   static DafnyNewCli() {
+    LanguageServerRegistrations.Ensure();
     DafnyFile.RegisterExtensionHandler(DafnyProject.Extension, (options, fileSystem, reporter, uri, uriOrigin, asLibrary) => HandleDafnyProject(fileSystem, options, reporter, uri, uriOrigin, asLibrary));
     AddCommand(ResolveCommand.Create());
     AddCommand(VerifyCommand.Create());

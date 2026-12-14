@@ -11,11 +11,6 @@ public class CachingProjectFileOpener : ProjectFileOpener {
   private readonly DafnyOptions serverOptions;
   private readonly MemoryCache projectFilePerFolderCache = new("projectFiles");
 
-
-  static CachingProjectFileOpener() {
-    OptionRegistry.RegisterOption(ProjectFileCacheExpiry, OptionScope.Cli);
-  }
-
   public CachingProjectFileOpener(IFileSystem fileSystem, DafnyOptions serverOptions, IOrigin origin) : base(fileSystem, origin) {
     this.serverOptions = serverOptions;
   }
