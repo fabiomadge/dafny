@@ -28,8 +28,7 @@ public static class DafnyNewCli {
   }
 
   static DafnyNewCli() {
-    LanguageServerRegistrations.Ensure();
-    DafnyFile.RegisterExtensionHandler(DafnyProject.Extension, (options, fileSystem, reporter, uri, uriOrigin, asLibrary) => HandleDafnyProject(fileSystem, options, reporter, uri, uriOrigin, asLibrary));
+    CliRegistrations.Ensure();
     AddCommand(ResolveCommand.Create());
     AddCommand(VerifyCommand.Create());
     AddCommand(BuildCommand.Create());
@@ -38,7 +37,7 @@ public static class DafnyNewCli {
     AddCommand(FormatCommand.Create());
     AddCommand(DocCommand.Create());
     AddCommand(MeasureComplexityCommand.Create());
-    AddCommand(ServerCommand.Instance);
+    AddCommand(ServerCommand.Create());
     AddCommand(TestCommand.Create());
     AddCommand(GenerateTestsCommand.Create());
     AddCommand(DeadCodeCommand.Create());
@@ -270,7 +269,7 @@ public static class DafnyNewCli {
     }
   }
 
-  private static async IAsyncEnumerable<DafnyFile> HandleDafnyProject(IFileSystem fileSystem, DafnyOptions options,
+  internal static async IAsyncEnumerable<DafnyFile> HandleDafnyProject(IFileSystem fileSystem, DafnyOptions options,
     ErrorReporter reporter,
     Uri uri,
     IOrigin uriOrigin,

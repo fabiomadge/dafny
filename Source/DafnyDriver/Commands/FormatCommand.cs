@@ -11,7 +11,7 @@ namespace Microsoft.Dafny;
 
 public static class FormatCommand {
 
-  static FormatCommand() {
+  internal static void RegisterOptions() {
     DafnyOptions.RegisterLegacyBinding(CheckOption, (options, value) => {
       options.FormatCheck = value;
     });

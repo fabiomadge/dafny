@@ -24,7 +24,7 @@ static class MeasureComplexityCommand {
     Concat(DafnyCommands.ResolverOptions).
     Concat(DafnyCommands.ConsoleOutputOptions);
 
-  static MeasureComplexityCommand() {
+  internal static void RegisterOptions() {
     DafnyOptions.RegisterLegacyBinding(Mutations, (o, v) => o.RandomizeVcIterations = (int)v);
     DafnyOptions.RegisterLegacyBinding(RandomSeed, (o, v) => o.RandomSeed = (int)v);
 

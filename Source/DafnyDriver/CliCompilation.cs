@@ -85,6 +85,7 @@ public class CliCompilation {
   public Task<ResolutionResult?> Resolution => Compilation.Resolution;
 
   public static CliCompilation Create(DafnyOptions options) {
+    CliRegistrations.Ensure();
     var fileSystem = OnDiskFileSystem.Instance;
     ILoggerFactory factory = new LoggerFactory();
     var telemetryPublisher = new CliTelemetryPublisher(factory.CreateLogger<TelemetryPublisherBase>());

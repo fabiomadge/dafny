@@ -24,7 +24,9 @@ public static class RunCommand {
       Description = "arguments to the Dafny program",
       DefaultValueFactory = _ => new List<string>()
     };
+  }
 
+  internal static void RegisterOptions() {
     DafnyOptions.RegisterLegacyBinding(Inputs, (options, files) => {
       foreach (var file in files) {
         options.CliRootSourceUris.Add(new Uri(Path.GetFullPath(file)));

@@ -1,14 +1,18 @@
 using System.CommandLine;
+using System.Linq;
 
 namespace Microsoft.Dafny.LanguageServer;
 
 public class ServerCommand {
-  public static readonly Command Instance = Create();
+  /// <summary>
+  /// The server command of the Dafny CLI, which DafnyNewCli creates with the other commands.
+  /// </summary>
+  public static Command Instance => DafnyNewCli.RootCommand.Subcommands.Single(command => command.Name == "server");
 
   private ServerCommand() {
   }
 
-  private static Command Create() {
+  internal static Command Create() {
     var result = new Command("server", "Start the Dafny language server");
     foreach (var option in LanguageServer.Options) {
       result.Add(option);

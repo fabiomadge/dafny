@@ -31,6 +31,9 @@ static class CoverageReportCommand {
       },
       DefaultValueFactory = _ => new List<FileInfo>()
     };
+  }
+
+  internal static void RegisterOptions() {
     OptionRegistry.RegisterOption(OnlyLabelOption, OptionScope.Cli);
   }
 
