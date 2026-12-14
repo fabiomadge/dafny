@@ -257,15 +257,27 @@ public static class DafnyNewCli {
   /// Shows help, and includes the hidden commands and options when <c>showHidden</c> holds.
   /// </summary>
   private class HelpIncludingHiddenSymbols(HelpAction help, Func<ParseResult, bool> showHidden) : SynchronousCommandLineAction {
+    // Help leaves out the symbols that are hidden, and they are shared by every command line this process parses. So
+    // they are unhidden only while one help is printed, and every help waits for the others.
+    private static readonly object HelpLock = new();
+
     public override bool ClearsParseErrors => true;
 
     public override int Invoke(ParseResult parseResult) {
-      if (showHidden(parseResult)) {
-        foreach (var symbol in AllSymbols) {
+      lock (HelpLock) {
+        var unhidden = showHidden(parseResult) ? AllSymbols.Where(symbol => symbol.Hidden).ToList() : [];
+        foreach (var symbol in unhidden) {
           symbol.Hidden = false;
         }
+        try {
+          return help.Invoke(parseResult);
+        }
+        finally {
+          foreach (var symbol in unhidden) {
+            symbol.Hidden = true;
+          }
+        }
       }
-      return help.Invoke(parseResult);
     }
   }
 
