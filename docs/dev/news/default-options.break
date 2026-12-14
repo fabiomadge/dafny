@@ -1,0 +1,1 @@
+`DafnyOptions.Default` is now a property that creates new options on each read, so that what one reader changes no longer reaches the others; code compiled against the former field must be recompiled.
