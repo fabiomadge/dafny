@@ -1,3 +1,4 @@
+#nullable disable
 //-----------------------------------------------------------------------------
 //
 // Copyright (C) Microsoft Corporation.  All Rights Reserved.
