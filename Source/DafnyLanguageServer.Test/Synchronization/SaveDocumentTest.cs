@@ -1,6 +1,8 @@
 using Microsoft.Dafny.LanguageServer.IntegrationTest.Extensions;
 using Microsoft.Dafny.LanguageServer.Workspace;
+using System;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Dafny.LanguageServer.IntegrationTest.Util;
 using Xunit;
@@ -92,6 +94,26 @@ method DoIt() {
       Assert.Single(afterSaveDiagnostics);
       var message = afterSaveDiagnostics.First();
       Assert.Equal(MessageSource.Verifier.ToString(), message.Source);
+    }
+
+    [Fact]
+    public async Task ReportsAFailedSave() {
+      // Saving a document that is neither open nor on disk fails, and is reported like a failed change.
+      var documentItem = CreateTestDocument("method M() {}", "ReportsAFailedSave.dfy");
+      await client.SaveDocumentAndWaitAsync(documentItem, CancellationToken);
+      using var timeout = CancellationTokenSource.CreateLinkedTokenSource(CancellationToken);
+      timeout.CancelAfter(TimeSpan.FromSeconds(10));
+      try {
+        while (true) {
+          var telemetry = await telemetryReceiver.AwaitNextNotificationAsync(timeout.Token);
+          var payload = telemetry.ExtensionData.TryGetValue("payload", out var value) ? value?.ToString() : null;
+          if (payload != null && payload.Contains("was not loaded before") && payload.Contains("ReportsAFailedSave.dfy")) {
+            return;
+          }
+        }
+      } catch (OperationCanceledException) {
+        Assert.Fail("The failed save was not reported");
+      }
     }
 
     public SaveDocumentTest(ITestOutputHelper output) : base(output) {
