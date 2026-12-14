@@ -27,12 +27,37 @@ public class RegistrationsTest {
   public async Task ReadingARegistryRegistersEverythingFirst(string reader) {
     var core = FreshDafnyCore();
     await Read(core, reader);
-    var registered = Registered(core).ToList();
-    foreach (var type in core.GetTypes().Where(type => !type.ContainsGenericParameters)) {
+
+    var other = FreshDafnyCore();
+    foreach (var register in RegistrationMethods(other)) {
+      register.Invoke(null, null);
+    }
+
+    Assert.Empty(Registered(other).Except(Registered(core)));
+  }
+
+  [Fact]
+  public void StaticConstructorsRegisterNothing() {
+    var core = FreshDafnyCore();
+    foreach (var type in core.GetTypes().Where(type => !type.ContainsGenericParameters && type.Name != nameof(Registrations))) {
       RuntimeHelpers.RunClassConstructor(type.TypeHandle);
     }
 
-    Assert.Empty(Registered(core).Except(registered));
+    Assert.Empty(Registered(core));
+  }
+
+  [Fact]
+  public async Task WhatIsRegisteredDoesNotDependOnTheClassesUsedFirst() {
+    var core = FreshDafnyCore();
+    await Read(core, nameof(DafnyOptions.CreateUsingOldParser));
+
+    var other = FreshDafnyCore();
+    foreach (var type in new[] { typeof(MethodOrConstructor), typeof(ModuleDefinition), typeof(RunAllTestsMainMethod) }) {
+      RuntimeHelpers.RunClassConstructor(Copy(other, type).TypeHandle);
+    }
+    await Read(other, nameof(DafnyOptions.CreateUsingOldParser));
+
+    Assert.Equal(Registered(core), Registered(other));
   }
 
   private static async Task Read(Assembly core, string reader) {
@@ -79,18 +104,30 @@ public class RegistrationsTest {
 
   private static System.Type Copy(Assembly core, System.Type type) => core.GetType(type.FullName!)!;
 
+  /// <summary>
+  /// The methods that fill the registries, all of which Registrations calls.
+  /// </summary>
+  private static IEnumerable<MethodInfo> RegistrationMethods(Assembly core) =>
+    core.GetTypes().SelectMany(type => type.GetMethods(BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
+      .Where(method => method.Name is "RegisterOptions" or "RegisterErrors" or "RegisterEmbeddedFiles");
+
+  /// <summary>
+  /// Every entry of the registries, in the order of the legacy options' registry, the only ordered one.
+  /// </summary>
   private static IEnumerable<string> Registered(Assembly core) {
-    (System.Type Type, string Field)[] registries = [
-      (typeof(DafnyOptions), "legacyUis"),
-      (typeof(DafnyOptions), "legacyBindings"),
-      (typeof(OptionRegistry), "OptionScopes"),
-      (typeof(ErrorRegistry), "errorDetailMap"),
-      (typeof(DafnyFile), "ExternallyVisibleEmbeddedFiles"),
+    (System.Type Type, string Field, bool Ordered)[] registries = [
+      (typeof(DafnyOptions), "legacyUis", true),
+      (typeof(DafnyOptions), "legacyBindings", false),
+      (typeof(OptionRegistry), "OptionScopes", false),
+      (typeof(ErrorRegistry), "errorDetailMap", false),
+      (typeof(DafnyFile), "ExternallyVisibleEmbeddedFiles", false),
     ];
-    foreach (var (type, field) in registries) {
+    foreach (var (type, field, ordered) in registries) {
       var registry = Copy(core, type).GetField(field, BindingFlags.NonPublic | BindingFlags.Static)!.GetValue(null)!;
-      foreach (var entry in registry is IDictionary dictionary ? dictionary.Keys : (IEnumerable)registry) {
-        yield return $"{type.Name}.{field}: {entry}";
+      var entries = (registry is IDictionary dictionary ? dictionary.Keys : (IEnumerable)registry).Cast<object>()
+        .Select(entry => $"{type.Name}.{field}: {entry}");
+      foreach (var entry in ordered ? entries : entries.Order(StringComparer.Ordinal)) {
+        yield return entry;
       }
     }
   }

@@ -32,15 +32,20 @@ public class DafnyFile {
 
   private static readonly ConcurrentDictionary<Uri, Uri> ExternallyVisibleEmbeddedFiles = new();
 
-  static DafnyFile() {
+  internal static void RegisterOptions() {
     OptionRegistry.RegisterGlobalOption(DoNotVerifyDependencies, OptionCompatibility.OptionLibraryImpliesLocalError);
   }
 
   public static Uri ExposeInternalUri(string externalName, Uri internalUri) {
-    var externalUri = new Uri("dafny:" + externalName);
+    var externalUri = ExternalUri(externalName);
     ExternallyVisibleEmbeddedFiles[externalUri] = internalUri;
     return externalUri;
   }
+
+  /// <summary>
+  /// The URI under which ExposeInternalUri makes a file visible.
+  /// </summary>
+  internal static Uri ExternalUri(string externalName) => new("dafny:" + externalName);
 
   public delegate IAsyncEnumerable<DafnyFile> HandleExtension(DafnyOptions options, IFileSystem
     fileSystem, ErrorReporter reporter, Uri uri, IOrigin origin, bool asLibrary);

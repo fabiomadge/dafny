@@ -490,6 +490,10 @@ If verification fails, report a detailed counterexample for the first failing as
   };
 
   static CommonOptionBag() {
+    QuantifierSyntax = QuantifierSyntax.AcceptOnlyFromAmong("3", "4");
+  }
+
+  internal static void RegisterOptions() {
     DafnyOptions.RegisterLegacyBinding(WarnAsErrors, (options, value) => {
       if (!options.Get(AllowWarnings) && !options.Get(WarnAsErrors)) {
         // If allow warnings is at the default value, and warn-as-errors is not, use the warn-as-errors value
@@ -605,7 +609,6 @@ NoGhost - disable printing of functions, ghost methods, and proof
 
     DafnyOptions.RegisterLegacyUi(AddCompileSuffix, DafnyOptions.ParseBoolean, "Compilation options", "compileSuffix");
 
-    QuantifierSyntax = QuantifierSyntax.AcceptOnlyFromAmong("3", "4");
     DafnyOptions.RegisterLegacyBinding(JsonDiagnostics, (options, value) => {
       if (value) {
         options.Printer = new DafnyJsonConsolePrinter(options);
