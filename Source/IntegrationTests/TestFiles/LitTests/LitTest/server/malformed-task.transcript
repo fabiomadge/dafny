@@ -1,12 +1,16 @@
 # RUN: %server "%s" > "%t"
 # RUN: %diff "%s.expect" "%t"
-# Tasks that are null, or whose args or source are null, fail without stopping the server.
+# Tasks that are null, or whose args, one of their args or their source is null, fail without stopping the server.
 verify
 bnVsbA==
 [[DAFNY-CLIENT: EOM]]
 verify
 eyJhcmdzIjpudWxsLCJmaWxlbmFtZSI6InRyYW5zY3JpcHQiLCJzb3VyY2UiOiJtZXRob2QgTSgp
 IHsgYXNzZXJ0IHRydWU7IH0iLCJzb3VyY2VJc0ZpbGUiOmZhbHNlfQ==
+[[DAFNY-CLIENT: EOM]]
+verify
+eyJhcmdzIjpbbnVsbF0sImZpbGVuYW1lIjoidHJhbnNjcmlwdCIsInNvdXJjZSI6Im1ldGhvZCBN
+KCkgeyBhc3NlcnQgdHJ1ZTsgfSIsInNvdXJjZUlzRmlsZSI6ZmFsc2V9
 [[DAFNY-CLIENT: EOM]]
 verify
 eyJhcmdzIjpbXSwiZmlsZW5hbWUiOiJ0cmFuc2NyaXB0Iiwic291cmNlIjpudWxsLCJzb3VyY2VJ

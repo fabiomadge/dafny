@@ -39,11 +39,11 @@ namespace Microsoft.Dafny {
         var json = Encoding.UTF8.GetString(System.Convert.FromBase64String(b64Repr));
         using (MemoryStream ms = new MemoryStream(Encoding.Unicode.GetBytes(json))) {
           DataContractJsonSerializer serializer = new DataContractJsonSerializer(typeof(VerificationTask));
-          // Deserialization runs no constructor: a payload of `null`, or one whose "args" or "source" is null, would
-          // leave nulls behind.
+          // Deserialization runs no constructor: a payload of `null`, or one whose "args", one of them, or "source" is
+          // null, would leave nulls behind.
           var task = (VerificationTask?)serializer.ReadObject(ms);
-          if (task is not { args: not null, source: not null }) {
-            throw new InvalidDataException("the task, its args or its source is null");
+          if (task is not { args: not null, source: not null } || Array.Exists(task.args, arg => arg is null)) {
+            throw new InvalidDataException("the task, its args, one of its args or its source is null");
           }
           return task;
         }
