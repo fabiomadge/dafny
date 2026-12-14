@@ -1,0 +1,1 @@
+`TestGenerator.SetNonZeroExitCode`, which every run of test generation in a process shared, is gone: pass a `Modifications` to `TestGenerator.GetTestClassForProgram` or `GetDeadCodeStatistics` and read its `Failed` after the run.
