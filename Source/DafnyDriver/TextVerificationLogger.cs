@@ -9,7 +9,8 @@ using VC;
 namespace Microsoft.Dafny;
 
 public class TextVerificationLogger : IVerificationResultFormatLogger {
-  private TextWriter output;
+  private TextWriter? output;
+  private TextWriter Output => output ?? throw new InvalidOperationException($"{nameof(Initialize)} has not been called");
   private IDafnyOutputWriter fallbackWriter;
   private ProofDependencyManager depManager;
 
@@ -18,12 +19,12 @@ public class TextVerificationLogger : IVerificationResultFormatLogger {
     this.fallbackWriter = fallbackWriter;
   }
 
-  public void Initialize(Dictionary<string, string> parameters) {
-    output = parameters.TryGetValue("LogFileName", out string filename) ? new StreamWriter(filename) : fallbackWriter.StatusWriter();
+  public void Initialize(Dictionary<string, string?> parameters) {
+    output = parameters.GetValueOrDefault("LogFileName") is { } filename ? new StreamWriter(filename) : fallbackWriter.StatusWriter();
   }
 
   public void LogScopeResults(VerificationScopeResult scopeResult) {
-    LogResults(depManager, output, scopeResult);
+    LogResults(depManager, Output, scopeResult);
   }
 
   public static void LogResults(ProofDependencyManager proofDependencyManager, TextWriter textWriter, VerificationScopeResult scopeResult,
@@ -89,6 +90,6 @@ public class TextVerificationLogger : IVerificationResultFormatLogger {
   }
 
   public async Task Flush() {
-    await output.DisposeAsync();
+    await Output.DisposeAsync();
   }
 }

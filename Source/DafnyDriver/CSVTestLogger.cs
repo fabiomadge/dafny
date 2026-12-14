@@ -11,9 +11,7 @@ namespace Microsoft.Dafny {
   public class CSVTestLogger : ITestLoggerWithParameters {
 
     private readonly ConcurrentBag<TestResult> results = [];
-    private TextWriter writer;
     private readonly IDafnyOutputWriter logWriter;
-    private string writerFilename;
 
     public CSVTestLogger(IDafnyOutputWriter logWriter) {
       this.logWriter = logWriter;
@@ -22,11 +20,12 @@ namespace Microsoft.Dafny {
     public void Initialize(TestLoggerEvents events, string testRunDirectory) {
     }
 
-    public void Initialize(TestLoggerEvents events, Dictionary<string, string> parameters) {
+    public void Initialize(TestLoggerEvents events, Dictionary<string, string?> parameters) {
       events.TestResult += TestResultHandler;
-      events.TestRunComplete += TestRunCompleteHandler;
 
-      if (parameters.TryGetValue("LogFileName", out string filename)) {
+      TextWriter writer;
+      string writerFilename;
+      if (parameters.GetValueOrDefault("LogFileName") is { } filename) {
         writer = new StreamWriter(filename);
         writerFilename = filename;
       } else {
@@ -63,13 +62,14 @@ namespace Microsoft.Dafny {
         writer = new StreamWriter(autoFilename);
         writerFilename = autoFilename;
       }
+      events.TestRunComplete += (_, _) => WriteResults(writer, writerFilename);
     }
 
-    private void TestResultHandler(object sender, TestResultEventArgs e) {
+    private void TestResultHandler(object? sender, TestResultEventArgs e) {
       results.Add(e.Result);
     }
 
-    private void TestRunCompleteHandler(object sender, TestRunCompleteEventArgs e) {
+    private void WriteResults(TextWriter writer, string writerFilename) {
       writer.WriteLine("TestResult.DisplayName,TestResult.Outcome,TestResult.Duration,TestResult.ResourceCount,RandomSeed");
       foreach (var result in results.OrderByDescending(r => r.Duration)) {
         var resourceCount = result.GetPropertyValue(VerificationResultLogger.ResourceCountProperty);

@@ -12,7 +12,8 @@ using VC;
 namespace Microsoft.Dafny;
 
 public class JsonVerificationLogger : IVerificationResultFormatLogger {
-  private TextWriter output;
+  private TextWriter? output;
+  private TextWriter Output => output ?? throw new InvalidOperationException($"{nameof(Initialize)} has not been called");
   private readonly IDafnyOutputWriter fallbackOutput;
   private readonly ProofDependencyManager dependencyManager;
 
@@ -21,8 +22,8 @@ public class JsonVerificationLogger : IVerificationResultFormatLogger {
     this.fallbackOutput = fallbackOutput;
   }
 
-  public void Initialize(Dictionary<string, string> parameters) {
-    output = parameters.TryGetValue("LogFileName", out string filename) ? new StreamWriter(filename) : fallbackOutput.StatusWriter();
+  public void Initialize(Dictionary<string, string?> parameters) {
+    output = parameters.GetValueOrDefault("LogFileName") is { } filename ? new StreamWriter(filename) : fallbackOutput.StatusWriter();
   }
 
   private static JsonNode SerializeAssertion(AssertCmd assertion) {
@@ -47,7 +48,7 @@ public class JsonVerificationLogger : IVerificationResultFormatLogger {
     };
   }
 
-  public static JsonNode SerializeVcResult(ProofDependencyManager dependencyManager, IReadOnlyList<ProofDependency> potentialDependencies, VerificationTaskResult taskResult) {
+  public static JsonNode SerializeVcResult(ProofDependencyManager dependencyManager, IReadOnlyList<ProofDependency>? potentialDependencies, VerificationTaskResult taskResult) {
     var vcResult = taskResult.Result;
     var result = new JsonObject {
       ["vcNum"] = vcResult.VcNum,
@@ -145,9 +146,9 @@ public class JsonVerificationLogger : IVerificationResultFormatLogger {
   private readonly IList<JsonNode> verificationResultNode = new List<JsonNode>();
 
   public async Task Flush() {
-    await output.WriteLineAsync(new JsonObject {
+    await Output.WriteLineAsync(new JsonObject {
       ["verificationResults"] = new JsonArray(verificationResultNode.ToArray())
     }.ToJsonString());
-    await output.DisposeAsync();
+    await Output.DisposeAsync();
   }
 }
