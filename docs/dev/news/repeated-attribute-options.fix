@@ -1,0 +1,1 @@
+An `{:options}` attribute that gives an option twice, as in `{:options "--function-syntax:4", "--function-syntax:3"}`, now takes its last value also when Dafny runs with the old command line format, such as `dafny /compile:0`, which reported errors for it.

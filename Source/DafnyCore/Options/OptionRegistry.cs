@@ -61,11 +61,23 @@ public class OptionRegistry {
       throw new ArgumentException("Please call RegisterGlobalOption instead");
     }
 
+    AllowRepetition(option);
     OptionScopes[option] = scope;
   }
   public static void RegisterGlobalOption(Option option, GlobalOptionCheck check) {
+    AllowRepetition(option);
     OptionScopes[option] = OptionScope.Global;
     GlobalOptionChecks[option] = check;
+  }
+
+  /// <summary>
+  /// A registered option that does not take a list may still be given more than once; its last value counts. This
+  /// holds wherever it is parsed, on the command line as well as in an {:options} attribute.
+  /// </summary>
+  private static void AllowRepetition(Option option) {
+    if (!option.Arity.Equals(ArgumentArity.ZeroOrMore) && !option.Arity.Equals(ArgumentArity.OneOrMore)) {
+      option.AllowMultipleArgumentsPerToken = true;
+    }
   }
 }
 

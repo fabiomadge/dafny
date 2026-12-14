@@ -826,6 +826,8 @@ public partial class Parser {
       .Where(opts => opts.options.Any());
 
     if (overrides.Any()) {
+      // Registering the options lets them be repeated, as on the command line.
+      Registrations.Ensure();
       var options = new DafnyAttributeOptions(theOptions, errors);
       foreach (var (token, opts) in overrides) {
 
