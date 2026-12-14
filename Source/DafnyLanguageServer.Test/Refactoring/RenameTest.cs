@@ -135,7 +135,7 @@ abstract module B { import [>><A<] }
       await AssertRangesRenamed(new[] { source }, tempDir, newName);
     }
 
-    private record DocPosRange(TextDocumentItem Document, [CanBeNull] Position Position, ImmutableArray<Range> Ranges);
+    private record DocPosRange(TextDocumentItem Document, Position? Position, ImmutableArray<Range> Ranges);
 
     /// <summary>
     /// Assert that after requesting a rename to <paramref name="newName"/>
@@ -149,11 +149,13 @@ abstract module B { import [>><A<] }
           out var positions, out var ranges);
         var documentItem = await CreateOpenAndWaitForResolve(cleanSource, Path.Combine(tempDir, $"tmp{sourceIndex}.dfy"));
         Assert.InRange(positions.Count, 0, 1);
-        return new DocPosRange(documentItem, positions.FirstOrDefault((Position)null), ranges);
+        return new DocPosRange(documentItem, positions.FirstOrDefault(), ranges);
       }).Select(task => task.Result).ToImmutableList();
 
       var itemWithPos = items.Single(item => item.Position != null);
+      Assert.NotNull(itemWithPos.Position);
       var workspaceEdit = await RequestRename(itemWithPos.Document, itemWithPos.Position, newName);
+      Assert.NotNull(workspaceEdit);
       Assert.NotNull(workspaceEdit.Changes);
 
       foreach (var (document, _, ranges) in items) {
@@ -168,7 +170,7 @@ abstract module B { import [>><A<] }
       }
     }
 
-    private async Task<WorkspaceEdit> RequestRename(
+    private async Task<WorkspaceEdit?> RequestRename(
       TextDocumentItem documentItem, Position position, string newName) {
       await AssertNoResolutionErrors(documentItem);
       return await client.RequestRename(

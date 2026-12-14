@@ -15,7 +15,8 @@ namespace Microsoft.Dafny.LanguageServer.IntegrationTest.Various {
   public class StabilityTest : DafnyLanguageServerTestBase {
     private const int MaxTestExecutionTimeMs = 60000;
 
-    private ILanguageClient client;
+    // Set by InitializeAsync, which runs before each test.
+    private ILanguageClient client = null!;
 
     private async Task<TextDocumentItem> CreateTextDocumentFromFileAsync(string fileName) {
       var filePath = Path.Combine("Various", "TestFiles", fileName);

@@ -96,9 +96,9 @@ include ""./cycleA.dfy""
     await client.OpenDocumentAndWaitAsync(documentItem, CancellationToken);
     var resolutionDiagnostics = await GetLastDiagnostics(documentItem, DiagnosticSeverity.Hint);
     Assert.Equal(2, resolutionDiagnostics.Length);
-    Assert.Contains(resolutionDiagnostics, d => d.Message.String.Contains("cycle of includes"));
-    Assert.Contains(resolutionDiagnostics, d => d.Message.String.Contains("but is part of a different project"));
-    Assert.Contains(resolutionDiagnostics, d => d.Message.String.Contains("but is part of a different project") && d.Message.String.Contains("cycleB.dfy"));
+    Assert.Contains(resolutionDiagnostics, d => d.Message.String?.Contains("cycle of includes") == true);
+    Assert.Contains(resolutionDiagnostics, d => d.Message.String?.Contains("but is part of a different project") == true);
+    Assert.Contains(resolutionDiagnostics, d => d.Message.String?.Contains("but is part of a different project") == true && d.Message.String?.Contains("cycleB.dfy") == true);
   }
 
   [Fact]

@@ -42,7 +42,7 @@ public class ExceptionTests : ClientBasedLanguageServerTest {
     var crashDiagnostics = await diagnosticsReceiver.AwaitNextDiagnosticsAsync(CancellationToken);
     Assert.Single(crashDiagnostics);
     Assert.Equal(new Range(0, 0, 0, 1), crashDiagnostics[0].Range);
-    Assert.True(crashDiagnostics[0].Message.String.Contains("internal error"), crashDiagnostics[0].Message.String);
+    Assert.Contains("internal error", crashDiagnostics[0].Message.String);
     CrashOnLoad = false;
     ApplyChange(ref documentItem, new Range(0, 0, 0, 0), " ");
     var recoveredDiagnostics = await GetLastDiagnostics(documentItem);
@@ -59,7 +59,7 @@ public class ExceptionTests : ClientBasedLanguageServerTest {
     ApplyChange(ref documentItem, new Range(0, 0, 0, 0), " ");
     var crashDiagnostics = await diagnosticsReceiver.AwaitNextDiagnosticsAsync(CancellationToken);
     Assert.Single(crashDiagnostics);
-    Assert.True(crashDiagnostics[0].Message.String.Contains("internal error"), crashDiagnostics[0].Message.String);
+    Assert.Contains("internal error", crashDiagnostics[0].Message.String);
     CrashOnLoad = false;
     ApplyChange(ref documentItem, new Range(0, 0, 0, 0), " ");
     var recoveredDiagnostics = await GetLastDiagnostics(documentItem);
@@ -75,12 +75,12 @@ public class ExceptionTests : ClientBasedLanguageServerTest {
     client.OpenDocument(documentItem);
     var translationCrashDiagnostics = await diagnosticsReceiver.AwaitNextDiagnosticsAsync(CancellationToken);
     Assert.Single(translationCrashDiagnostics);
-    Assert.True(translationCrashDiagnostics[0].Message.String.Contains("internal error"), translationCrashDiagnostics[0].Message.String);
+    Assert.Contains("internal error", translationCrashDiagnostics[0].Message.String);
     CrashOnPrepareVerification = false;
     ApplyChange(ref documentItem, new Range(0, 0, 0, 0), " ");
     var recoveredDiagnostics = await GetLastDiagnostics(documentItem);
     Assert.Single(recoveredDiagnostics);
-    Assert.True(recoveredDiagnostics[0].Message.String.Contains("not be proved"), recoveredDiagnostics[0].Message.String);
+    Assert.Contains("not be proved", recoveredDiagnostics[0].Message.String);
   }
 
   class CrashingVerifier : IProgramVerifier {
@@ -120,7 +120,7 @@ public class ExceptionTests : ClientBasedLanguageServerTest {
       return loader.ParseAsync(compilation, cancellationToken);
     }
 
-    public Task<ResolutionResult> ResolveAsync(Compilation compilation,
+    public Task<ResolutionResult?> ResolveAsync(Compilation compilation,
       Program program,
       CancellationToken cancellationToken) {
       if (tests.CrashOnLoad) {

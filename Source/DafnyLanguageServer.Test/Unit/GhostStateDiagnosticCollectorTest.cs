@@ -18,7 +18,7 @@ public class GhostStateDiagnosticCollectorTest {
   private GhostStateDiagnosticCollector ghostStateDiagnosticCollector;
 
   class DummyLogger : ILogger<GhostStateDiagnosticCollector> {
-    public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception exception, Func<TState, Exception, string> formatter) {
+    public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter) {
       // Do nothing
     }
 
@@ -26,7 +26,7 @@ public class GhostStateDiagnosticCollectorTest {
       return true;
     }
 
-    public IDisposable BeginScope<TState>(TState state) {
+    public IDisposable? BeginScope<TState>(TState state) where TState : notnull {
       return null;
     }
   }

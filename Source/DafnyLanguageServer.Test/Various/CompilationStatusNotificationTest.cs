@@ -173,7 +173,7 @@ method Abs(x: int) returns (y: int)
       await AssertProgress(documentItem, CompilationStatus.ResolutionStarted);
       await WaitForStatus(null, PublishedVerificationStatus.Correct, CancellationToken, documentItem);
     }
-    private async Task AssertProgress(TextDocumentItem documentItem, CompilationStatus expectedStatus, [CanBeNull] string expectedMessage = null) {
+    private async Task AssertProgress(TextDocumentItem documentItem, CompilationStatus expectedStatus, string? expectedMessage = null) {
       var lastResult = await compilationStatusReceiver.AwaitNextNotificationAsync(CancellationToken);
       Assert.Equal(documentItem.Uri, lastResult.Uri);
       Assert.Equal(documentItem.Version, lastResult.Version);
