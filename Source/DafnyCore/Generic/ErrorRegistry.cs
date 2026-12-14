@@ -1,4 +1,3 @@
-#nullable disable
 // Copyright by the contributors to the Dafny Project
 // SPDX-License-Identifier: MIT
 
@@ -9,7 +8,10 @@ using System.Collections.Generic;
 namespace Microsoft.Dafny;
 
 public record DafnyPosition(int Line, int Column) : IComparable<DafnyPosition> {
-  public int CompareTo(DafnyPosition other) {
+  public int CompareTo(DafnyPosition? other) {
+    if (other is null) {
+      return 1;
+    }
     var lineComparison = Line.CompareTo(other.Line);
     if (lineComparison != 0) {
       return lineComparison;
