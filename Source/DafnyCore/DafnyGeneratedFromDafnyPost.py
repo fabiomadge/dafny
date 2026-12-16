@@ -51,7 +51,9 @@ with open(output + '.cs', 'r', encoding='utf-8') as f:
   prelude = (prelude +
     "\n#pragma warning disable CS0164 // This label has not been referenced" +
     "\n#pragma warning disable CS0162 // Unreachable code detected" +
-    "\n#pragma warning disable CS1717 // Assignment made to same variable")
+    "\n#pragma warning disable CS1717 // Assignment made to same variable" +
+    # The generated code has no nullable annotations, so it stays nullable-oblivious in nullable-enabled projects.
+    "\n#nullable disable")
 
   # Define a regular expression to match the prelude and namespace blocks
   pattern = re.compile(r'(namespace\s+([\w.]+)\s*{[\s\S]*?}\s*//\s*end\s*of\s*namespace\s+\2)')
