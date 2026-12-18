@@ -74,7 +74,8 @@ public class CachingResolver : ProgramResolver {
 
   private byte[] GetHash(ModuleDecl moduleDeclaration) {
     if (!hashes.TryGetValue(moduleDeclaration, out var result)) {
-      var moduleVertex = dependencies.FindVertex(moduleDeclaration);
+      // ProgramResolver resolves the modules of its dependency graph, and their dependencies are vertices too.
+      var moduleVertex = dependencies.FindVertex(moduleDeclaration)!;
       var hashAlgorithm = SHA256.Create()!;
       hashAlgorithm.Initialize();
       // We don't want the order of Successors to influence the hash, so we order by the content hash, for which CloneId is currently a proxy
