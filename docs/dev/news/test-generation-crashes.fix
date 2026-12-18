@@ -1,0 +1,1 @@
+`dafny generate-tests` and `dafny find-dead-code` no longer crash on a program with a module that declares export sets but no default one, a `{:testEntry}` method with a loop without a body, or a let-or-fail expression that binds a pattern, and `dafny generate-tests` no longer crashes on a test input of a newtype without a constraint.

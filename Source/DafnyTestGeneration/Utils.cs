@@ -1,7 +1,6 @@
 // Copyright by the contributors to the Dafny Project
 // SPDX-License-Identifier: MIT
 
-#nullable disable
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
@@ -51,7 +50,7 @@ namespace DafnyTestGeneration {
         .ReplaceType(type, _ => true, typ => new UserDefinedType(
           new Token(),
           DafnyModelTypeUtils.ConvertTupleName(
-            typ?.ResolvedClass?.FullName == null ?
+            typ.ResolvedClass?.FullName == null ?
             typ.Name :
             typ.ResolvedClass.FullName + (typ.Name.Last() == '?' ? "?" : "")),
           typ.TypeArgs));
@@ -85,7 +84,7 @@ namespace DafnyTestGeneration {
     /// <summary>
     /// Parse a string read (from a certain file) to a Dafny Program
     /// </summary>
-    public static async Task<Program> /*?*/ Parse(ErrorReporter reporter, string source, bool resolve = true, Uri uri = null, CancellationToken cancellationToken = default) {
+    public static async Task<Program> Parse(ErrorReporter reporter, string source, bool resolve = true, Uri? uri = null, CancellationToken cancellationToken = default) {
       uri ??= new Uri(Path.Combine(Path.GetTempPath(), "parseUtils.dfy"));
 
       var fs = new InMemoryFileSystem(ImmutableDictionary<Uri, string>.Empty.Add(uri, source));
@@ -134,8 +133,8 @@ namespace DafnyTestGeneration {
     /// <summary>
     /// Extract string mapping this basic block to a location in Dafny code.
     /// </summary>
-    public static string GetBlockId(Block block, DafnyOptions options) {
-      return AllBlockIds(block, options).FirstOrDefault((string)null);
+    public static string? GetBlockId(Block block, DafnyOptions options) {
+      return AllBlockIds(block, options).FirstOrDefault((string?)null);
     }
 
     /// <summary>
@@ -151,7 +150,7 @@ namespace DafnyTestGeneration {
                  cmd.Attributes.Params != null &&
                  cmd.Attributes.Params.Count() == 1)
         .Select(
-          cmd => cmd.Attributes.Params[0].ToString())
+          cmd => cmd.Attributes.Params[0].ToString()!) // a captureState attribute's parameter is a string
         .Select(cmd => Regex.Replace(cmd, @"\s+", "") + uniqueId);
       return state.ToList();
     }

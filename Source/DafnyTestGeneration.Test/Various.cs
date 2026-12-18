@@ -766,5 +766,45 @@ module M {
       Assert.False(first.Failed);
     }
 
+    [Fact]
+    public async Task ModuleWithoutDefaultExportSet() {
+      // N exports nothing to the testing module, which can neither call f nor import N
+      var source = @"
+module N {
+  export E provides f
+  method {:testEntry} f(b: bool) returns (r: int) { r := if b then 1 else 2; }
+}
+module M {
+  method {:testEntry} m(b: bool) returns (r: int) { r := if b then 1 else 2; }
+}
+".TrimStart();
+      var options = GetDafnyOptions([], output);
+      var modifications = new Modifications(options);
+      var lines = await TestGenerator.GetTestClassForProgram(new StringReader(source), null, options,
+        cache: modifications).ToListAsync();
+      Assert.False(modifications.Failed);
+      Assert.Contains("import M", lines);
+      Assert.DoesNotContain("import N", lines);
+      Assert.Contains(lines, line => line.Contains("M.m("));
+      Assert.DoesNotContain(lines, line => line.Contains("N.f("));
+    }
+
+    [Fact]
+    public async Task NewtypeWithoutConstraint() {
+      var source = @"
+module M {
+  newtype T = seq<int>
+  method {:testEntry} m(t: T) returns (r: int) {
+    if |t| > 0 { r := 1; } else { r := 0; }
+  }
+}
+".TrimStart();
+      var options = GetDafnyOptions([], output);
+      var program = await Parse(new BatchErrorReporter(options), source, false);
+      var methods = await GetTestMethodsForProgram(program);
+      Assert.NotEmpty(methods);
+      Assert.All(methods, method => Assert.DoesNotContain("expect", method.ToString()));
+    }
+
   }
 }
