@@ -63,7 +63,7 @@ public class DatatypeValue : Expression, IHasReferences, ICloneable<DatatypeValu
     Arguments ?? Enumerable.Empty<Expression>();
 
   public IEnumerable<Reference> GetReferences() {
-    return Enumerable.Repeat(new Reference(ReportingRange, Ctor), 1);
+    return Ctor == null ? Enumerable.Empty<Reference>() : Enumerable.Repeat(new Reference(ReportingRange, Ctor), 1);
   }
 
   public bool SetIndent(int indentBefore, TokenNewIndentCollector formatter) {
