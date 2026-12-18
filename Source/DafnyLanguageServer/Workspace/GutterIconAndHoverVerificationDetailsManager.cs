@@ -110,7 +110,7 @@ Send notifications about the verification status of each line in the program.
                 member.NavigationRange.StartToken.GetLspPosition(),
                 Attributes.Contains(member.Attributes, "only"));
               AddAndPossiblyMigrateVerificationTree(verificationTree);
-              if (member is Function { ByMethodBody: { } } function) {
+              if (member is Function { ByMethodBody: { }, ByMethodTok: { } byMethodTok } function) {
                 var verificationTreeRangeByMethod = function.ByMethodBody.EntireRange.ToLspRange();
                 var verificationTreeByMethod = new TopLevelDeclMemberVerificationTree(
                   "by method part of function",
@@ -119,7 +119,7 @@ Send notifications about the verification status of each line in the program.
                   member.Origin.Filepath,
                   member.Origin.Uri,
                   verificationTreeRangeByMethod,
-                  function.ByMethodTok.GetLspPosition(),
+                  byMethodTok.GetLspPosition(),
                   Attributes.Contains(member.Attributes, "only"));
                 AddAndPossiblyMigrateVerificationTree(verificationTreeByMethod);
               }

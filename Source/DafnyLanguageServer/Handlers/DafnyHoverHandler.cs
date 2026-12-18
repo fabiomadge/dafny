@@ -304,7 +304,7 @@ namespace Microsoft.Dafny.LanguageServer.Handlers {
               originalText = dafnyToken.EntireRange.PrintOriginal();
             } else {
               var tokenNode = ideState.Program.FindNode<Node>(dafnyToken.Uri, dafnyToken.ToDafnyPosition());
-              originalText = tokenNode.EntireRange.PrintOriginal();
+              originalText = (tokenNode?.EntireRange ?? dafnyToken.ReportingRange).PrintOriginal();
             }
             deltaInformation += "  \n" + (token == null ? couldProveOrNotPrefix : "Inside ") + "`" + originalText + "`";
           }
