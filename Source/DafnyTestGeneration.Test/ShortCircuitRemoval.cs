@@ -540,7 +540,7 @@ function {:testEntry} EntryLetOrFail(x:int):Result<(int, int)> {
 ".TrimStart();
     var expected = @"
 {
-  return var (a, b) :- Success((x, x)); Success((b, a));
+  return var (a: int, b: int) :- Success((x, x)); Success((b, a));
 }";
     await ShortCircuitRemovalTest(source, expected);
   }
