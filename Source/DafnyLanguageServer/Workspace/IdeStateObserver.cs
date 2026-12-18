@@ -17,7 +17,7 @@ public class IdeStateObserver : IObserver<IdeState> { // Inheriting from Observe
   private readonly TelemetryPublisherBase telemetryPublisher;
   private readonly INotificationPublisher notificationPublisher;
 
-  private readonly object lastPublishedStateLock = new();
+  private readonly System.Threading.Lock lastPublishedStateLock = new();
   private readonly IdeState initialState;
 
   public IdeState LastPublishedState { get; private set; }

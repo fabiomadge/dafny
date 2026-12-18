@@ -17,7 +17,7 @@ namespace Microsoft.Dafny.LanguageServer.Workspace {
   /// </summary>
   public class ProjectManagerDatabase : IProjectDatabase {
 
-    private readonly object myLock = new();
+    private readonly System.Threading.Lock myLock = new();
 
     private readonly CreateProjectManager createProjectManager;
     private readonly ILogger<ProjectManagerDatabase> logger;
