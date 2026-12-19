@@ -108,6 +108,18 @@ public static class BoogieOptionBag {
     Hidden = true
   };
 
+  public enum TypeEncodingMode { Arguments, Monomorphic }
+
+  // Nullable, so that leaving it out keeps whatever `--boogie /typeEncoding:...` chose.
+  public static readonly Option<TypeEncodingMode?> TypeEncoding = new("--type-encoding") {
+    Description = @"
+(experimental) How Boogie gives the solver Dafny's polymorphic prelude. 'arguments' (the default) erases types and passes
+them as extra arguments. 'monomorphic' instantiates the prelude at each type it is used at, so that every value has the
+solver sort of its type. Maps, such as the heap, stay axiomatized as with 'arguments' (Boogie would otherwise also switch
+them to the SMT array theory). Counterexamples are not supported with 'monomorphic'.".TrimStart(),
+    Hidden = true
+  };
+
 
   static BoogieOptionBag() {
     SolverPlugin.Validators.Add(r => {
@@ -160,6 +172,19 @@ public static class BoogieOptionBag {
     DafnyOptions.RegisterLegacyBinding(SolverOptionHelp, (o, v) => o.ProverHelpRequested = v);
     DafnyOptions.RegisterLegacyBinding(VerificationErrorLimit, (options, value) => { options.ErrorLimit = value; });
     DafnyOptions.RegisterLegacyBinding(IsolateAssertions, (o, v) => o.VcsSplitOnEveryAssert = v);
+    DafnyOptions.RegisterLegacyBinding(TypeEncoding, (o, v) => {
+      if (v is { } mode) {
+        o.TypeEncodingMethod = mode == TypeEncodingMode.Monomorphic
+          ? CoreOptions.TypeEncoding.Monomorphic
+          : CoreOptions.TypeEncoding.Arguments;
+        if (mode == TypeEncodingMode.Monomorphic) {
+          // Measured: the array theory, not the typing, is what makes some heavy proofs blow up
+          // (dafny0/Inverses.dfy's RotateC: 0.13M resource units with 'arguments', over 500M with the
+          // array theory, 3M with array axioms).
+          o.BaseParse(new[] { "/useArrayAxioms" }, false);
+        }
+      }
+    });
 
     OptionRegistry.RegisterGlobalOption(BoogieArguments, OptionCompatibility.CheckOptionMatches);
     OptionRegistry.RegisterGlobalOption(NoVerify, OptionCompatibility.OptionLibraryImpliesLocalError);
@@ -174,6 +199,7 @@ public static class BoogieOptionBag {
     OptionRegistry.RegisterOption(SolverPath, OptionScope.Cli);
     OptionRegistry.RegisterOption(SolverPlugin, OptionScope.Cli);
     OptionRegistry.RegisterOption(SolverResourceLimit, OptionScope.Cli);
+    OptionRegistry.RegisterOption(TypeEncoding, OptionScope.Cli);
   }
 
   private static IReadOnlyList<string> SplitArguments(string commandLine) {

@@ -42,6 +42,7 @@ public static class DafnyCommands {
     BoogieOptionBag.SolverOptionHelp,
     BoogieOptionBag.SolverPlugin,
     BoogieOptionBag.SolverLog,
+    BoogieOptionBag.TypeEncoding,
     CommonOptionBag.JsonOutput,
     CommonOptionBag.JsonDiagnostics,
     BoogieOptionBag.VerificationErrorLimit,
