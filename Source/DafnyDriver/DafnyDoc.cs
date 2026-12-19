@@ -626,9 +626,9 @@ class DafnyDoc {
     } else if (t is TypeSynonymDecl tsy) {
       decl.Append(" = ").Append(TypeLink(tsy.Rhs));
     } else if (t is NewtypeDecl tnt) {
-      if (tnt.Var != null) {
-        decl.Append(" = ").Append(tnt.Var.Name).Append(": ").Append(TypeLink(tnt.Var.Type)).Append(" | ").Append(tnt.Constraint.ToString());
-      } else {
+      if (tnt is { Var: { } var, Constraint: { } constraint }) {
+        decl.Append(" = ").Append(var.Name).Append(": ").Append(TypeLink(var.Type)).Append(" | ").Append(constraint.ToString());
+      } else if (tnt.BaseType != null) {
         decl.Append(" = ").Append(TypeLink(tnt.BaseType));
       }
       if (tnt.WitnessKind == SubsetTypeDecl.WKind.OptOut) {

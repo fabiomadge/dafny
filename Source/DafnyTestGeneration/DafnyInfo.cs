@@ -423,12 +423,14 @@ namespace DafnyTestGeneration {
 
       private new void Visit(NewtypeDecl newType) {
         var name = newType.FullDafnyName;
-        var type = newType.BaseType;
+        // Test generation reads only programs that resolved without errors, and refinement gives every newtype a
+        // base type before resolution.
+        var type = newType.BaseType!;
         while (type is InferredTypeProxy inferred) {
           type = inferred.T;
         }
-        if (newType.Var != null) {
-          info.conditionForType[name] = new(newType.Var, newType.Constraint);
+        if (newType is { Var: { } variable, Constraint: { } constraint }) {
+          info.conditionForType[name] = new(variable, constraint);
         }
         VisitUserDefinedTypeDeclaration(name, type, newType.Witness,
           newType.TypeArgs);
