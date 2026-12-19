@@ -9,7 +9,16 @@ public class DefaultClassDecl : TopLevelDeclWithMembers, RevealableTypeDecl {
   public override bool AcceptThis => false;
 
   public TopLevelDecl AsTopLevelDecl => this;
-  public TypeDeclSynonymInfo? SynonymInfo { get; set; }
+  private TypeDeclSynonymInfo? synonymInfo;
+
+  /// <summary>
+  /// The syntax deserializer builds a default class before it sets the class's module, which the synonym records, so
+  /// the synonym is made when it is first needed.
+  /// </summary>
+  public TypeDeclSynonymInfo SynonymInfo {
+    get => synonymInfo ??= new TypeDeclSynonymInfo(this);
+    set => synonymInfo = value;
+  }
 
 
   [SyntaxConstructor]
