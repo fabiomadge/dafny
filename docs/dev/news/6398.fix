@@ -1,0 +1,1 @@
+For a `const` in a generic type whose initializer calls a function, a read outside that type no longer crashes `dafny verify` (`undeclared identifier`) or shows an internal error in the IDE, and a read inside it at another instantiation can now use the called function's definition and postcondition
