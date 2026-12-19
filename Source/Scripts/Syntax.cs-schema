@@ -434,7 +434,7 @@ class OpaqueBlock : BlockStmt
 
 class WhileStmt : OneBodyLoopStmt
 {
-    Expression guard;
+    Expression? guard;
 }
 
 class IfStmt : LabeledStatement

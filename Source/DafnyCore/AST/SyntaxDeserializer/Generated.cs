@@ -860,8 +860,8 @@ namespace Microsoft.Dafny
             var parameter2 = ReadList<AttributedExpression>(() => ReadAttributedExpression());
             var parameter3 = ReadSpecification<Expression>();
             var parameter4 = ReadSpecification<FrameExpression>();
-            var parameter5 = ReadBlockStmt();
-            var parameter1 = ReadAbstract<Expression>();
+            var parameter5 = ReadBlockStmtOption();
+            var parameter1 = ReadAbstractOption<Expression>();
             return new WhileStmt(parameter0, parameter1, parameter2, parameter3, parameter4, parameter5, parameter6, parameter7);
         }
 
