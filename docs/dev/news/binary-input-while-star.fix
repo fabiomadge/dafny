@@ -1,0 +1,1 @@
+Programs with a `while *` loop or a loop without a body can be read with `--input-format Binary`.
