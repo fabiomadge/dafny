@@ -159,11 +159,14 @@ public partial class BoogieGenerator {
       : (Bpl.Expr)new Bpl.ExistsExpr(tok, [k], tr,
         kWhere == null ? prefixAppl : BplAnd(kWhere, prefixAppl));
     tr = BplTriggerHeap(this, tok, coAppl, pp.ReadsHeap ? null : h);
-    var allS = new Bpl.ForallExpr(tok, bvs, tr, BplImp(BplAnd(ante, coAppl), qqqK));
+    // BplForall leaves out the quantifier of a predicate without parameters that does not read the heap, which
+    // would otherwise bind no variables: the SMT-LIB that Boogie writes for such a quantifier under its monomorphic
+    // encoding is not well-formed.
+    var allS = BplForall(bvs, tr, BplImp(BplAnd(ante, coAppl), qqqK));
     sink.AddTopLevelDeclaration(new Bpl.Axiom(tok, allS, "1st prefix predicate axiom for " + pp.FullSanitizedName));
 
     // forall args :: { P(args) } args-have-appropriate-values && (QQQ k :: 0 ATMOST k HHH P#[k](args)) ==> P(args)
-    allS = new Bpl.ForallExpr(tok, bvs, tr, BplImp(BplAnd(ante, qqqK), coAppl));
+    allS = BplForall(bvs, tr, BplImp(BplAnd(ante, qqqK), coAppl));
     sink.AddTopLevelDeclaration(new Bpl.Axiom(tok, allS, "2nd prefix predicate axiom"));
 
     // forall args,k :: args-have-appropriate-values && k == 0 ==> NNN P#0#[k](args)
