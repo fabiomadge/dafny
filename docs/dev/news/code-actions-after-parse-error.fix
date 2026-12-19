@@ -1,0 +1,1 @@
+The IDE no longer fails to offer code actions at an outdated verification error whose method a parse error has removed.
