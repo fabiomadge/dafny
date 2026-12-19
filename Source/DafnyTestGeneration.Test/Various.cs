@@ -56,6 +56,32 @@ module M {
 
     [Theory]
     [MemberData(nameof(OptionSettings))]
+    public async Task OpaqueFunction(List<Action<DafnyOptions>> optionSettings) {
+      foreach (var declaration in new[] { "opaque function", "function {:opaque}" }) {
+        var source = $@"
+module M {{
+  {declaration} F(x: int): int {{ x + 1 }}
+  method {{:testEntry}} m(x: int) returns (r: int) {{
+    if F(x) > 10 {{
+      r := 1;
+    }} else {{
+      r := 2;
+    }}
+  }}
+}}
+".TrimStart();
+        var options = GetDafnyOptions(optionSettings, output);
+        var program = await Parse(new BatchErrorReporter(options), source, false);
+        var methods = await GetTestMethodsForProgram(program);
+        Assert.True(methods.All(m => m.ArgValues.Count == 1));
+        var inputs = methods.Select(m => int.Parse(m.ArgValues[0])).ToList();
+        Assert.Contains(inputs, x => x + 1 > 10);
+        Assert.Contains(inputs, x => x + 1 <= 10);
+      }
+    }
+
+    [Theory]
+    [MemberData(nameof(OptionSettings))]
     public async Task Inlining(List<Action<DafnyOptions>> optionSettings) {
       var source = @"
 module M {
