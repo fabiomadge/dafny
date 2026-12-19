@@ -1,0 +1,1 @@
+`dafny generate-tests` sees the bodies of opaque functions, so that its tests cover the branches that depend on their results.

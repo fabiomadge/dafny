@@ -38,7 +38,28 @@ public class Function : MethodOrFunction, TypeParameter.ParentType, ICallable, I
     return HasStaticKeyword ? "static " + k : k;
   }
 
-  public override bool IsOpaque { get; }
+  public override bool IsOpaque => isOpaque;
+  private bool isOpaque;
+
+  /// <summary>
+  /// Makes callers see the function's body, as if it had been declared without `opaque` or `{:opaque}`.
+  /// </summary>
+  public void MakeTransparent() {
+    isOpaque = false;
+    Attributes = WithoutOpaque(Attributes);
+  }
+
+  private static Attributes? WithoutOpaque(Attributes? attributes) {
+    if (attributes == null) {
+      return null;
+    }
+    var prev = WithoutOpaque(attributes.Prev);
+    if (attributes.Name == "opaque") {
+      return prev;
+    }
+    attributes.Prev = prev;
+    return attributes;
+  }
 
   public bool IsMadeImplicitlyOpaque(DafnyOptions options) {
     return
@@ -242,7 +263,7 @@ public class Function : MethodOrFunction, TypeParameter.ParentType, ICallable, I
     this.Body = body;
     this.ByMethodTok = byMethodTok;
     this.ByMethodBody = byMethodBody;
-    this.IsOpaque = isOpaque || Attributes.Contains(attributes, "opaque");
+    this.isOpaque = isOpaque || Attributes.Contains(attributes, "opaque");
     HasStaticKeyword = hasStaticKeyword;
 
     if (attributes == null) {
