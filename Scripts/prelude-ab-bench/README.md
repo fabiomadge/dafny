@@ -28,6 +28,18 @@ python3 run.py work/jobs.json work/out --preludes master,master2,pr,pointwise,pl
 python3 report.py work/jobs.json work/out work/report.md work/vcs.csv --classes=work/classes/classes.csv
 ```
 
+To compare two variants that are not preludes, such as two type encodings of one binary
+(`DAFNY_EXTRA="--boogie /typeEncoding:m"` passes extra flags to every run), name each run by its
+own label and compare the labels:
+
+```sh
+python3 run.py work/jobs.json work/out --preludes a,m --seeds 1,2,3     # one DAFNY_EXTRA per label
+python3 run.py work/jobs.json work/aa --preludes a,m --seeds 1          # the same again: an A/A control
+python3 align.py work/jobs.json work/out a m --seed 1                   # implementations whose batches differ
+python3 compare.py work/jobs.json work/out a m --seeds 1,2,3 --aa work/aa
+python3 confirm.py work/jobs.json work/confirm a m 'lit/x.dfy:refresh' 'M' 'M (correctness)'  # fresh replays
+```
+
 `run.py` resumes: it skips (job, prelude, seed) runs whose CSV exists, and kills a run after
 `--run-timeout` seconds. `dafny.sh` runs `Binaries/Dafny.dll` (override with `DAFNY_DLL`) with core
 dumps off; without `--solver` Dafny uses the `z3` next to it. To compare translators rather than
@@ -62,11 +74,23 @@ the whole path reaches 180 characters, and a shortened name no longer says which
 - **Seeds.** Each run repeats for Boogie `/randomSeed` 0 (Dafny's default) and up; heavy VCs vary
   a lot across seeds (for #6539, a median coefficient of variation of 0.18 among VCs over 1M, and
   0.68 at the 90th percentile), so a single seed shows brittleness, not cause. Boogie's seed
-  renames and reorders the input as well as reseeding Z3, and Z3's seed alone leaves many VCs'
-  costs unchanged, so sampling seeds means re-running Boogie. (`dafny measure-complexity
-  --mutations` repeats in one process, but crashed on key-expression map comprehensions until the
-  projection functions stopped being cached on the AST.) A logged query replays in Z3 to the same
-  resource count (60 of 60 sampled), which makes one VC easy to study without Dafny.
+  renames and reorders the input as well as reseeding Z3. Under the options Dafny gives Z3
+  (`auto_config false`, `smt.case_split 3`, ...), Z3's seed does nothing at all: 7 logged VCs, from
+  0.05M to 100M+, cost exactly the same at Z3 seeds 1 to 6. So sampling seeds means re-running
+  Boogie, or reordering and renaming a logged query (`confirm.py` does that). (`dafny
+  measure-complexity --mutations` repeats in one process, but crashed on key-expression map
+  comprehensions until the projection functions stopped being cached on the AST.)
+- **Replays.** A logged query usually replays in a fresh Z3 to the same resource count (60 of 60
+  sampled for #6539), which makes one VC easy to study without Dafny. Not always: Dafny reuses each
+  solver process for many VCs, and a VC's cost can depend on what that process solved before.
+  `Std.Base64.EncodeDecodeRecursively` batch 24 cost 23M in-process and 0.07M replayed. `confirm.py`
+  re-checks a verdict change by fresh replays under several reorderings before it is trusted.
+- **Batch numbers.** Comparing two binaries, translators or encodings, an isolated assertion is
+  paired with its counterpart by its display name, "(assertion batch N)", which is a position. If
+  one variant has more batches in an implementation, every later N names different assertions in
+  the two runs. Boogie's monomorphizer used to cause exactly that, by turning definite-assignment
+  assertions that are trivially true into proof obligations. `align.py` lists the implementations
+  whose batch counts differ, and `screen.py` and `compare.py` leave their batch VCs out.
 - **Stability.** The report counts *flaky* VCs (some seeds pass at the job's limit, others do
   not) and each VC's cost spread per prelude, next to the A/A and placebo controls, so that a
   change that makes proofs brittle shows up even when their mean cost does not move.

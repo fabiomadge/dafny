@@ -3,11 +3,13 @@
 
 Reads run.py output at one seed for two preludes (default master and pr). A VC is reached when
 its resource counts differ; every other VC got identical SMT. Lists the reached programs, whether
-they contain a map/imap comprehension themselves, and verdict changes at each job's limit. With
+they contain a map/imap comprehension themselves, and verdict changes at each VC's limit. With
 aa, a second run of a's prelude (such as master2), it also marks the jobs whose VCs differ between
 two runs of the same input: their reach is no evidence. At seed 0, Dafny's default, a program's
 Boogie output can change between identical runs; a nonzero seed makes runs nearly reproducible."""
 import argparse, collections, csv, glob, json, os, re
+from align import comparable, misaligned
+from corpus import declared_limits, vc_limit
 
 ap = argparse.ArgumentParser()
 ap.add_argument("jobs"); ap.add_argument("outdir")
@@ -35,17 +37,22 @@ def has_comp(job):
     return any(COMP.search(re.sub(r"//[^\n]*", "", open(x, encoding="utf-8-sig", errors="replace").read())) for x in files)
 
 done = [j for j in res if a in res[j] and b in res[j]]
-reached, noisy, total_vcs, flips = {}, {}, 0, []
+reached, noisy, total_vcs, flips, unpaired = {}, {}, 0, [], collections.Counter()
 differ = lambda x, y: [n for n in set(x) | set(y) if x.get(n, (None, -1))[1] != y.get(n, (None, -1))[1]]
 for j in done:
     ra, rb = res[j][a], res[j][b]
+    bad = misaligned(ra, rb)  # batch N names different assertions in the two runs: leave those VCs out
+    if bad:
+        unpaired[j] = sum(1 for n in set(ra) | set(rb) if not comparable(n, bad))
+        ra = {n: r for n, r in ra.items() if comparable(n, bad)}
+        rb = {n: r for n, r in rb.items() if comparable(n, bad)}
     total_vcs += len(ra)
     if differ(ra, rb):
         reached[j] = differ(ra, rb)
     if aa in res[j] and differ(ra, res[j][aa]):
         noisy[j] = differ(ra, res[j][aa])
-    lim = jobs[j]["limit"]
-    ok = lambda r, n: n in r and r[n][0] == "Passed" and r[n][1] <= lim
+    lims = declared_limits(jobs[j])
+    ok = lambda r, n: n in r and r[n][0] == "Passed" and r[n][1] <= vc_limit(jobs[j], lims, n)
     flips += [(j, n) for n in set(ra) | set(rb) if ok(ra, n) != ok(rb, n)]
 
 print(f"{len(done)} jobs screened ({len(jobs) - len(done)} not run), {total_vcs} VCs; "
@@ -57,4 +64,7 @@ for j in sorted(reached):
 if aa:
     print(f"{len(noisy)} jobs differ between two runs of {a} ({a} vs {aa}); "
           f"{len(set(reached) - set(noisy))} of the reached jobs do not")
-print("verdict changes at each job's limit:", flips or "none")
+if unpaired:
+    print(f"{sum(unpaired.values())} batch VCs in {len(unpaired)} jobs left out: their implementations have different batch "
+          f"counts under {a} and {b} (align.py lists them)")
+print("verdict changes at each VC's limit:", flips or "none")

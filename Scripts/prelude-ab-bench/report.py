@@ -12,6 +12,7 @@ the job's), else the job's (50M per VC for lit tests and synthetic programs, 5M 
 library), though the runs themselves used a much higher limit so that costs beyond it are measured.
 """
 import collections, csv, glob, json, math, os, re, statistics as st, sys
+from align import comparable, misaligned
 from corpus import declared_limits, vc_limit
 
 CLASSES = [p for a in sys.argv[1:] if a.startswith("--classes=") for p in a.split("=", 1)[1].split(",") if p]
@@ -64,12 +65,18 @@ def passes(r, p):  # the seeds at which a VC passes within its job's limit under
 
 
 ALTS = sorted({p for j in data for p in data[j]} - set(PRE))
-allrows, vcrows = [], []
+allrows, vcrows, unpaired = [], [], 0
 for job in sorted(data):
     limits = declared_limits(jobs[job])
     paired = set.intersection(*(set(data[job].get(p, {})) for p in PRE))  # compare runs at the same seeds only
     names = sorted({n for p in data[job] for s in data[job][p] for n in data[job][p][s]})
+    # batch N names different assertions where one run has more batches (align.py): such VCs are not paired
+    bad = set().union(*(misaligned(data[job]["master"][s], data[job][p][s]) for p in PRE[1:] + ALTS
+                        for s in paired if s in data[job].get(p, {})))
     for n in names:
+        if not comparable(n, bad):
+            unpaired += 1
+            continue
         rec = {"job": job, "vc": n, "limit": vc_limit(jobs[job], limits, n)}  # a declaration's own limit wins
         for p in PRE + ALTS:
             runs = [data[job][p][s].get(n) for s in seeds if s in paired and s in data[job].get(p, {})]
@@ -101,6 +108,8 @@ w(f"Seeds per (VC, prelude): {len(seeds)} ({', '.join(map(str, seeds))}; 0 is Da
   f"VCs: {len(vcrows)} in {len(data)} jobs; **{len(aff)} affected** (master and PR counts differ), "
   f"{len(unaff)} unaffected (identical counts under master and PR for every seed).")
 w(f"Unaffected VCs whose counts differ under the placebo: {len(placebo_diff_unaff)}.\n" if PL else "")
+w(f"Left out: {unpaired} batch VCs of implementations whose batch counts differ between variants (align.py).\n"
+  if unpaired else "")
 
 import random
 random.seed(6539)
