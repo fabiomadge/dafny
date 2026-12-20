@@ -1,0 +1,4 @@
+git-issue-6183.dfy(15,2): Warning: Triggers were added to this quantifier that may introduce matching loops, which may cause brittle verification. To silence this warning, add an explicit trigger using the {:trigger} attribute. For more information, see the section on quantifier instantiation rules in the reference manual.
+git-issue-6183.dfy(10,12): Error: index out of range
+
+Dafny program verifier finished with 1 verified, 1 error
