@@ -610,6 +610,10 @@ namespace Microsoft.Dafny {
         }));
     }
 
+    public void AddConfirmation(CommonConfirmationBag check, PreType preType, IOrigin tok, Func<string> errorMessage) {
+      AddConfirmation(tok, () => ConfirmConstraint(check, preType, null), errorMessage);
+    }
+
     public void AddConfirmation(IOrigin tok, Func<bool> check, Func<string> errorMessage) {
       confirmations.Add(new Confirmation(check, errorMessage,
         (ResolverPass reporter) => { reporter.ReportError(tok, errorMessage()); }));
@@ -812,9 +816,7 @@ namespace Microsoft.Dafny {
               return false;
           }
         case CommonConfirmationBag.Freshable: {
-            var t = familyDeclName is PreType.TypeNameSet or PreType.TypeNameIset or PreType.TypeNameSeq
-              ? ancestorPt.Arguments[0].Normalize() as DPreType
-              : ancestorPt;
+            var t = FreshableElement(pt);
             return t != null && DPreType.IsReferenceTypeDecl(t.Decl);
           }
         case CommonConfirmationBag.IsCoDatatype:
@@ -840,6 +842,13 @@ namespace Microsoft.Dafny {
           Contract.Assert(false); // unexpected case
           throw new Cce.UnreachableException();
       }
+    }
+
+    public static DPreType FreshableElement(DPreType pt) {
+      var ancestor = PreTypeResolver.NewTypeAncestor(pt);
+      return ancestor.Decl.Name is PreType.TypeNameSet or PreType.TypeNameIset or PreType.TypeNameSeq
+        ? ancestor.Arguments[0].Normalize() as DPreType
+        : ancestor;
     }
 
     /// <summary>
