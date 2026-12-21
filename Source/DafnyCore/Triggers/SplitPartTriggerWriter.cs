@@ -15,6 +15,8 @@ class SplitPartTriggerWriter {
   public List<TriggerCandidate> Candidates { get; set; }
   private List<TriggerCandidate> RejectedCandidates { get; }
   public List<Tuple<Expression, IdentifierExpr>> NamedExpressions { get; }
+  // Whether a loop goes through a term that the rewrite names, or would name if its variables were in scope
+  internal bool NeedsNames { get; private set; }
   private List<TriggerMatch> loopingMatches;
 
   private bool AllowsLoops {
@@ -78,12 +80,20 @@ class SplitPartTriggerWriter {
     //    assert forall i :: 0 <= i < a.Length-1 ==> a[i] <= a[i+1];
     // after:
     //    assert forall i,j :: j == i+1 ==> 0 <= i < a.Length-1 ==> a[i] <= a[j];
+    // ExprSubstituter defines a name in this quantifier or in one inside it, so its term may only use variables that are
+    // in scope throughout this one
+    var inScope = FreeVariablesUtil.ComputeFreeVariables(reporter.Options, Comprehension);
+    inScope.UnionWith(Comprehension.BoundVars);
     var substMap = new List<Tuple<Expression, IdentifierExpr>>();
     foreach (var triggerMatch in loopingMatches) {
       var e = triggerMatch.OriginalExpr;
       if (triggersCollector.IsPotentialTriggerCandidate(e) && triggersCollector.IsTriggerKiller(e)) {
         foreach (var sub in e.SubExpressions) {
           if (triggersCollector.IsTriggerKiller(sub) && (!triggersCollector.IsPotentialTriggerCandidate(sub))) {
+            NeedsNames = true;
+            if (!FreeVariablesUtil.ComputeFreeVariables(reporter.Options, sub).IsSubsetOf(inScope)) {
+              continue;
+            }
             var entry = substMap.Find(x => ExprExtensions.ExpressionEq(sub, x.Item1));
             if (entry == null) {
               var newBv = new BoundVar(sub.Origin, "_t#" + substMap.Count, sub.Type);

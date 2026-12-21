@@ -235,7 +235,7 @@ namespace Microsoft.Dafny.Triggers {
     public List<List<Expression>> GetTriggers(bool includeTriggersThatRequireNamedExpressions) {
       var triggers = new List<List<Expression>>();
       foreach (var triggerWriter in partWriters) {
-        if (includeTriggersThatRequireNamedExpressions || triggerWriter.NamedExpressions.Count == 0) {
+        if (includeTriggersThatRequireNamedExpressions || !triggerWriter.NeedsNames) {
           foreach (var triggerCandidate in triggerWriter.Candidates) {
             var trigger = triggerCandidate.Terms.ConvertAll(t => t.Expr);
             triggers.Add(trigger);
