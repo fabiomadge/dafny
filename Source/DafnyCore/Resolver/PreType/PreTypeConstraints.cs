@@ -595,26 +595,23 @@ namespace Microsoft.Dafny {
     }
 
     public void AddConfirmation(CommonConfirmationBag check, PreType preType, IOrigin tok, string errorFormatString, Action onProxyAction) {
+      AddConfirmation(check, preType, tok, () => [errorFormatString, preType], onProxyAction);
+    }
+
+    public void AddConfirmation(CommonConfirmationBag check, PreType preType, IOrigin tok, Func<object[]> messageParts, Action onProxyAction = null) {
       if (check == CommonConfirmationBag.InFloatFamily) {
         floatProxiesNeedingDefault.Add(preType);
       }
       confirmations.Add(new Confirmation(
         () => ConfirmConstraint(check, preType, null),
-        () => string.Format(errorFormatString, preType),
+        () => DafnyDiagnostic.MessageFromParts(null, messageParts()),
         (ResolverPass reporter) => {
           if (preType.Normalize() is PreTypeProxy && onProxyAction != null) {
             onProxyAction();
           } else {
-            reporter.ReportError(tok, errorFormatString, preType);
+            reporter.ReportError(tok, messageParts());
           }
         }));
-    }
-
-    public void AddConfirmation(CommonConfirmationBag check, PreType preType, IOrigin tok, Func<object[]> messageParts) {
-      confirmations.Add(new Confirmation(
-        () => ConfirmConstraint(check, preType, null),
-        () => DafnyDiagnostic.MessageFromParts(null, messageParts()),
-        (ResolverPass reporter) => reporter.ReportError(tok, messageParts())));
     }
 
     public void AddConfirmation(IOrigin tok, Func<bool> check, Func<string> errorMessage) {
