@@ -1,4 +1,3 @@
-#nullable disable
 using System;
 using System.Linq;
 using OmniSharp.Extensions.LanguageServer.Protocol;
@@ -9,7 +8,8 @@ namespace Microsoft.Dafny;
 public static class DiagnosticUtil {
   public static Diagnostic ToLspDiagnostic(this DafnyDiagnostic dafnyDiagnostic) {
     return new Diagnostic {
-      Code = dafnyDiagnostic.ErrorId,
+      // Without the cast, null would go through OmniSharp's conversion from string, which makes it the code 0.
+      Code = dafnyDiagnostic.ErrorId is { } errorId ? new DiagnosticCode(errorId) : (DiagnosticCode?)null,
       Severity = ToSeverity(dafnyDiagnostic.Level),
       Message = dafnyDiagnostic.Message,
       Range = dafnyDiagnostic.Range.ToLspRange(),

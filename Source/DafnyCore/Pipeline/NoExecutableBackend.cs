@@ -1,4 +1,3 @@
-#nullable disable
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -36,7 +35,7 @@ public class NoExecutableBackend : IExecutableBackend {
   }
 
   public override Task<(bool Success, object CompilationResult)> CompileTargetProgram(string dafnyProgramName,
-    string targetProgramText, string callToMain,
+    string targetProgramText, string? callToMain,
     string targetFilename,
     ReadOnlyCollection<string> otherFileNames, bool runAfterCompile, IDafnyOutputWriter outputWriter) {
     throw new NotSupportedException();
