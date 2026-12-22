@@ -40,6 +40,9 @@ module Shapes {
     }
   }
 
+  module Digits.Even {
+    const Eight := 8
+  }
 }
 
 module Shapes.Color {
@@ -51,6 +54,7 @@ module Client {
   import opened Shapes.Digits
   import S = Shapes
   import opened Shapes.Color
+  import E = Shapes.Digits.Even
 
   method Use() {
     assert Shapes.Area(Shapes.Square(3)) == 9;
@@ -59,6 +63,7 @@ module Client {
     assert counter.count == 1;
     var digit: Digit := Largest;
     assert digit == 9;
+    assert E.Eight + 1 == Largest;
     var color: Color := Red;
     assert color != Blue;
     assert S.Area(S.Circle(1)) == 4; // error
