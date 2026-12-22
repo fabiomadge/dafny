@@ -1,1 +1,0 @@
-The binary input format (`--input-format Binary`) now supports nested modules, including their top-level functions and methods, imports and export sets.
