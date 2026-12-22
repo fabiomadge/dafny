@@ -1,4 +1,3 @@
-#nullable disable
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.Contracts;
@@ -12,25 +11,19 @@ namespace Microsoft.Dafny;
 public class ValuetypeDecl : TopLevelDeclWithMembers {
   public override string WhatKind { get { return "type"; } }
   Func<Type, bool> typeTester;
-  Func<List<Type>, Type>/*?*/ typeCreator;
+  Func<List<Type>, Type>? typeCreator;
 
   public override bool AcceptThis => true;
 
-  public ValuetypeDecl(string name, ModuleDefinition enclosingModule, Func<Type, bool> typeTester, Func<List<Type>, Type> typeCreator /*?*/)
+  public ValuetypeDecl(string name, ModuleDefinition enclosingModule, Func<Type, bool> typeTester, Func<List<Type>, Type>? typeCreator)
     : base(SourceOrigin.NoToken, new Name(name), enclosingModule, [], [], null, []) {
-    Contract.Requires(name != null);
-    Contract.Requires(enclosingModule != null);
-    Contract.Requires(typeTester != null);
     this.typeTester = typeTester;
     this.typeCreator = typeCreator;
   }
 
   public ValuetypeDecl(string name, ModuleDefinition enclosingModule, List<TPVarianceSyntax> typeParameterVariance,
-    Func<Type, bool> typeTester, Func<List<Type>, Type>/*?*/ typeCreator)
+    Func<Type, bool> typeTester, Func<List<Type>, Type>? typeCreator)
     : this(name, enclosingModule, typeTester, typeCreator) {
-    Contract.Requires(name != null);
-    Contract.Requires(enclosingModule != null);
-    Contract.Requires(typeTester != null);
     // fill in the type parameters
     if (typeParameterVariance != null) {
       for (int i = 0; i < typeParameterVariance.Count; i++) {
@@ -45,7 +38,7 @@ public class ValuetypeDecl : TopLevelDeclWithMembers {
   }
 
   public ValuetypeDecl(string name, ModuleDefinition enclosingModule, List<TypeParameter> typeParameters,
-    List<MemberDecl> members, Attributes attributes, Func<Type, bool> typeTester, Func<List<Type>, Type> /*?*/ typeCreator)
+    List<MemberDecl> members, Attributes? attributes, Func<Type, bool> typeTester, Func<List<Type>, Type>? typeCreator)
     : base(SourceOrigin.NoToken, new Name(name), enclosingModule, typeParameters, members, attributes, []) {
     this.typeTester = typeTester;
     this.typeCreator = typeCreator;
@@ -57,7 +50,6 @@ public class ValuetypeDecl : TopLevelDeclWithMembers {
   }
 
   public Type CreateType(List<Type> typeArgs) {
-    Contract.Requires(typeArgs != null);
     Contract.Requires(typeArgs.Count == TypeArgs.Count);
     Contract.Assume(typeCreator != null);  // can only call CreateType for a ValuetypeDecl with a type creator (this is up to the caller to ensure)
     return typeCreator(typeArgs);
