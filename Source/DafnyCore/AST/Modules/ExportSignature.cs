@@ -1,4 +1,3 @@
-#nullable disable
 using System.Collections.Generic;
 using System.Diagnostics.Contracts;
 using System.Linq;
@@ -6,12 +5,12 @@ using System.Linq;
 namespace Microsoft.Dafny;
 
 public class ExportSignature : NodeWithOrigin, IHasReferences {
-  public IOrigin ClassIdTok;
+  public IOrigin? ClassIdTok;
   public bool Opaque;
-  public string ClassId;
+  public string? ClassId;
   public string Id;
 
-  [FilledInDuringResolution] public Declaration Decl;
+  [FilledInDuringResolution] public Declaration Decl = null!;
 
   [ContractInvariantMethod]
   void ObjectInvariant() {
@@ -21,10 +20,6 @@ public class ExportSignature : NodeWithOrigin, IHasReferences {
   }
 
   public ExportSignature(IOrigin prefixTok, string prefix, IOrigin idOrigin, string id, bool opaque) : base(idOrigin) {
-    Contract.Requires(prefixTok != null);
-    Contract.Requires(prefix != null);
-    Contract.Requires(idOrigin != null);
-    Contract.Requires(id != null);
     ClassIdTok = prefixTok;
     ClassId = prefix;
     Id = id;
@@ -32,8 +27,14 @@ public class ExportSignature : NodeWithOrigin, IHasReferences {
   }
 
   public ExportSignature(IOrigin idOrigin, string id, bool opaque) : base(idOrigin) {
-    Contract.Requires(idOrigin != null);
-    Contract.Requires(id != null);
+    Id = id;
+    Opaque = opaque;
+  }
+
+  [SyntaxConstructor]
+  public ExportSignature(IOrigin origin, IOrigin? classIdTok, string? classId, string id, bool opaque) : base(origin) {
+    ClassIdTok = classIdTok;
+    ClassId = classId;
     Id = id;
     Opaque = opaque;
   }

@@ -78,7 +78,8 @@ using BinaryExprOpcode = Microsoft.Dafny.BinaryExpr.Opcode;
     VisitParameters(type, (index, parameter) => {
       var parameterType = parameter.ParameterType;
       if (ExcludedTypes.Contains(parameterType)) {
-        statements.AppendLine($"{parameterType} parameter{index} = null;");
+        // Where the parser passes its options, the deserializer passes those of the file it reads
+        statements.AppendLine($"{parameterType} parameter{index} = options;");
         return;
       }
 

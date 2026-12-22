@@ -1,4 +1,3 @@
-#nullable disable
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.Contracts;
@@ -12,8 +11,8 @@ namespace Microsoft.Dafny;
 public class AbstractModuleDecl : ModuleDecl, ICanFormat {
   public ModuleQualifiedId QId;
   public List<IOrigin> Exports; // list of exports sets
-  public ModuleDecl CompileRoot;
-  public ModuleSignature OriginalSignature;
+  public ModuleDecl? CompileRoot;
+  public ModuleSignature OriginalSignature = null!;
 
   public AbstractModuleDecl(Cloner cloner, AbstractModuleDecl original, ModuleDefinition enclosingModule)
     : base(cloner, original, enclosingModule) {
@@ -22,11 +21,16 @@ public class AbstractModuleDecl : ModuleDecl, ICanFormat {
     Opened = original.Opened;
   }
 
-  public AbstractModuleDecl(DafnyOptions options, IOrigin origin, ModuleQualifiedId qid, Name name, Attributes attributes,
-    ModuleDefinition enclosingModule, bool opened, List<IOrigin> exports, Guid cloneId)
+  [SyntaxConstructor]
+  public AbstractModuleDecl(DafnyOptions options, IOrigin origin, Name nameNode, Attributes? attributes,
+    ModuleDefinition? enclosingModuleDefinition, ModuleQualifiedId qId, bool opened, List<IOrigin> exports)
+    : this(options, origin, qId, nameNode, attributes, enclosingModuleDefinition, opened, exports, Guid.NewGuid()) {
+  }
+
+  public AbstractModuleDecl(DafnyOptions options, IOrigin origin, ModuleQualifiedId qid, Name name, Attributes? attributes,
+    ModuleDefinition? enclosingModule, bool opened, List<IOrigin> exports, Guid cloneId)
     : base(options, origin, name, attributes, enclosingModule, cloneId) {
-    Contract.Requires(qid != null && qid.Path.Count > 0);
-    Contract.Requires(exports != null);
+    Contract.Requires(qid.Path.Count > 0);
 
     QId = qid;
     Exports = exports;

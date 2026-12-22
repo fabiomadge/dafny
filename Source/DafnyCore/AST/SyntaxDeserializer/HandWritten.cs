@@ -22,7 +22,11 @@ namespace Microsoft.Dafny;
 ///   the concrete type of the field value must be specified before encoding its own fields.
 /// 
 /// </summary>
-public partial class SyntaxDeserializer(IDecoder decoder) {
+public partial class SyntaxDeserializer(IDecoder decoder, DafnyOptions options) {
+  /// <summary>
+  /// The options of the file being read, which the deserializer passes where the parser passes its own
+  /// </summary>
+  private readonly DafnyOptions options = options;
   private Uri? uri;
 
   public readonly List<Action<SystemModuleManager>> SystemModuleModifiers = [];
@@ -93,13 +97,16 @@ public partial class SyntaxDeserializer(IDecoder decoder) {
     var isLibrary = ReadBool();
     this.uri = DafnyFile.CreateCrossPlatformUri(uri);
     var topLevelDecls = ReadList(ReadAbstract<TopLevelDecl>);
-    return new FileHeader(uri, isLibrary, topLevelDecls);
+    var prefixNamedModules = ReadList(ReadPrefixNameModule);
+    return new FileHeader(uri, isLibrary, topLevelDecls, prefixNamedModules);
   }
 
   public Token ReadToken() {
     var parameter0 = ReadInt32();
     var parameter1 = ReadInt32();
-    return new Token(parameter0, parameter1) {
+    var parameter2 = ReadInt32();
+    var parameter3 = ReadString();
+    return new Token(parameter0, parameter1, parameter2, parameter3) {
       Uri = uri!
     };
   }
@@ -275,9 +282,12 @@ public class FilesContainer(List<FileHeader> files) {
   public List<FileHeader> Files { get; } = files;
 }
 
-public class FileHeader(string uri, bool isLibrary, List<TopLevelDecl> topLevelDecls) {
+public class FileHeader(string uri, bool isLibrary, List<TopLevelDecl> topLevelDecls,
+  List<PrefixNameModule> prefixNamedModules) {
   public string Uri { get; } = uri;
   public bool IsLibrary { get; } = isLibrary;
 
   public List<TopLevelDecl> TopLevelDecls { get; } = topLevelDecls;
+
+  public List<PrefixNameModule> PrefixNamedModules { get; } = prefixNamedModules;
 }
