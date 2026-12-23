@@ -1,0 +1,1 @@
+`dafny verify` exits with code 4 after it reports an internal error during verification, instead of crashing.
