@@ -1,4 +1,3 @@
-#nullable disable
 using System.Collections.Generic;
 using System.Diagnostics.Contracts;
 
@@ -19,8 +18,6 @@ public class ModifyStmt : Statement, ICloneable<ModifyStmt>, ICanFormat {
 
   public ModifyStmt(IOrigin origin, List<FrameExpression> mod, Attributes attrs, BlockStmt body)
     : base(origin) {
-    Contract.Requires(origin != null);
-    Contract.Requires(mod != null);
     Mod = new Specification<FrameExpression>(mod, attrs);
     Body = body;
   }
@@ -36,7 +33,8 @@ public class ModifyStmt : Statement, ICloneable<ModifyStmt>, ICanFormat {
     get {
       foreach (var e in base.SpecificationSubExpressions) { yield return e; }
       foreach (var e in Attributes.SubExpressions(Mod.Attributes)) { yield return e; }
-      foreach (var fe in Mod.Expressions) {
+      // The parser gives a modify statement a list, and the syntax deserializer does not read modify statements.
+      foreach (var fe in Mod.Expressions!) {
         yield return fe.E;
       }
     }
@@ -79,7 +77,7 @@ public class ModifyStmt : Statement, ICloneable<ModifyStmt>, ICanFormat {
   }
 
   public override void ResolveGhostness(ModuleResolver resolver, ErrorReporter reporter, bool mustBeErasable,
-    ICodeContext codeContext, string proofContext,
+    ICodeContext codeContext, string? proofContext,
     bool allowAssumptionVariables, bool inConstructorInitializationPhase) {
     if (proofContext != null) {
       reporter.Error(MessageSource.Resolver, ResolutionErrors.ErrorId.r_modify_forbidden_in_proof, this, $"a modify statement is not allowed in {proofContext}");
@@ -87,7 +85,7 @@ public class ModifyStmt : Statement, ICloneable<ModifyStmt>, ICanFormat {
 
     IsGhost = mustBeErasable;
     if (IsGhost) {
-      Mod.Expressions.ForEach(resolver.DisallowNonGhostFieldSpecifiers);
+      Mod.Expressions!.ForEach(resolver.DisallowNonGhostFieldSpecifiers);
     }
     if (Body != null) {
       Body.ResolveGhostness(resolver, reporter, mustBeErasable, codeContext, proofContext, allowAssumptionVariables,

@@ -1,4 +1,3 @@
-#nullable disable
 using System.Collections.Generic;
 using System.Diagnostics.Contracts;
 
@@ -13,6 +12,5 @@ public class RefinedWhileStmt : WhileStmt {
     List<AttributedExpression> invariants, Specification<Expression> decreases, Specification<FrameExpression> mod,
     BlockStmt body)
     : base(origin, guard, invariants, decreases, mod, body) {
-    Contract.Requires(body != null);
   }
 }
