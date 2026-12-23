@@ -1,4 +1,3 @@
-#nullable disable
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.Contracts;
@@ -14,7 +13,7 @@ public class CalcStmt : Statement, ICloneable<CalcStmt>, ICanFormat {
     /// Returns null if this and other are incompatible.
     /// </summary>
     [System.Diagnostics.Contracts.Pure]
-    public abstract CalcOp ResultOp(CalcOp other);
+    public abstract CalcOp? ResultOp(CalcOp other);
 
     /// <summary>
     /// Returns an expression "line0 this line1".
@@ -60,7 +59,6 @@ public class CalcStmt : Statement, ICloneable<CalcStmt>, ICanFormat {
     /// Does this subsume other (this . other == other . this == this)?
     /// </summary>
     private bool Subsumes(BinaryCalcOp other) {
-      Contract.Requires(other != null);
       var op1 = Op;
       var op2 = other.Op;
       if (op1 == BinaryExpr.Opcode.Neq || op2 == BinaryExpr.Opcode.Neq) {
@@ -83,7 +81,7 @@ public class CalcStmt : Statement, ICloneable<CalcStmt>, ICanFormat {
              (op1 == BinaryExpr.Opcode.Gt && op2 == BinaryExpr.Opcode.Ge);
     }
 
-    public override CalcOp ResultOp(CalcOp other) {
+    public override CalcOp? ResultOp(CalcOp other) {
       if (other is BinaryCalcOp) {
         var o = (BinaryCalcOp)other;
         if (Subsumes(o)) {
@@ -120,15 +118,13 @@ public class CalcStmt : Statement, ICloneable<CalcStmt>, ICanFormat {
 
     [ContractInvariantMethod]
     void ObjectInvariant() {
-      Contract.Invariant(Index != null);
     }
 
     public TernaryCalcOp(Expression idx) {
-      Contract.Requires(idx != null);
       Index = idx;
     }
 
-    public override CalcOp ResultOp(CalcOp other) {
+    public override CalcOp? ResultOp(CalcOp other) {
       if (other is BinaryCalcOp) {
         if (((BinaryCalcOp)other).Op == BinaryExpr.Opcode.Eq) {
           return this;
@@ -166,9 +162,8 @@ public class CalcStmt : Statement, ICloneable<CalcStmt>, ICanFormat {
   /// If the rules come up with a good inferred default operator, then that default operator
   /// is returned; otherwise, null is returned.
   /// </summary>
-  [CanBeNull]
-  public CalcOp GetInferredDefaultOp() {
-    CalcOp alternativeOp = null;
+  public CalcOp? GetInferredDefaultOp() {
+    CalcOp? alternativeOp = null;
     if (Lines.Count == 0) {
       return null;
     }
@@ -187,7 +182,7 @@ public class CalcStmt : Statement, ICloneable<CalcStmt>, ICanFormat {
 
     // Check that the alternative operator is compatible with anything supplied by the user.
     var resultOp = alternativeOp;
-    foreach (var stepOp in StepOps.Where(stepOp => stepOp != null)) {
+    foreach (var stepOp in StepOps.OfType<CalcOp>()) {
       resultOp = resultOp.ResultOp(stepOp);
       if (resultOp == null) {
         // no go
@@ -199,12 +194,12 @@ public class CalcStmt : Statement, ICloneable<CalcStmt>, ICanFormat {
 
   public List<Expression> Lines;    // Last line is dummy, in order to form a proper step with the dangling hint
   public List<BlockStmt> Hints;     // Hints[i] comes after line i; block statement is used as a container for multiple sub-hints
-  public CalcOp UserSuppliedOp;     // may be null, if omitted by the user
-  public List<CalcOp/*?*/> StepOps; // StepOps[i] comes after line i
+  public CalcOp? UserSuppliedOp;     // may be null, if omitted by the user
+  public List<CalcOp?> StepOps; // StepOps[i] comes after line i
   [FilledInDuringResolution]
-  public CalcOp Op;                          // main operator of the calculation (either UserSuppliedOp or (after resolution) an inferred CalcOp)
+  public CalcOp? Op;                          // main operator of the calculation (either UserSuppliedOp or (after resolution) an inferred CalcOp)
   [FilledInDuringResolution] public List<Expression> Steps;    // expressions li op l<i + 1> (last step is dummy)
-  [FilledInDuringResolution] public Expression Result;                  // expression l0 ResultOp ln
+  [FilledInDuringResolution] public Expression? Result;                  // expression l0 ResultOp ln
 
   public static readonly CalcOp DefaultOp = new BinaryCalcOp(BinaryExpr.Opcode.Eq);
 
@@ -213,23 +208,15 @@ public class CalcStmt : Statement, ICloneable<CalcStmt>, ICanFormat {
 
   [ContractInvariantMethod]
   void ObjectInvariant() {
-    Contract.Invariant(Lines != null);
     Contract.Invariant(Cce.NonNullElements(Lines));
-    Contract.Invariant(Hints != null);
     Contract.Invariant(Cce.NonNullElements(Hints));
-    Contract.Invariant(StepOps != null);
-    Contract.Invariant(Steps != null);
     Contract.Invariant(Cce.NonNullElements(Steps));
     Contract.Invariant(Hints.Count == Math.Max(Lines.Count - 1, 0));
     Contract.Invariant(StepOps.Count == Hints.Count);
   }
 
-  public CalcStmt(IOrigin origin, CalcOp userSuppliedOp, List<Expression> lines, List<BlockStmt> hints, List<CalcOp/*?*/> stepOps, Attributes attrs)
+  public CalcStmt(IOrigin origin, CalcOp? userSuppliedOp, List<Expression> lines, List<BlockStmt> hints, List<CalcOp?> stepOps, Attributes? attrs)
     : base(origin) {
-    Contract.Requires(origin != null);
-    Contract.Requires(lines != null);
-    Contract.Requires(hints != null);
-    Contract.Requires(stepOps != null);
     Contract.Requires(Cce.NonNullElements(lines));
     Contract.Requires(Cce.NonNullElements(hints));
     Contract.Requires(hints.Count == Math.Max(lines.Count - 1, 0));
@@ -432,7 +419,7 @@ public class CalcStmt : Statement, ICloneable<CalcStmt>, ICanFormat {
   }
 
   public override void ResolveGhostness(ModuleResolver resolver, ErrorReporter reporter, bool mustBeErasable,
-    ICodeContext codeContext, string proofContext,
+    ICodeContext codeContext, string? proofContext,
     bool allowAssumptionVariables, bool inConstructorInitializationPhase) {
     IsGhost = true;
     foreach (var hint in Hints) {

@@ -1,4 +1,3 @@
-#nullable disable
 using System.Collections.Generic;
 using System.Diagnostics.Contracts;
 using System.Linq;
@@ -12,10 +11,10 @@ public class ForallStmt : Statement, ICloneable<ForallStmt>, ICanFormat {
   public List<AttributedExpression> Ens;
   public Statement Body;
   [FilledInDuringResolution]
-  public List<Expression> EffectiveEnsuresClauses;   // fill in by rewriter.
+  public List<Expression>? EffectiveEnsuresClauses;   // fill in by rewriter.
   public bool CanConvert = true; //  can convert to ForallExpressions
 
-  [FilledInDuringResolution] public List<BoundedPool> Bounds;
+  [FilledInDuringResolution] public List<BoundedPool?>? Bounds;
   // invariant: if successfully resolved, Bounds.Count == BoundVars.Count;
 
   /// <summary>
@@ -40,10 +39,7 @@ public class ForallStmt : Statement, ICloneable<ForallStmt>, ICanFormat {
 
   [ContractInvariantMethod]
   void ObjectInvariant() {
-    Contract.Invariant(BoundVars != null);
-    Contract.Invariant(Range != null);
     Contract.Invariant(BoundVars.Count != 0 || LiteralExpr.IsTrue(Range));
-    Contract.Invariant(Ens != null);
   }
 
   public ForallStmt Clone(Cloner cloner) {
@@ -58,7 +54,7 @@ public class ForallStmt : Statement, ICloneable<ForallStmt>, ICanFormat {
     Attributes = cloner.CloneAttributes(original.Attributes);
 
     if (cloner.CloneResolvedFields) {
-      Bounds = original.Bounds.ConvertAll(bp => bp?.Clone(cloner));
+      Bounds = original.Bounds?.ConvertAll(bp => bp?.Clone(cloner));
       Kind = original.Kind;
       EffectiveEnsuresClauses = original.EffectiveEnsuresClauses?.Select(cloner.CloneExpr).ToList();
     }
@@ -66,9 +62,7 @@ public class ForallStmt : Statement, ICloneable<ForallStmt>, ICanFormat {
 
   public ForallStmt(IOrigin origin, List<BoundVar> boundVars, Attributes attributes, Expression range, List<AttributedExpression> ens, Statement body)
     : base(origin, attributes) {
-    Contract.Requires(origin != null);
     Contract.Requires(Cce.NonNullElements(boundVars));
-    Contract.Requires(range != null);
     Contract.Requires(boundVars.Count != 0 || LiteralExpr.IsTrue(range));
     Contract.Requires(Cce.NonNullElements(ens));
     BoundVars = boundVars;
@@ -141,7 +135,6 @@ public class ForallStmt : Statement, ICloneable<ForallStmt>, ICanFormat {
   }
 
   public List<BoundVar> UncompilableBoundVars() {
-    Contract.Ensures(Contract.Result<List<BoundVar>>() != null);
     var v = BoundedPool.PoolVirtues.Finite | BoundedPool.PoolVirtues.Enumerable;
     return BoundedPool.MissingBounds(BoundVars, Bounds, v);
   }
@@ -160,7 +153,7 @@ public class ForallStmt : Statement, ICloneable<ForallStmt>, ICanFormat {
   }
 
   public override void ResolveGhostness(ModuleResolver resolver, ErrorReporter reporter, bool mustBeErasable,
-    ICodeContext codeContext, string proofContext,
+    ICodeContext codeContext, string? proofContext,
     bool allowAssumptionVariables, bool inConstructorInitializationPhase) {
     IsGhost = mustBeErasable || Kind != BodyKind.Assign || ExpressionTester.UsesSpecFeatures(Range);
     if (proofContext != null && Kind == BodyKind.Assign) {

@@ -335,7 +335,7 @@ class AssertStmt : PredicateStmt
 class Label
 {
     IOrigin tok;
-    String name;
+    String? name;
 }
 
 class AssertLabel : Label
