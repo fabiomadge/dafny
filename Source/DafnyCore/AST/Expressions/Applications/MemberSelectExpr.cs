@@ -1,4 +1,3 @@
-#nullable disable
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.Contracts;
@@ -9,22 +8,29 @@ public class MemberSelectExpr : Expression, IHasReferences, ICloneable<MemberSel
   public Expression Obj;
   public Name MemberNameNode;
   public string MemberName => MemberNameNode.Value;
+  // Null until resolution sets it. Left oblivious because declaring it nullable would flag many readers
+  // that run after resolution.
+#nullable disable
   [FilledInDuringResolution] public MemberDecl Member;    // will be a Field or Function
-  [FilledInDuringResolution] public Label /*?*/ AtLabel;  // non-null for a two-state selection
+#nullable restore
+  [FilledInDuringResolution] public Label? AtLabel;  // non-null for a two-state selection
   [FilledInDuringResolution] public bool InCompiledContext;
 
   /// <summary>
   /// PreTypeApplication_AtEnclosingClass is the list of type arguments used to instantiate the type that
   /// declares Member (which is some supertype of the receiver type).
   /// </summary>
-  [FilledInDuringResolution] public List<PreType> PreTypeApplicationAtEnclosingClass;
+  [FilledInDuringResolution] public List<PreType>? PreTypeApplicationAtEnclosingClass;
 
   /// <summary>
   /// PreTypeApplication_JustMember is the list of type arguments used to instantiate the type parameters
   /// of Member.
   /// </summary>
-  [FilledInDuringResolution] public List<PreType> PreTypeApplicationJustMember;
+  [FilledInDuringResolution] public List<PreType>? PreTypeApplicationJustMember;
 
+  // Null until resolution sets them. Left oblivious because declaring them nullable would flag many readers
+  // that run after resolution.
+#nullable disable
   /// <summary>
   /// TypeApplication_AtEnclosingClass is the list of type arguments used to instantiate the type that
   /// declares Member (which is some supertype of the receiver type).
@@ -36,6 +42,7 @@ public class MemberSelectExpr : Expression, IHasReferences, ICloneable<MemberSel
   /// of Member.
   /// </summary>
   [FilledInDuringResolution] public List<Type> TypeApplicationJustMember;
+#nullable restore
 
   /// <summary>
   /// Returns a mapping from formal type parameters to actual type arguments. For example, given
@@ -50,7 +57,6 @@ public class MemberSelectExpr : Expression, IHasReferences, ICloneable<MemberSel
   /// </summary>
   public Dictionary<TypeParameter, Type> TypeArgumentSubstitutionsAtMemberDeclaration() {
     Contract.Requires(WasResolved());
-    Contract.Ensures(Contract.Result<Dictionary<TypeParameter, Type>>() != null);
 
     var subst = new Dictionary<TypeParameter, Type>();
 
@@ -90,25 +96,25 @@ public class MemberSelectExpr : Expression, IHasReferences, ICloneable<MemberSel
   /// </summary>
   public Dictionary<TypeParameter, PreType> PreTypeArgumentSubstitutionsAtMemberDeclaration() {
     Contract.Requires(WasResolved());
-    Contract.Ensures(Contract.Result<Dictionary<TypeParameter, Type>>() != null);
 
     var subst = new Dictionary<TypeParameter, PreType>();
 
+    // The pre-type resolver, the only caller, has set both lists of pre-type arguments.
     // Add the mappings from the member's own type parameters
     if (Member is ICallable icallable) {
-      Contract.Assert(PreTypeApplicationJustMember.Count == icallable.TypeArgs.Count);
+      Contract.Assert(PreTypeApplicationJustMember!.Count == icallable.TypeArgs.Count);
       for (var i = 0; i < icallable.TypeArgs.Count; i++) {
         subst.Add(icallable.TypeArgs[i], PreTypeApplicationJustMember[i]);
       }
     } else {
-      Contract.Assert(PreTypeApplicationJustMember.Count == 0);
+      Contract.Assert(PreTypeApplicationJustMember!.Count == 0);
     }
 
     // Add the mappings from the enclosing class.
     TopLevelDecl cl = Member.EnclosingClass;
     // Expand the type down to its non-null type, if any
     if (cl != null) {
-      Contract.Assert(cl.TypeArgs.Count == PreTypeApplicationAtEnclosingClass.Count);
+      Contract.Assert(cl.TypeArgs.Count == PreTypeApplicationAtEnclosingClass!.Count);
       for (var i = 0; i < cl.TypeArgs.Count; i++) {
         subst.Add(cl.TypeArgs[i], PreTypeApplicationAtEnclosingClass[i]);
       }
@@ -134,16 +140,11 @@ public class MemberSelectExpr : Expression, IHasReferences, ICloneable<MemberSel
   /// </summary>
   public Dictionary<TypeParameter, Type> TypeArgumentSubstitutionsWithParents() {
     Contract.Requires(WasResolved());
-    Contract.Ensures(Contract.Result<Dictionary<TypeParameter, Type>>() != null);
 
     return TypeArgumentSubstitutionsWithParentsAux(Obj.Type, Member, TypeApplicationJustMember);
   }
 
   public static Dictionary<TypeParameter, Type> TypeArgumentSubstitutionsWithParentsAux(Type receiverType, MemberDecl member, List<Type> typeApplicationMember) {
-    Contract.Requires(receiverType != null);
-    Contract.Requires(member != null);
-    Contract.Requires(typeApplicationMember != null);
-    Contract.Ensures(Contract.Result<Dictionary<TypeParameter, Type>>() != null);
 
     var subst = new Dictionary<TypeParameter, Type>();
 
@@ -167,13 +168,11 @@ public class MemberSelectExpr : Expression, IHasReferences, ICloneable<MemberSel
       if (udt.ResolvedClass is InternalTypeSynonymDecl isyn) {
         udt = isyn.RhsWithArgumentIgnoringScope(udt.TypeArgs) as UserDefinedType;
       }
-      if (udt.ResolvedClass is NonNullTypeDecl nntd) {
+      if (udt?.ResolvedClass is NonNullTypeDecl nntd) {
         udt = nntd.RhsWithArgumentIgnoringScope(udt.TypeArgs) as UserDefinedType;
       }
     }
-    var cl = udt?.ResolvedClass;
-
-    if (cl != null) {
+    if (udt is { ResolvedClass: { } cl }) {
       Contract.Assert(cl.TypeArgs.Count == udt.TypeArgs.Count);
       for (var i = 0; i < cl.TypeArgs.Count; i++) {
         subst.Add(cl.TypeArgs[i], udt.TypeArgs[i]);
@@ -193,8 +192,6 @@ public class MemberSelectExpr : Expression, IHasReferences, ICloneable<MemberSel
 
   [ContractInvariantMethod]
   void ObjectInvariant() {
-    Contract.Invariant(Obj != null);
-    Contract.Invariant(MemberName != null);
     Contract.Invariant((Member != null) == (TypeApplicationAtEnclosingClass != null));  // TypeApplication_* are set whenever Member is set
     Contract.Invariant((Member != null) == (TypeApplicationJustMember != null));  // TypeApplication_* are set whenever Member is set
   }
@@ -218,9 +215,6 @@ public class MemberSelectExpr : Expression, IHasReferences, ICloneable<MemberSel
 
   public MemberSelectExpr(IOrigin origin, Expression obj, Name memberName)
     : base(origin) {
-    Contract.Requires(origin != null);
-    Contract.Requires(obj != null);
-    Contract.Requires(memberName != null);
     this.Obj = obj;
     this.MemberNameNode = memberName;
   }
@@ -230,10 +224,7 @@ public class MemberSelectExpr : Expression, IHasReferences, ICloneable<MemberSel
   /// </summary>
   public MemberSelectExpr(IOrigin origin, Expression obj, Field field)
     : this(origin, obj, new Name(field.Name)) {
-    Contract.Requires(origin != null);
-    Contract.Requires(obj != null);
-    Contract.Requires(field != null);
-    Contract.Requires(obj.Type != null);  // "obj" is required to be resolved
+    // "obj" is required to be resolved
 
     this.Member = field;  // resolve here
 
@@ -293,7 +284,7 @@ public class MemberSelectExpr : Expression, IHasReferences, ICloneable<MemberSel
 
   public override IEnumerable<Type> ComponentTypes => Util.Concat(TypeApplicationAtEnclosingClass, TypeApplicationJustMember);
 
-  [FilledInDuringResolution] public List<Type> ResolvedOutparameterTypes;
+  [FilledInDuringResolution] public List<Type>? ResolvedOutparameterTypes;
 
   public IEnumerable<Reference> GetReferences() {
     return new[] { new Reference(ReportingRange, Member) };

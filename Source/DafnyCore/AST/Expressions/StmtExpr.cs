@@ -1,4 +1,3 @@
-#nullable disable
 using System.Collections.Generic;
 using System.Diagnostics.Contracts;
 
@@ -14,8 +13,6 @@ public class StmtExpr : Expression, ICanFormat, ICloneable<StmtExpr> {
   public Expression E;
   [ContractInvariantMethod]
   void ObjectInvariant() {
-    Contract.Invariant(S != null);
-    Contract.Invariant(E != null);
   }
 
   public StmtExpr(Cloner cloner, StmtExpr original) : base(cloner, original) {
@@ -27,9 +24,6 @@ public class StmtExpr : Expression, ICanFormat, ICloneable<StmtExpr> {
 
   public StmtExpr(IOrigin origin, Statement stmt, Expression expr)
     : base(origin) {
-    Contract.Requires(origin != null);
-    Contract.Requires(stmt != null);
-    Contract.Requires(expr != null);
     S = stmt;
     E = expr;
   }
