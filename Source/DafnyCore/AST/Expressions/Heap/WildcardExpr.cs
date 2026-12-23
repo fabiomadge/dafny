@@ -1,4 +1,3 @@
-#nullable disable
 using System.Diagnostics.Contracts;
 
 namespace Microsoft.Dafny;
@@ -10,7 +9,6 @@ public class WildcardExpr : Expression, ICloneable<WildcardExpr> {  // a Wildcar
 
   public WildcardExpr(IOrigin origin)
     : base(origin) {
-    Contract.Requires(origin != null);
   }
 
   public WildcardExpr Clone(Cloner cloner) {
@@ -25,7 +23,6 @@ public class DoubleWildcardExpr : Expression, ICloneable<DoubleWildcardExpr> {  
 
   public DoubleWildcardExpr(IOrigin origin)
     : base(origin) {
-    Contract.Requires(origin != null);
   }
 
   public DoubleWildcardExpr Clone(Cloner cloner) {

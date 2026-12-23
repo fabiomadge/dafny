@@ -144,10 +144,7 @@ public abstract class MemberDecl : Declaration, ISymbol {
   public void RecursiveCallParameters(IOrigin tok, List<TypeParameter> typeParams, List<Formal> ins,
     Expression receiverSubst, Dictionary<IVariable, Expression> substMap,
     out Expression receiver, out List<Expression> arguments) {
-    Contract.Requires(tok != null);
-    Contract.Requires(this != null);
     Contract.Requires(EnclosingClass is TopLevelDeclWithMembers);
-    Contract.Requires(typeParams != null);
     // receiverSubst is allowed to be null
     Contract.Ensures(Contract.ValueAtReturn(out receiver) != null);
     Contract.Ensures(Contract.ValueAtReturn(out arguments) != null);

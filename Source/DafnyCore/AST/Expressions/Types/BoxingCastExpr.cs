@@ -1,4 +1,3 @@
-#nullable disable
 using System.Collections.Generic;
 using System.Diagnostics.Contracts;
 
@@ -10,16 +9,10 @@ public class BoxingCastExpr : Expression {  // a BoxingCastExpr is used only as 
   public Type ToType;
   [ContractInvariantMethod]
   void ObjectInvariant() {
-    Contract.Invariant(E != null);
-    Contract.Invariant(FromType != null);
-    Contract.Invariant(ToType != null);
   }
 
   public BoxingCastExpr(Expression e, Type fromType, Type toType)
     : base(e.Origin) {
-    Contract.Requires(e != null);
-    Contract.Requires(fromType != null);
-    Contract.Requires(toType != null);
 
     E = e;
     FromType = fromType;
