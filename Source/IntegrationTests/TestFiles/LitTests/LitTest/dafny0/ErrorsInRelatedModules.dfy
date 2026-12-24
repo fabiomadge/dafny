@@ -203,3 +203,26 @@ module RefinementOfFailedImport {
   module B refines X {}  // this once caused crash
   module C replaces X {}  // this once caused crash
 }
+
+module ImportOfFailedImport {
+  import X = BadImportNames.MI  // this once caused crash
+  method M() {
+    var u: int := true; // no error is reported here
+  }
+}
+
+// T's import goes through M, which has errors, so neither T nor Client, whose abstract import clones T, is resolved.
+module ImportOfModuleInErroneousModule {
+  module M {
+    module N { }
+    method Bad() { var u: int := true; }  // error: cannot assign bool to int
+  }
+  module T {
+    import X = M.N
+    const c: int := 0
+  }
+  abstract module Client {
+    import AT : T
+    const d := AT.c
+  }
+}
