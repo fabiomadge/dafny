@@ -1,4 +1,3 @@
-#nullable disable
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.Contracts;
@@ -11,7 +10,7 @@ namespace Microsoft.Dafny.Triggers;
 /// </summary>
 class TriggerCandidate {
   internal List<TriggerTerm> Terms { get; set; }
-  internal string Annotation { get; set; }
+  internal string? Annotation { get; set; }
 
   internal TriggerCandidate(List<TriggerTerm> terms) {
     this.Terms = terms;

@@ -1,6 +1,6 @@
-#nullable disable
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Diagnostics.Contracts;
 
 namespace Microsoft.Dafny {
@@ -14,7 +14,7 @@ namespace Microsoft.Dafny {
       this.usedSubstMap = [];
     }
 
-    public bool TryGetExprSubst(Expression expr, out IdentifierExpr ie) {
+    public bool TryGetExprSubst(Expression expr, [NotNullWhen(true)] out IdentifierExpr? ie) {
       var entry = usedSubstMap.Find(x => Triggers.ExprExtensions.ExpressionEq(expr, x.Item1));
       if (entry != null) {
         ie = entry.Item2;

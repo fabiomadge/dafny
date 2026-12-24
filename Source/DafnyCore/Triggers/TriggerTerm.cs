@@ -1,4 +1,3 @@
-#nullable disable
 using System.Collections.Generic;
 using System.Linq;
 
@@ -8,10 +7,10 @@ namespace Microsoft.Dafny.Triggers;
 /// A trigger may consist of several terms. A term must match with a ground term for the trigger to be active.
 /// </summary>
 internal class TriggerTerm {
-  internal Expression Expr { get; init; }
-  internal Expression OriginalExpr { get; set; }
-  internal ISet<IVariable> Variables { get; init; }
-  internal IEnumerable<BoundVar> BoundVars => Variables.Select(v => v as BoundVar).Where(v => v != null);
+  internal required Expression Expr { get; init; }
+  internal required Expression OriginalExpr { get; set; }
+  internal required ISet<IVariable> Variables { get; init; }
+  internal IEnumerable<BoundVar> BoundVars => Variables.OfType<BoundVar>();
 
   public override string ToString() {
     return Printer.ExprToString(DafnyOptions.DefaultImmutableOptions, Expr);

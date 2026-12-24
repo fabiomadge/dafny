@@ -1,6 +1,5 @@
 // Copyright by the contributors to the Dafny Project
 // SPDX-License-Identifier: MIT
-#nullable disable
 
 #define THROW_UNSUPPORTED_COMPARISONS
 
@@ -33,7 +32,7 @@ namespace Microsoft.Dafny.Triggers {
     }
 
     internal static IEnumerable<Expression> AllSubExpressions(this Expression expr, bool wrapOld, bool strict, bool inlineLets = false) {
-      var isOld = expr is OldExpr ? new HashSet<OldExpr>() { expr as OldExpr } : null;
+      var isOld = expr is OldExpr oldExpr ? new HashSet<OldExpr>() { oldExpr } : null;
 
       if (inlineLets && expr is LetExpr && ((LetExpr)expr).IsInlineable()) {
         var le = (LetExpr)expr;
@@ -114,7 +113,7 @@ namespace Microsoft.Dafny.Triggers {
         var var = ((IdentifierExpr)trigger).Var;
 
         if (holes.Contains(var)) {
-          Expression existing_binding = null;
+          Expression? existing_binding = null;
           if (bindings.TryGetValue(var, out existing_binding)) {
             return ExpressionEq(expr, existing_binding);
           } else {
@@ -140,10 +139,10 @@ namespace Microsoft.Dafny.Triggers {
     internal static IEnumerable<TriggerMatch> SubexpressionsMatchingTrigger(this ComprehensionExpr quantifier, Expression trigger) {
       return quantifier.AllSubExpressions(true, true, true)
         .Select(e => TriggersCollector.PrepareExprForInclusionInTrigger(e).MatchAgainst(trigger, quantifier.BoundVars, e))
-        .Where(e => e.HasValue).Select(e => e.Value);
+        .Where(e => e.HasValue).Select(e => e.GetValueOrDefault());
     }
 
-    private static bool ShallowSameAttributes(Attributes attributes1, Attributes attributes2) {
+    private static bool ShallowSameAttributes(Attributes? attributes1, Attributes? attributes2) {
       Func<Attributes, Attributes, bool> comparer = ShallowSameSingleAttribute;
       return attributes1.AsEnumerable().SequenceEqual(attributes2.AsEnumerable(), new PredicateEqualityComparer<Attributes>(comparer));
     }
@@ -167,8 +166,6 @@ namespace Microsoft.Dafny.Triggers {
     /// </summary>
     /// <returns></returns>
     internal static bool ShallowEq_Top(Expression expr1, Expression expr2) {
-      Contract.Requires(expr1 != null);
-      Contract.Requires(expr2 != null);
 
       // We never compare concrete expressions
       Contract.Requires(!(expr1 is ConcreteSyntaxExpression));
@@ -300,8 +297,8 @@ namespace Microsoft.Dafny.Triggers {
         return false;
       }
 
-      if (expr1.SplitQuantifier != null && expr2.SplitQuantifier != null) {
-        return ShallowEq_Top(expr1.SplitQuantifierExpression, expr2.SplitQuantifierExpression);
+      if (expr1.SplitQuantifierExpression is { } split1 && expr2.SplitQuantifierExpression is { } split2) {
+        return ShallowEq_Top(split1, split2);
       }
 
       if (!TriggerUtils.SameNullity(expr1.Range, expr2.Range)) {

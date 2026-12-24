@@ -1,6 +1,5 @@
 // Copyright by the contributors to the Dafny Project
 // SPDX-License-Identifier: MIT
-#nullable disable
 
 using System;
 using System.Collections.Generic;
@@ -47,7 +46,7 @@ internal class TriggersCollector {
       return cached;
     }
 
-    TriggerAnnotation annotation = null; // TODO: Using ApplySuffix fixes the unresolved members problem in GenericSort
+    TriggerAnnotation? annotation = null; // TODO: Using ApplySuffix fixes the unresolved members problem in GenericSort
 
     if (expr is LetExpr { Exact: true } letExpr && letExpr.LHSs.All(p => p.Var != null)) {
       // Inline the let expression before doing trigger selection.
@@ -159,7 +158,6 @@ internal class TriggersCollector {
   }
 
   static bool CandidateCollectionOperation(BinaryExpr binExpr) {
-    Contract.Requires(binExpr != null);
     var type = binExpr.E0.Type.AsCollectionType;
     if (type == null) {
       return false;
@@ -209,8 +207,8 @@ internal class TriggersCollector {
     // We also expect that the computation of new_term.Variables, collected_terms, and children_contain_killers will be the
     // same for each of the "new_exprs".
     // Therefore, we use the values of these variables from the last iteration in the expression that is ultimately returned.
-    TriggerTerm newTerm = null;
-    List<TriggerTerm> collectedTerms = null;
+    TriggerTerm? newTerm = null;
+    List<TriggerTerm>? collectedTerms = null;
     var childrenContainKillers = false;
     foreach (var newExpression in newExpressions) {
       newTerm = new TriggerTerm { Expr = newExpression, OriginalExpr = expr, Variables = CollectVariables(expr) };
@@ -268,7 +266,7 @@ internal class TriggersCollector {
     var candidateTerms = CollectExportedCandidates(expr);
     // collects that argument boundvar of matchcaseexpr
     var variables = expr.Cases.SelectMany(e => e.Pat.DescendantsAndSelf).
-      OfType<IdPattern>().Select(id => id.BoundVar).Where(b => b != null).ToList();
+      OfType<IdPattern>().Select(id => id.BoundVar).OfType<IVariable>().ToList();
     // remove terms that mentions argument boundvar of matchcaseexpr
     var terms = candidateTerms.Where(term => variables.Any(x => !term.Variables.Contains(x))).ToList();
     return new TriggerAnnotation(true, CollectVariables(expr), terms);

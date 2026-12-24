@@ -1,6 +1,5 @@
 // Copyright by the contributors to the Dafny Project
 // SPDX-License-Identifier: MIT
-#nullable disable
 
 using System;
 using System.Collections.Generic;
@@ -133,8 +132,8 @@ namespace Microsoft.Dafny.Triggers {
         }
       }
 
-      if (stmt is IfStmt ifStatement && ifStatement.IsBindingGuard) {
-        splits.Remove((ExistsExpr)ifStatement.Guard);
+      if (stmt is IfStmt { IsBindingGuard: true, Guard: { } guard }) {
+        splits.Remove((ExistsExpr)guard);
       }
     }
 

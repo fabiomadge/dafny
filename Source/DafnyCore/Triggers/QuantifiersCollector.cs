@@ -1,6 +1,5 @@
 // Copyright by the contributors to the Dafny Project
 // SPDX-License-Identifier: MIT
-#nullable disable
 
 using System.Collections.Generic;
 using System.Linq;
@@ -9,10 +8,9 @@ using System.Collections.ObjectModel;
 using System.Diagnostics.Contracts;
 using Microsoft.Boogie;
 using Action = System.Action;
-using JetBrains.Annotations;
 
 namespace Microsoft.Dafny.Triggers {
-  internal class QuantifierCollector : TopDownVisitor<OldExpr/*?*/> {
+  internal class QuantifierCollector : TopDownVisitor<OldExpr?> {
     readonly ErrorReporter reporter;
     private readonly HashSet<Expression> quantifiers = [];
     internal readonly Dictionary<Expression, HashSet<OldExpr>> exprsInOldContext = new Dictionary<Expression, HashSet<OldExpr>>();
@@ -21,7 +19,6 @@ namespace Microsoft.Dafny.Triggers {
     private readonly List<Action> ActionsOnSelectedTriggers = new();
 
     public QuantifierCollector(ErrorReporter reporter) {
-      Contract.Requires(reporter != null);
       this.reporter = reporter;
     }
 
@@ -31,7 +28,7 @@ namespace Microsoft.Dafny.Triggers {
       }
     }
 
-    public void AddComprehension(ComprehensionExpr comprehensionExpr, [CanBeNull] List<Expression> splitQuantifier) {
+    public void AddComprehension(ComprehensionExpr comprehensionExpr, List<Expression>? splitQuantifier) {
       quantifiers.Add(comprehensionExpr);
       if (splitQuantifier != null) {
         var collection = splitQuantifier.OfType<ComprehensionExpr>();
@@ -42,7 +39,7 @@ namespace Microsoft.Dafny.Triggers {
       }
     }
 
-    protected override bool VisitOneExpr(Expression expr, ref OldExpr/*?*/ enclosingOldContext) {
+    protected override bool VisitOneExpr(Expression expr, ref OldExpr? enclosingOldContext) {
       if (expr is LetExpr { Exact: false } letExpr) {
         // create a corresponding exists quantifier
         Contract.Assert(letExpr.RHSs.Count == 1); // let-such-that expressions have exactly 1 RHS
@@ -84,7 +81,7 @@ namespace Microsoft.Dafny.Triggers {
       return true;
     }
 
-    protected override bool VisitOneStmt(Statement stmt, ref OldExpr/*?*/ st) {
+    protected override bool VisitOneStmt(Statement stmt, ref OldExpr? st) {
       if (stmt is ForallStmt { EffectiveEnsuresClauses: { } effectiveEnsuresClauses }) {
         foreach (var expr in effectiveEnsuresClauses) {
           VisitOneExpr(expr, ref st);
