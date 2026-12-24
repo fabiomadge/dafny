@@ -1,4 +1,3 @@
-#nullable disable
 using System.Collections.Generic;
 using System.Diagnostics.Contracts;
 using System.Linq;
@@ -10,7 +9,6 @@ public class AlternativeStmt : LabeledStatement, ICloneable<AlternativeStmt>, IC
   public List<GuardedAlternative> Alternatives;
   [ContractInvariantMethod]
   void ObjectInvariant() {
-    Contract.Invariant(Alternatives != null);
   }
 
   public new AlternativeStmt Clone(Cloner cloner) {
@@ -26,9 +24,8 @@ public class AlternativeStmt : LabeledStatement, ICloneable<AlternativeStmt>, IC
     : this(origin, [], alternatives, usesOptionalBraces, null) {
   }
 
-  public AlternativeStmt(IOrigin origin, List<Label> labels, List<GuardedAlternative> alternatives, bool usesOptionalBraces, Attributes attributes)
+  public AlternativeStmt(IOrigin origin, List<Label> labels, List<GuardedAlternative> alternatives, bool usesOptionalBraces, Attributes? attributes)
     : base(origin, labels, attributes) {
-    Contract.Requires(alternatives != null);
     Alternatives = alternatives;
     UsesOptionalBraces = usesOptionalBraces;
   }
@@ -66,9 +63,7 @@ public class AlternativeStmt : LabeledStatement, ICloneable<AlternativeStmt>, IC
   }
 
   public static void ResolveAlternatives(INewOrOldResolver resolver, List<GuardedAlternative> alternatives,
-    AlternativeLoopStmt loopToCatchBreaks, ResolutionContext resolutionContext) {
-    Contract.Requires(alternatives != null);
-    Contract.Requires(resolutionContext != null);
+    AlternativeLoopStmt? loopToCatchBreaks, ResolutionContext resolutionContext) {
 
     // first, resolve the guards
     foreach (var alternative in alternatives) {
@@ -103,7 +98,7 @@ public class AlternativeStmt : LabeledStatement, ICloneable<AlternativeStmt>, IC
   }
 
   public override void ResolveGhostness(ModuleResolver resolver, ErrorReporter reporter, bool mustBeErasable,
-    ICodeContext codeContext, string proofContext,
+    ICodeContext codeContext, string? proofContext,
     bool allowAssumptionVariables, bool inConstructorInitializationPhase) {
     IsGhost = mustBeErasable || Alternatives.Exists(alt => ExpressionTester.UsesSpecFeatures(alt.Guard));
     if (!mustBeErasable && IsGhost) {

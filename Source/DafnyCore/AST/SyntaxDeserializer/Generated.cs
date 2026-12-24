@@ -626,7 +626,7 @@ namespace Microsoft.Dafny
         public Label ReadLabel()
         {
             var parameter0 = ReadAbstract<IOrigin>();
-            var parameter1 = ReadString();
+            var parameter1 = ReadStringOption();
             return new Label(parameter0, parameter1);
         }
 

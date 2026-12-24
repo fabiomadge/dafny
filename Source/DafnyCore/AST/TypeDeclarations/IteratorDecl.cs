@@ -295,11 +295,12 @@ public class IteratorDecl : ClassDecl, IMethodCodeContext, ICanVerify, ICodeCont
     // ensures this._reads == old(ReadsClause)
     var modSetSingletons = new List<Expression>();
     Expression frameSet = new SetDisplayExpr(tok, true, modSetSingletons);
+    // An expression has no type yet only under the pre-type resolver, which has given it a pre-type.
     foreach (var fr in Reads.Expressions!) {
       if (fr.FieldName != null) {
         resolver.reporter.Error(MessageSource.Resolver, fr.Origin,
           "sorry, a reads clause for an iterator is not allowed to designate specific fields");
-      } else if (fr.E.Type != null ? fr.E.Type.IsRefType : fr.E.PreType.IsRefType) {
+      } else if (fr.E.Type != null ? fr.E.Type.IsRefType : fr.E.PreType!.IsRefType) {
         modSetSingletons.Add(fr.E);
       } else {
         frameSet = new BinaryExpr(fr.Origin, BinaryExpr.Opcode.Add, frameSet, fr.E);
@@ -316,7 +317,7 @@ public class IteratorDecl : ClassDecl, IMethodCodeContext, ICanVerify, ICodeCont
       if (fr.FieldName != null) {
         resolver.reporter.Error(MessageSource.Resolver, fr.Origin,
           "sorry, a modifies clause for an iterator is not allowed to designate specific fields");
-      } else if (fr.E.Type != null ? fr.E.Type.IsRefType : fr.E.PreType.IsRefType) {
+      } else if (fr.E.Type != null ? fr.E.Type.IsRefType : fr.E.PreType!.IsRefType) {
         modSetSingletons.Add(fr.E);
       } else {
         frameSet = new BinaryExpr(fr.Origin, BinaryExpr.Opcode.Add, frameSet, fr.E);
