@@ -846,6 +846,16 @@ module M {
     }
 
     [Fact]
+    public async Task AFailedLookupFailsTheRun() {
+      var options = GetDafnyOptions([], output);
+      var program = await Parse(new BatchErrorReporter(options), "module M { method {:testEntry} m() {} }");
+      var modifications = new Modifications(options);
+      var dafnyInfo = new DafnyInfo(program, modifications);
+      dafnyInfo.GetTypeArgs("M.missing");
+      Assert.True(modifications.Failed);
+    }
+
+    [Fact]
     public async Task AFailingRunDoesNotFailARunInProgress() {
       const string passing = "module M { method {:testEntry} m(b: bool) {} }";
       const string failing = "module M { method {:testEntry} m() requires false {} }";

@@ -568,7 +568,7 @@ namespace DafnyTestGeneration {
           return GetClassTypeInstance(userDefinedType, asType, null);
       }
       errorMessages.Add(
-        $"// Failed to extract default value for type " + type ?? "(null)");
+        $"// Failed to extract default value for type {type?.ToString() ?? "(null)"}");
       return "null";
     }
 

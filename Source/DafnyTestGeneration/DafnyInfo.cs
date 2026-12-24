@@ -31,10 +31,12 @@ namespace DafnyTestGeneration {
     private readonly Dictionary<string, (IVariable variable, Expression expr)> conditionForType = new();
     // the scopes that the tests see, which find-dead-code widens to the default export scopes of all top-level modules
     private readonly List<VisibilityScope> scopes;
-    public bool SetNonZeroExitCode = false;
+    // the run whose failure flag a failed lookup sets
+    private readonly Modifications modifications;
 
-    public DafnyInfo(Program program) {
+    public DafnyInfo(Program program, Modifications modifications) {
       Options = program.Options;
+      this.modifications = modifications;
       subsetToSuperset["_System.string"] = new(
         [],
         new SeqType(new CharType()));
@@ -80,7 +82,7 @@ namespace DafnyTestGeneration {
 
       Options.ErrorWriter.WriteLine($"*** Error: Test Generation failed to identify callable {callable}");
 
-      SetNonZeroExitCode = true;
+      modifications.Failed = true;
       return new List<Type>();
     }
 
@@ -94,7 +96,7 @@ namespace DafnyTestGeneration {
 
       Options.ErrorWriter.WriteLine($"*** Error: Test Generation failed to identify callable {callable}");
 
-      SetNonZeroExitCode = true;
+      modifications.Failed = true;
       return [];
     }
 
@@ -110,7 +112,7 @@ namespace DafnyTestGeneration {
       } else {
         Options.ErrorWriter.WriteLine($"*** Error: Test Generation failed to identify callable {callable}");
 
-        SetNonZeroExitCode = true;
+        modifications.Failed = true;
         return result;
       }
       result.AddRange(clazz.TypeArgs);
@@ -129,7 +131,7 @@ namespace DafnyTestGeneration {
 
       Options.ErrorWriter.WriteLine($"*** Error: Test Generation failed to identify callable {callable}");
 
-      SetNonZeroExitCode = true;
+      modifications.Failed = true;
       return new List<Type>();
     }
 
@@ -143,7 +145,7 @@ namespace DafnyTestGeneration {
 
       Options.ErrorWriter.WriteLine($"*** Error: Test Generation failed to identify callable {callable}");
 
-      SetNonZeroExitCode = true;
+      modifications.Failed = true;
       return true;
     }
 
@@ -251,7 +253,7 @@ namespace DafnyTestGeneration {
 
       Options.ErrorWriter.WriteLine($"*** Error: Test Generation failed to identify callable {callableName}");
 
-      SetNonZeroExitCode = true;
+      modifications.Failed = true;
       return new List<Expression>();
     }
 
@@ -276,7 +278,7 @@ namespace DafnyTestGeneration {
 
       Options.ErrorWriter.WriteLine($"*** Error: Test Generation failed to identify callable {callableName}");
 
-      SetNonZeroExitCode = true;
+      modifications.Failed = true;
       return new List<Expression>();
     }
 
@@ -296,7 +298,7 @@ namespace DafnyTestGeneration {
         Options.ErrorWriter.WriteLine(
             $"*** Error: Test Generation failed to identify type {type?.Name ?? " (null) "}");
 
-        SetNonZeroExitCode = true;
+        modifications.Failed = true;
         return [];
       }
 
@@ -328,7 +330,7 @@ namespace DafnyTestGeneration {
         Options.ErrorWriter.WriteLine(
             $"*** Error: Test Generation failed to identify type {type?.Name ?? " (null) "}");
 
-        SetNonZeroExitCode = true;
+        modifications.Failed = true;
         return false;
       }
       return classes[type.Name] is TraitDecl;
@@ -346,7 +348,7 @@ namespace DafnyTestGeneration {
         Options.ErrorWriter.WriteLine(
             $"*** Error: Test Generation failed to identify type {type?.Name ?? " (null) "}");
 
-        SetNonZeroExitCode = true;
+        modifications.Failed = true;
         return false;
       }
       return classes[type.Name].IsExtern(Options, out _, out _);
@@ -357,7 +359,7 @@ namespace DafnyTestGeneration {
         Options.ErrorWriter.WriteLine(
             $"*** Error: Test Generation failed to identify type {type?.Name ?? " (null) "}");
 
-        SetNonZeroExitCode = true;
+        modifications.Failed = true;
         return null;
       }
       return classes[type.Name].Members.OfType<Constructor>()
