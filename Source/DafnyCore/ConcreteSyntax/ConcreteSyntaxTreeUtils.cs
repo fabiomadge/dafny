@@ -1,4 +1,3 @@
-#nullable disable
 using System.Diagnostics.Contracts;
 using System.Text;
 
@@ -47,7 +46,7 @@ namespace Microsoft.Dafny {
       return Block(out body, header, footer, BlockStyle.SpaceBrace, BlockStyle.Brace);
     }
 
-    public static ConcreteSyntaxTree Block(out ConcreteSyntaxTree body, string header = "", string footer = "",
+    public static ConcreteSyntaxTree Block(out ConcreteSyntaxTree body, string header = "", string? footer = "",
       BlockStyle open = BlockStyle.SpaceBrace,
       BlockStyle close = BlockStyle.NewlineBrace) {
       var outer = new ConcreteSyntaxTree();

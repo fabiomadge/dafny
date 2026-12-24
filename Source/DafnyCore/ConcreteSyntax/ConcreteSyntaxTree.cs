@@ -1,7 +1,5 @@
-#nullable disable
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.Contracts;
 using System.IO;
 using System.Linq;
 using JetBrains.Annotations;
@@ -54,12 +52,11 @@ namespace Microsoft.Dafny {
 
     public T Append<T>(T node)
       where T : ICanRender {
-      Contract.Requires(node != null);
       _nodes.Add(node);
       return node;
     }
 
-    public ConcreteSyntaxTree Write(string value) {
+    public ConcreteSyntaxTree Write(string? value) {
       _nodes.Add(new LineSegment(value));
       return this;
     }
@@ -169,10 +166,9 @@ namespace Microsoft.Dafny {
       return result;
     }
 
-    public virtual ConcreteSyntaxTree NewBlock(string header = "", string footer = "",
+    public virtual ConcreteSyntaxTree NewBlock(string header = "", string? footer = "",
       BlockStyle open = BlockStyle.SpaceBrace,
       BlockStyle close = BlockStyle.NewlineBrace) {
-      Contract.Requires(header != null);
       Append(ConcreteSyntaxTreeUtils.Block(out ConcreteSyntaxTree result, header: header, footer: footer, open: open,
         close: close));
       return result;
@@ -180,17 +176,15 @@ namespace Microsoft.Dafny {
 
     [StringFormatMethod("headerFormat")]
     public ConcreteSyntaxTree NewNamedBlock(string headerFormat, params object[] headerArgs) {
-      Contract.Requires(headerFormat != null);
       return NewBlock(string.Format(headerFormat, headerArgs), null);
     }
 
     [StringFormatMethod("headerFormat")]
     public ConcreteSyntaxTree NewExprBlock(string headerFormat, params object[] headerArgs) {
-      Contract.Requires(headerFormat != null);
       return NewBigExprBlock(string.Format(headerFormat, headerArgs), null);
     }
 
-    public ConcreteSyntaxTree NewBigExprBlock(string header = "", string /*?*/ footer = "") {
+    public ConcreteSyntaxTree NewBigExprBlock(string header = "", string? footer = "") {
       return NewBlock(header, footer, BlockStyle.SpaceBrace, BlockStyle.Brace);
     }
 
