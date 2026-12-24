@@ -233,9 +233,9 @@ class DafnyDoc {
     };
 
     string refineText = "";
-    if (moduleDef.Implements != null) {
+    if (moduleDef.Implements is { Target.Decl: { } implemented }) {
       var kind = moduleDef.Implements.Kind == ImplementationKind.Replacement ? "replaces" : "refines";
-      refineText = ($" {kind} {QualifiedNameWithLinks(moduleDef.Implements.Target.Decl.FullDafnyName)}");
+      refineText = ($" {kind} {QualifiedNameWithLinks(implemented.FullDafnyName)}");
     }
     details.Append(MainStart("full"));
 
@@ -395,7 +395,8 @@ class DafnyDoc {
     List<TopLevelDecl> list2 = [];
     if (md is AliasModuleDecl imp) {
       var openText = imp.Opened ? "opened " : "";
-      var target = imp.Dereference();
+      // DafnyDoc only documents programs that resolve, so every import has a definition.
+      var target = imp.Dereference()!;
       var exportsets = String.Join(", ", imp.Exports.Select(e => Link(ExportId(target.FullDafnyName + "." + e.val), Code(e.val))));
       if (exportsets.Length == 0) {
         exportsets = Link(ExportId(target.FullDafnyName + "." + target.Name), Code(target.Name));
@@ -407,7 +408,8 @@ class DafnyDoc {
       list2 = imp.AccessibleSignature(true).TopLevels.Values.Where(d => !(d is DefaultClassDecl)).ToList();
     } else if (md is AbstractModuleDecl aimp) {
       var openText = aimp.Opened ? "opened " : "";
-      var target = aimp.OriginalSignature.ModuleDef.FullDafnyName;
+      // DafnyDoc only documents programs that resolve, so every import has a definition.
+      var target = aimp.OriginalSignature.ModuleDef!.FullDafnyName;
       info.HtmlSummary = Row($"import {Link(info.Id, styledName)}", " : ", QualifiedNameWithLinks(target),
          DashShortDocstring(aimp));
       details.Append(Code($"import {openText}{name} : {QualifiedNameWithLinks(target)}"));
