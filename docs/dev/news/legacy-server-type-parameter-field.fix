@@ -1,0 +1,1 @@
+Fix crash in the legacy server's `symbols` command on a class field whose type is a type parameter

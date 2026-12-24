@@ -96,7 +96,8 @@ namespace DafnyServer {
           StartToken = fs.Origin,
           References = FindFieldReferencesInternal(fs.Name, fs.EnclosingClass.Name, fs.EnclosingClass.EnclosingModuleDefinition.Name)
         };
-        if (fs.Type is UserDefinedType userType) {
+        // A type parameter is no class to refer to, and has no enclosing module.
+        if (fs.Type is UserDefinedType { ResolvedClass: not TypeParameter } userType) {
           fieldSymbol.ReferencedClass = userType.ResolvedClass.SanitizedName;
           fieldSymbol.ReferencedModule = userType.ResolvedClass.EnclosingModuleDefinition.SanitizedName;
         }
