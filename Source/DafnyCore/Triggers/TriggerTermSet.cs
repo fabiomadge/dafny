@@ -1,4 +1,3 @@
-#nullable disable
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -18,7 +17,13 @@ internal class TriggerTermSet {
 
   private int Count => Terms.Count;
 
-  private TriggerTermSet() { }
+  private TriggerTermSet(List<TriggerTerm> terms, ISet<BoundVar> variables,
+    Dictionary<BoundVar, TriggerTerm> termOwningAUniqueVar, Dictionary<TriggerTerm, ISet<BoundVar>> uniqueVarsOwnedByATerm) {
+    Terms = terms;
+    this.variables = variables;
+    this.termOwningAUniqueVar = termOwningAUniqueVar;
+    this.uniqueVarsOwnedByATerm = uniqueVarsOwnedByATerm;
+  }
 
   internal TriggerCandidate ToTriggerCandidate() {
     return new TriggerCandidate(Terms);
@@ -42,12 +47,9 @@ internal class TriggerTermSet {
   }
 
   private static TriggerTermSet Empty() {
-    var newSet = new TriggerTermSet {
-      IsRedundant = false,
-      Terms = [],
-      variables = new HashSet<BoundVar>(),
-      termOwningAUniqueVar = new Dictionary<BoundVar, TriggerTerm>(),
-      uniqueVarsOwnedByATerm = new Dictionary<TriggerTerm, ISet<BoundVar>>()
+    var newSet = new TriggerTermSet([], new HashSet<BoundVar>(), new Dictionary<BoundVar, TriggerTerm>(),
+      new Dictionary<TriggerTerm, ISet<BoundVar>>()) {
+      IsRedundant = false
     };
     return newSet;
   }
@@ -67,11 +69,9 @@ internal class TriggerTermSet {
   /// term redundant (see redundancy-detection-does-its-job-properly.dfy).
   /// </summary>
   private TriggerTermSet CopyWithAdd(TriggerTerm term, IEnumerable<BoundVar> relevantVariables) {
-    var copy = new TriggerTermSet();
-    copy.Terms = [.. Terms];
-    copy.variables = new HashSet<BoundVar>(variables);
-    copy.termOwningAUniqueVar = new Dictionary<BoundVar, TriggerTerm>(termOwningAUniqueVar);
-    copy.uniqueVarsOwnedByATerm = new Dictionary<TriggerTerm, ISet<BoundVar>>(uniqueVarsOwnedByATerm);
+    var copy = new TriggerTermSet([.. Terms], new HashSet<BoundVar>(variables),
+      new Dictionary<BoundVar, TriggerTerm>(termOwningAUniqueVar),
+      new Dictionary<TriggerTerm, ISet<BoundVar>>(uniqueVarsOwnedByATerm));
 
     copy.Terms.Add(term);
 

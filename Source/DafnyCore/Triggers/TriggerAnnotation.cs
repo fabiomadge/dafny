@@ -1,4 +1,3 @@
-#nullable disable
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -13,8 +12,8 @@ internal class TriggerAnnotation {
 
   internal TriggerAnnotation(bool isTriggerKiller,
     IEnumerable<IVariable> variables,
-    IEnumerable<TriggerTerm> allTerms,
-    IEnumerable<TriggerTerm> privateTerms = null) {
+    IEnumerable<TriggerTerm>? allTerms,
+    IEnumerable<TriggerTerm>? privateTerms = null) {
     this.IsTriggerKiller = isTriggerKiller;
     this.Variables = new HashSet<IVariable>(variables);
     this.PrivateTerms = [.. privateTerms ?? []];

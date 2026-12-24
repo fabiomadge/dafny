@@ -1,4 +1,3 @@
-#nullable disable
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.Contracts;
@@ -11,13 +10,13 @@ namespace Microsoft.Dafny.Triggers;
 /// </summary>
 class SplitPartTriggerWriter {
   public ComprehensionExpr Comprehension { get; set; }
-  public List<TriggerTerm> CandidateTerms { get; set; }
-  public List<TriggerCandidate> Candidates { get; set; }
+  public List<TriggerTerm> CandidateTerms { get; set; } = [];
+  public List<TriggerCandidate> Candidates { get; set; } = [];
   private List<TriggerCandidate> RejectedCandidates { get; }
   public List<Tuple<Expression, IdentifierExpr>> NamedExpressions { get; }
   // Whether the matching-loop rewrite found a term to name, even one that it could not name
   internal bool NeedsNames { get; private set; }
-  private List<TriggerMatch> loopingMatches;
+  private List<TriggerMatch> loopingMatches = [];
 
   private bool AllowsLoops {
     get {
@@ -43,8 +42,6 @@ class SplitPartTriggerWriter {
   private HashSet<IVariable> VariablesInScope() => [.. outerVariables, .. Comprehension.BoundVars];
 
   internal void TrimInvalidTriggers() {
-    Contract.Requires(CandidateTerms != null);
-    Contract.Requires(Candidates != null);
     var inScope = VariablesInScope();
     Candidates = Candidates.Where(tr => tr.MentionsAll(Comprehension.BoundVars) &&
       tr.Terms.All(term => term.Variables.IsSubsetOf(inScope))).ToList();
@@ -117,7 +114,7 @@ class SplitPartTriggerWriter {
     var expr = (QuantifierExpr)Comprehension;
     if (substMap.Count > 0) {
       var s = new ExprSubstituter(substMap);
-      expr = s.Substitute(Comprehension) as QuantifierExpr;
+      expr = (QuantifierExpr)s.Substitute(Comprehension);
       NamedExpressions.AddRange(substMap);
     } else {
       // make a copy of the expr
@@ -233,7 +230,7 @@ class SplitPartTriggerWriter {
     }
   }
 
-  public static void DisableEmptyTriggers(Attributes attribs, String attrName) {
+  public static void DisableEmptyTriggers(Attributes? attribs, String attrName) {
     foreach (var attr in attribs.AsEnumerable()) {
       if (attr.Name == attrName && attr.Args.Count == 0) {
         // Remove an empty trigger attribute, so it does not crash Boogie,
