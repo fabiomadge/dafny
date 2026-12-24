@@ -1,4 +1,3 @@
-#nullable disable
 using System;
 using System.Diagnostics.Contracts;
 
@@ -17,7 +16,10 @@ public class CoverageSpan : IComparable<CoverageSpan> {
     Label = label;
   }
 
-  public int CompareTo(CoverageSpan other) {
+  public int CompareTo(CoverageSpan? other) {
+    if (other is null) {
+      return 1;
+    }
     return Span.StartToken.CompareTo(other.Span.StartToken);
   }
 }
