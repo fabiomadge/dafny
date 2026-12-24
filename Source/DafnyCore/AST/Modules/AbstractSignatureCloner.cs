@@ -1,4 +1,3 @@
-#nullable disable
 namespace Microsoft.Dafny;
 
 class AbstractSignatureCloner : ScopeCloner {
@@ -14,7 +13,7 @@ class AbstractSignatureCloner : ScopeCloner {
     return basem;
   }
 
-  public override BlockStmt CloneMethodBody(MethodOrConstructor m) {
+  public override BlockStmt? CloneMethodBody(MethodOrConstructor m) {
     return null;
   }
 }

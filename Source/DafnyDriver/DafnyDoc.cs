@@ -233,9 +233,9 @@ class DafnyDoc {
     };
 
     string refineText = "";
-    if (moduleDef.Implements != null) {
+    if (moduleDef.Implements is { Target.Decl: { } implemented }) {
       var kind = moduleDef.Implements.Kind == ImplementationKind.Replacement ? "replaces" : "refines";
-      refineText = ($" {kind} {QualifiedNameWithLinks(moduleDef.Implements.Target.Decl.FullDafnyName)}");
+      refineText = ($" {kind} {QualifiedNameWithLinks(implemented.FullDafnyName)}");
     }
     details.Append(MainStart("full"));
 

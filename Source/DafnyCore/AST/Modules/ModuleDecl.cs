@@ -1,4 +1,3 @@
-#nullable disable
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.Contracts;
@@ -25,34 +24,36 @@ public abstract class ModuleDecl : TopLevelDecl, IHasDocstring, ISymbol {
 
   public override string WhatKind => "module";
 
+  // Null until resolution sets it. Left oblivious because declaring it nullable would flag many readers
+  // that run after resolution.
+#nullable disable
   [FilledInDuringResolution]
   public ModuleSignature Signature { get; set; }
+#nullable restore
 
   public virtual ModuleSignature AccessibleSignature(bool ignoreExports) {
-    Contract.Requires(Signature != null);
     return Signature;
   }
   public virtual ModuleSignature AccessibleSignature() {
-    Contract.Requires(Signature != null);
     return Signature;
   }
   public int Height;
 
   public virtual bool Opened => false; // TODO: Only true for Abstract and Alias module declarations. It seems like they need a common superclass since there's also code of the form 'd is AliasModuleDecl || d is AbstractModuleDecl'
 
-  protected ModuleDecl(Cloner cloner, ModuleDecl original, ModuleDefinition enclosingModule)
+  protected ModuleDecl(Cloner cloner, ModuleDecl original, ModuleDefinition? enclosingModule)
     : base(cloner, original, enclosingModule) {
     Options = original.Options;
     CloneId = original.CloneId;
   }
 
   [SyntaxConstructor]
-  protected ModuleDecl(DafnyOptions options, IOrigin origin, Name nameNode, Attributes attributes,
-    [BackEdge] ModuleDefinition enclosingModuleDefinition)
+  protected ModuleDecl(DafnyOptions options, IOrigin origin, Name nameNode, Attributes? attributes,
+    [BackEdge] ModuleDefinition? enclosingModuleDefinition)
     : this(options, origin, nameNode, attributes, enclosingModuleDefinition, Guid.NewGuid()) {
   }
 
-  protected ModuleDecl(DafnyOptions options, IOrigin origin, Name nameNode, Attributes attributes, ModuleDefinition enclosingModule,
+  protected ModuleDecl(DafnyOptions options, IOrigin origin, Name nameNode, Attributes? attributes, ModuleDefinition? enclosingModule,
     Guid cloneId)
     : base(origin, nameNode, enclosingModule, [], attributes) {
     Options = options;
@@ -68,7 +69,7 @@ public abstract class ModuleDecl : TopLevelDecl, IHasDocstring, ISymbol {
     return true;
   }
 
-  public virtual string GetTriviaContainingDocstring() {
+  public virtual string? GetTriviaContainingDocstring() {
     if (GetStartTriviaDocstring(out var triviaFound)) {
       return triviaFound;
     }

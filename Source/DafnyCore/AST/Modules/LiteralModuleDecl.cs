@@ -190,8 +190,7 @@ public class LiteralModuleDecl : ModuleDecl, ICanFormat, IHasSymbolChildren {
     Contract.Requires(this != null);
 
     var bindings = ModuleDef.BindModuleNames(resolver, parentBindings);
-    if (!parentBindings.BindName(Name, this, bindings)) {
-      parentBindings.TryLookup(Name, out var otherModule);
+    if (!parentBindings.BindName(Name, this, bindings) && parentBindings.TryLookup(Name, out var otherModule)) {
       resolver.Reporter.Error(MessageSource.Resolver, new NestedOrigin(Origin, otherModule.Origin), "Duplicate module name: {0}", Name);
     }
   }
