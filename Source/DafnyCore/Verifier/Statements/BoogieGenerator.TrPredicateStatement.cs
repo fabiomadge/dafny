@@ -1,7 +1,5 @@
-#nullable disable
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.Contracts;
 using System.Linq;
 using DafnyCore.Verifier;
 using Microsoft.Boogie;
@@ -15,11 +13,6 @@ namespace Microsoft.Dafny {
 
     private void TrPredicateStmt(PredicateStmt stmt, BoogieStmtListBuilder builder,
       Variables locals, ExpressionTranslator etran) {
-      Contract.Requires(stmt != null);
-      Contract.Requires(builder != null);
-      Contract.Requires(locals != null);
-      Contract.Requires(etran != null);
-
       fuelContext = FuelSetting.ExpandFuelContext(stmt.Attributes, stmt.Origin, fuelContext, reporter);
       if (stmt is AssertStmt || options.DisallowSoundnessCheating) {
         TrAssertStmt(stmt, builder, locals, etran);
@@ -56,7 +49,8 @@ namespace Microsoft.Dafny {
       //  assume false;
       // }
       BoogieStmtListBuilder thnBuilder = new BoogieStmtListBuilder(this, options, builder.Context);
-      TrStmt_CheckWellformed(expectStmt.Message, thnBuilder, locals, etran, false);
+      // Resolution gives an expect statement without a message the default one.
+      TrStmt_CheckWellformed(expectStmt.Message!, thnBuilder, locals, etran, false);
       thnBuilder.Add(TrAssumeCmd(expectStmt.Origin, new Bpl.LiteralExpr(expectStmt.Origin, false),
         etran.TrAttributes(expectStmt.Attributes, null)));
       Bpl.StmtList thn = thnBuilder.Collect(expectStmt.Origin);
@@ -75,7 +69,7 @@ namespace Microsoft.Dafny {
       TrStmt_CheckWellformed(stmt.Expr, b, locals, etran, false);
 
       var hiddenProof = false;
-      BoogieStmtListBuilder proofBuilder = null;
+      BoogieStmtListBuilder? proofBuilder = null;
       var assertStmt = stmt as AssertStmt;
       if (assertStmt is { Label: not null }) {
         hiddenProof = true;
