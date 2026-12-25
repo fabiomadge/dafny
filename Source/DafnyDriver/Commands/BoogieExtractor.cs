@@ -101,7 +101,7 @@ namespace Microsoft.Dafny.Compilers {
 
       VisitDeclarations(module.Signature.TopLevels.Values.ToList());
 
-      if (Attributes.Contains(module.Signature.ModuleDef.Attributes, ExtractAttribute)) {
+      if (Attributes.Contains(module.Signature.ModuleDef?.Attributes, ExtractAttribute)) {
         declarations.Sort((d0, d1) => d0.tok.pos - d1.tok.pos);
         allDeclarations.AddRange(declarations);
       }

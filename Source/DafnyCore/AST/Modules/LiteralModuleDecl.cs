@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.Contracts;
 using System.Linq;
 
 namespace Microsoft.Dafny;
@@ -187,11 +186,8 @@ public class LiteralModuleDecl : ModuleDecl, ICanFormat, IHasSymbolChildren {
   }
 
   public void BindModuleNames(ProgramResolver resolver, ModuleBindings parentBindings) {
-    Contract.Requires(this != null);
-
     var bindings = ModuleDef.BindModuleNames(resolver, parentBindings);
-    if (!parentBindings.BindName(Name, this, bindings)) {
-      parentBindings.TryLookup(Name, out var otherModule);
+    if (!parentBindings.BindName(Name, this, bindings) && parentBindings.TryLookup(Name, out var otherModule)) {
       resolver.Reporter.Error(MessageSource.Resolver, new NestedOrigin(Origin, otherModule.Origin), "Duplicate module name: {0}", Name);
     }
   }

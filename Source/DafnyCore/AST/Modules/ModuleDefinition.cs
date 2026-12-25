@@ -544,7 +544,8 @@ Generate module names in the older A_mB_mC style instead of the current A.B.C sc
           importSig = ((AbstractModuleDecl)d).OriginalSignature;
         }
 
-        var origMod = importSig.ModuleDef;
+        // Every import resolved, as the start of this method checks, so its signature has a definition.
+        var origMod = importSig.ModuleDef!;
 
         var exports = d is AliasModuleDecl ? ((AliasModuleDecl)d).Exports : ((AbstractModuleDecl)d).Exports;
         var exportSet = exports.Any() ? exports.First().val : null;

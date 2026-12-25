@@ -1,4 +1,3 @@
-#nullable disable
 using System;
 using System.Collections.Generic;
 using System.CommandLine;
@@ -20,16 +19,17 @@ public class OptionCompatibility {
     return false;
   }
 
-  private static string OptionValueToString(Option option, object value) {
+  private static string OptionValueToString(Option option, object? value) {
+    if (value == null) {
+      return "a version of Dafny that does not have this option";
+    }
+
     if (option.ValueType == typeof(IEnumerable<string>)) {
       var values = (IEnumerable<string>)value;
       return $"[{string.Join(',', values)}]";
     }
 
-    if (value == null) {
-      return "a version of Dafny that does not have this option";
-    }
-    return value.ToString();
+    return value.ToString() ?? "";
   }
 
   private static bool OptionValuesEqual(Option option, object first, object second) {
