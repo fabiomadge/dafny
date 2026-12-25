@@ -95,7 +95,7 @@ public class TypeRefinementVisitor : ASTVisitor<IASTVisitorContext> {
 
     } else if (expr is MemberSelectExpr memberSelectExpr) {
       if (memberSelectExpr.Member is Field field) {
-        var dPreType = (DPreType)memberSelectExpr.Obj.PreType!.Normalize();
+        var dPreType = (DPreType)PreType.Of(memberSelectExpr.Obj).Normalize();
         if (dPreType.Decl is ValuetypeDecl valuetypeDecl) {
           flows.Add(new FlowFromComputedType(expr, () => {
             // TypeArgumentSubstitutionsWithParents doesn't work with ValuetypeDecl, so we roll our own type map

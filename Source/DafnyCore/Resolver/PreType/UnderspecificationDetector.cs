@@ -53,7 +53,7 @@ namespace Microsoft.Dafny {
 
         } else if (d is SubsetTypeDecl) {
           var dd = (SubsetTypeDecl)d;
-          if (!DetectUnderspecificationVisitor.IsDetermined(dd.Var.PreType!)) {
+          if (!DetectUnderspecificationVisitor.IsDetermined(PreType.Of(dd.Var))) {
             ReportError(dd, $"base type of {dd.WhatKindAndName} is not fully determined; add an explicit type for bound variable '{dd.Var.Name}'");
           }
           CheckExpression(dd.Constraint, context);
@@ -64,7 +64,7 @@ namespace Microsoft.Dafny {
         } else if (d is NewtypeDecl) {
           var dd = (NewtypeDecl)d;
           if (dd.Var != null) {
-            if (!DetectUnderspecificationVisitor.IsDetermined(dd.BasePreType!)) {
+            if (!DetectUnderspecificationVisitor.IsDetermined(PreType.BaseOf(dd))) {
               ReportError(dd, $"base type of {dd.WhatKindAndName} is not fully determined; add an explicit type for bound variable '{dd.Var.Name}'");
             }
             CheckExpression(dd.Constraint!, context); // a newtype has a constraint exactly when it has a bound variable
@@ -127,7 +127,7 @@ namespace Microsoft.Dafny {
         if (field.Rhs != null) {
           CheckExpression(field.Rhs, context);
         }
-        CheckPreType(field.PreType!, context, field.Origin, "const");
+        CheckPreType(PreType.Of(field), context, field.Origin, "const");
 
       } else if (member is MethodOrConstructor method) {
         CheckParameterDefaultValues(method.Ins, context);
@@ -229,18 +229,18 @@ namespace Microsoft.Dafny {
       if (stmt is VarDeclStmt) {
         var s = (VarDeclStmt)stmt;
         foreach (var local in s.Locals) {
-          CheckPreTypeIsDetermined(local.Origin, local.PreType!, "local variable");
-          CheckTypeArgsContainNoOrdinal(local.Origin, local.PreType!);
+          CheckPreTypeIsDetermined(local.Origin, PreType.Of(local), "local variable");
+          CheckTypeArgsContainNoOrdinal(local.Origin, PreType.Of(local));
         }
       } else if (stmt is VarDeclPattern) {
         var s = (VarDeclPattern)stmt;
-        s.LocalVars.ForEach(local => CheckPreTypeIsDetermined(local.Origin, local.PreType!, "local variable"));
-        s.LocalVars.ForEach(local => CheckTypeArgsContainNoOrdinal(local.Origin, local.PreType!));
+        s.LocalVars.ForEach(local => CheckPreTypeIsDetermined(local.Origin, PreType.Of(local), "local variable"));
+        s.LocalVars.ForEach(local => CheckTypeArgsContainNoOrdinal(local.Origin, PreType.Of(local)));
 
       } else if (stmt is ForallStmt) {
         var s = (ForallStmt)stmt;
-        s.BoundVars.ForEach(bv => CheckPreTypeIsDetermined(bv.Origin, bv.PreType!, "bound variable"));
-        s.BoundVars.ForEach(bv => CheckTypeArgsContainNoOrdinal(bv.Origin, bv.PreType!));
+        s.BoundVars.ForEach(bv => CheckPreTypeIsDetermined(bv.Origin, PreType.Of(bv), "bound variable"));
+        s.BoundVars.ForEach(bv => CheckTypeArgsContainNoOrdinal(bv.Origin, PreType.Of(bv)));
 
       } else if (stmt is AssignSuchThatStmt) {
         var s = (AssignSuchThatStmt)stmt;
@@ -252,7 +252,7 @@ namespace Microsoft.Dafny {
           }
         }
         foreach (var lhs in s.Lhss) {
-          CheckTypeArgsContainNoOrdinal(lhs.Origin, lhs.PreType!);
+          CheckTypeArgsContainNoOrdinal(lhs.Origin, PreType.Of(lhs));
         }
 
       } else if (stmt is CalcStmt) {
@@ -295,7 +295,7 @@ namespace Microsoft.Dafny {
         }
 
         if (expr is StaticReceiverExpr stexpr) {
-          CheckPreTypeIsDetermined(stexpr.Origin, stexpr.PreType!, "static receiver");
+          CheckPreTypeIsDetermined(stexpr.Origin, PreType.Of(stexpr), "static receiver");
         }
 
       } else if (expr is ComprehensionExpr) {
@@ -303,7 +303,7 @@ namespace Microsoft.Dafny {
         foreach (var bv in e.BoundVars) {
           CheckVariable(bv, "bound variable");
           if (context.IsExtremePredicate || context.IsExtremeLemma) {
-            CheckContainsNoOrdinal(bv.Origin, bv.PreType!, $"type of bound variable '{bv.Name}' ('{bv.PreType}') is not allowed to use type ORDINAL");
+            CheckContainsNoOrdinal(bv.Origin, PreType.Of(bv), $"type of bound variable '{bv.Name}' ('{bv.PreType}') is not allowed to use type ORDINAL");
           }
         }
 
@@ -347,15 +347,15 @@ namespace Microsoft.Dafny {
         foreach (var lhsPattern in e.LHSs) {
           foreach (var bv in lhsPattern.Vars) {
             CheckVariable(bv, "bound variable");
-            CheckTypeArgsContainNoOrdinal(bv.Origin, bv.PreType!);
+            CheckTypeArgsContainNoOrdinal(bv.Origin, PreType.Of(bv));
           }
         }
 
       } else if (expr is IdentifierExpr) {
         // by specializing for IdentifierExpr, error messages will be clearer
-        CheckPreTypeIsDetermined(expr.Origin, expr.PreType!, "variable");
+        CheckPreTypeIsDetermined(expr.Origin, PreType.Of(expr), "variable");
 
-      } else if (CheckPreTypeIsDetermined(expr.Origin, expr.PreType!, "expression")) {
+      } else if (CheckPreTypeIsDetermined(expr.Origin, PreType.Of(expr), "expression")) {
         if (expr is UnaryOpExpr uop) {
           var resolvedOp = (uop.Op, PreTypeResolver.AncestorName(uop.E.PreType)) switch {
             (UnaryOpExpr.Opcode.Not, PreType.TypeNameBool) => UnaryOpExpr.ResolvedOpcode.BoolNot,
@@ -378,7 +378,7 @@ namespace Microsoft.Dafny {
 
         } else if (expr is BinaryExpr) {
           var e = (BinaryExpr)expr;
-          e.ResolvedOp = ResolveOp(e.Op, e.E0.PreType!, e.E1.PreType!);
+          e.ResolvedOp = ResolveOp(e.Op, PreType.Of(e.E0), PreType.Of(e.E1));
 
         }
       }
@@ -524,8 +524,8 @@ namespace Microsoft.Dafny {
     }
 
     void CheckVariable(IVariable v, string whatIsBeingChecked) {
-      if (!IsDetermined(v.PreType!)) {
-        cus.ReportError(v.Origin, $"type of {whatIsBeingChecked} '{v.Name}' could not be determined{UndeterminedPreTypeToString(v.PreType!)}; please specify the type explicitly");
+      if (!IsDetermined(PreType.Of(v))) {
+        cus.ReportError(v.Origin, $"type of {whatIsBeingChecked} '{v.Name}' could not be determined{UndeterminedPreTypeToString(PreType.Of(v))}; please specify the type explicitly");
       }
     }
 

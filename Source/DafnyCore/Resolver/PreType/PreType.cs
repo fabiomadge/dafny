@@ -49,6 +49,20 @@ namespace Microsoft.Dafny {
     public static string MapTypeName(bool finite) => finite ? TypeNameMap : TypeNameImap;
 
     /// <summary>
+    /// The pre-type of a node that the pre-type resolver has resolved. The resolver gives every expression, variable,
+    /// field and allocation that it resolves a pre-type, and a newtype its base pre-type when it resolves the newtype's
+    /// signature, before it reads them, and the passes after it run only on programs that it resolved without errors.
+    /// A missing pre-type is a bug, which these report where the pre-type is read.
+    /// </summary>
+    public static PreType Of(Expression expr) => expr.PreType ?? throw Missing();
+    public static PreType Of(IVariable variable) => variable.PreType ?? throw Missing();
+    public static PreType Of(Field field) => field.PreType ?? throw Missing();
+    public static PreType Of(TypeRhs rhs) => rhs.PreType ?? throw Missing();
+    public static PreType BaseOf(NewtypeDecl newtypeDecl) => newtypeDecl.BasePreType ?? throw Missing();
+
+    private static InvalidOperationException Missing() => new("the pre-type resolver has not given this node a pre-type");
+
+    /// <summary>
     /// Normalize() follows the pre-type to which a pre-type proxy has been resolved, if any.
     /// </summary>
     public PreType Normalize() {

@@ -869,8 +869,7 @@ namespace Microsoft.Dafny {
 
       if (allowBaseTypeCast && sub.Decl is NewtypeDecl newtypeDecl) {
         var subst = PreType.PreTypeSubstMap(newtypeDecl.TypeArgs, sub.Arguments);
-        // Type2PreType resolves a newtype's signature, BasePreType included, before it makes a pre-type for the newtype.
-        if (newtypeDecl.BasePreType!.Substitute(subst) is DPreType basePreType) {
+        if (PreType.BaseOf(newtypeDecl).Substitute(subst) is DPreType basePreType) {
           var arguments = GetTypeArgumentsForSuperType(super, basePreType, true);
           if (arguments != null) {
             return arguments;
