@@ -4,7 +4,6 @@
 // SPDX-License-Identifier: MIT
 //
 //-----------------------------------------------------------------------------
-#nullable disable
 
 using System;
 using System.Collections.Generic;
@@ -48,6 +47,20 @@ namespace Microsoft.Dafny {
 
     public static string SetTypeName(bool finite) => finite ? TypeNameSet : TypeNameIset;
     public static string MapTypeName(bool finite) => finite ? TypeNameMap : TypeNameImap;
+
+    /// <summary>
+    /// The pre-type of a node that the pre-type resolver has resolved. The resolver gives every expression, variable,
+    /// field and allocation that it resolves a pre-type, and a newtype its base pre-type when it resolves the newtype's
+    /// signature, before it reads them, and the passes after it run only on programs that it resolved without errors.
+    /// A missing pre-type is a bug, which these report where the pre-type is read.
+    /// </summary>
+    public static PreType Of(Expression expr) => expr.PreType ?? throw Missing();
+    public static PreType Of(IVariable variable) => variable.PreType ?? throw Missing();
+    public static PreType Of(Field field) => field.PreType ?? throw Missing();
+    public static PreType Of(TypeRhs rhs) => rhs.PreType ?? throw Missing();
+    public static PreType BaseOf(NewtypeDecl newtypeDecl) => newtypeDecl.BasePreType ?? throw Missing();
+
+    private static InvalidOperationException Missing() => new("the pre-type resolver has not given this node a pre-type");
 
     /// <summary>
     /// Normalize() follows the pre-type to which a pre-type proxy has been resolved, if any.
@@ -99,7 +112,6 @@ namespace Microsoft.Dafny {
     /// It is assumed that this computation does not encounter any cycles.
     /// </summary>
     public PreType UrAncestor(PreTypeResolver ptResolver) {
-      Contract.Requires(ptResolver != null);
       var pt = this;
       while (true) {
         pt = pt.Normalize();
@@ -115,7 +127,7 @@ namespace Microsoft.Dafny {
       }
     }
 
-    public DPreType AsCollectionPreType() {
+    public DPreType? AsCollectionPreType() {
       if (Normalize() is DPreType dp) {
         switch (dp.Decl.Name) {
           case TypeNameSet:
@@ -222,7 +234,7 @@ namespace Microsoft.Dafny {
   public class PreTypeProxy : PreType {
     public readonly int UniqueId;
 
-    [FilledInDuringResolution] public PreType PT { get; private set; }
+    [FilledInDuringResolution] public PreType? PT { get; private set; }
 
     /// <summary>
     /// There should be just one call to this constructor, namely from PreTypeResolver.CreatePreTypeProxy.
@@ -233,7 +245,7 @@ namespace Microsoft.Dafny {
     }
 
     public override string ToString() {
-      return PT != null ? PT.ToString() : "?" + UniqueId;
+      return PT != null ? PT.ToString()! : "?" + UniqueId;
     }
 
     /// <summary>
@@ -241,7 +253,6 @@ namespace Microsoft.Dafny {
     /// occurs check.
     /// </summary>
     public void Set(PreType target) {
-      Contract.Requires(target != null);
       Contract.Requires(PT == null);
       Contract.Assert(PT == null); // make sure we get a run-time check for this important condition
       PT = target;
@@ -272,11 +283,10 @@ namespace Microsoft.Dafny {
   public class DPreType : PreType {
     public readonly TopLevelDecl Decl;
     public readonly List<PreType> Arguments;
-    public readonly DPreType PrintablePreType;
+    public readonly DPreType? PrintablePreType;
 
-    public DPreType(TopLevelDecl decl, List<PreType> arguments, DPreType printablePreType = null) {
+    public DPreType(TopLevelDecl decl, List<PreType> arguments, DPreType? printablePreType = null) {
       Contract.Requires(decl.TypeArgs.Count == arguments.Count);
-      Contract.Assume(decl != null);
       Decl = decl;
       Arguments = arguments;
       PrintablePreType = printablePreType;
@@ -317,7 +327,7 @@ namespace Microsoft.Dafny {
         if (Arguments.Count == 0) {
           s = name;
         } else {
-          s = $"{name}<{Util.Comma(Arguments, arg => arg.ToString())}>";
+          s = $"{name}<{Util.Comma(Arguments, arg => arg.ToString()!)}>";
         }
       }
 
@@ -328,16 +338,15 @@ namespace Microsoft.Dafny {
       string s;
       var a0 = Arguments[0].Normalize() as DPreType;
       if (Arguments.Count == 2 && (a0 == null || (!IsTupleType(a0.Decl) && !IsArrowType(a0.Decl)))) {
-        s = Arguments[0].ToString();
+        s = Arguments[0].ToString()!;
       } else {
-        s = $"({Util.Comma(Arguments.GetRange(0, Arguments.Count - 1), arg => arg.ToString())})";
+        s = $"({Util.Comma(Arguments.GetRange(0, Arguments.Count - 1), arg => arg.ToString()!)})";
       }
       s += $" {arrow} {Arguments.Last()}";
       return s;
     }
 
     public static bool IsReferenceTypeDecl(TopLevelDecl decl) {
-      Contract.Requires(decl != null);
       return decl is ClassLikeDecl { IsReferenceTypeDecl: true };
     }
 
@@ -348,12 +357,10 @@ namespace Microsoft.Dafny {
     }
 
     public static bool IsArrowType(TopLevelDecl decl) {
-      Contract.Requires(decl != null);
       return ArrowType.IsArrowTypeName(decl.Name);
     }
 
     public static bool IsTupleType(TopLevelDecl decl) {
-      Contract.Requires(decl != null);
       return SystemModuleManager.IsTupleTypeName(decl.Name);
     }
 
@@ -364,7 +371,6 @@ namespace Microsoft.Dafny {
       recursionDepth++;
 
       var polarities = Decl.TypeArgs.ConvertAll(tp => TypeParameter.Direction(tp.Variance));
-      Contract.Assert(polarities != null);
       Contract.Assert(polarities.Count <= Arguments.Count);
       for (int i = 0; i < polarities.Count; i++) {
         if (Arguments[i].Contains(proxy, direction * polarities[i], visited, constraints, recursionDepth)) {
@@ -375,7 +381,7 @@ namespace Microsoft.Dafny {
     }
 
     public override PreType Substitute(Dictionary<TypeParameter, PreType> subst) {
-      DPreType printablePreType = (DPreType)PrintablePreType?.Substitute(subst);
+      DPreType? printablePreType = (DPreType?)PrintablePreType?.Substitute(subst);
 
       if (Decl is TypeParameter typeParameter) {
         Contract.Assert(Arguments.Count == 0);
@@ -393,7 +399,7 @@ namespace Microsoft.Dafny {
       }
 
       // apply substitutions to arguments
-      List<PreType> newArguments = null; // allocate the new list lazily
+      List<PreType>? newArguments = null; // allocate the new list lazily
       for (var i = 0; i < Arguments.Count; i++) {
         var arg = Arguments[i];
         var pt = arg.Substitute(subst);
@@ -432,9 +438,6 @@ namespace Microsoft.Dafny {
     /// Requires "this" to be some pre-type "C<Y>" and "parent" to be among the reflexive, transitive parent traits of "C".
     /// </summary>
     public DPreType AsParentType(TopLevelDecl parent, PreTypeResolver preTypeResolver) {
-      Contract.Requires(parent != null);
-      Contract.Requires(preTypeResolver != null);
-
       var decl = Decl;
       if (decl is InternalTypeSynonymDecl isyn) {
         var rhsType = isyn.Rhs as UserDefinedType;

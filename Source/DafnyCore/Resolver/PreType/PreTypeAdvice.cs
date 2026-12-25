@@ -4,7 +4,6 @@
 // SPDX-License-Identifier: MIT
 //
 //-----------------------------------------------------------------------------
-#nullable disable
 
 using System.Collections.Generic;
 
@@ -79,7 +78,7 @@ namespace Microsoft.Dafny {
       this.adviceType = adviceType;
     }
 
-    public override string WhatString => adviceType.ToString();
+    public override string WhatString => adviceType.ToString()!;
 
     protected override PreType GetAdviceType(PreTypeResolver preTypeResolver) {
       return adviceType;
