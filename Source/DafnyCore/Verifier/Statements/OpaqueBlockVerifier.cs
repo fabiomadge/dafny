@@ -1,4 +1,3 @@
-#nullable disable
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.Boogie;
@@ -26,8 +25,9 @@ public static class OpaqueBlockVerifier {
 
     var variablesUsedInEnsures = block.Ensures.SelectMany(ae => ae.E.DescendantsAndSelf).
       OfType<DafnyIdentifierExpr>().DistinctBy(ie => ie.Var);
+    // The ensures clauses can mention only variables declared before the block, and those have been named.
     var implicitAssignedIdentifiers =
-      variablesUsedInEnsures.Where(v => assignedVariables.Contains(v.Var) && generator.DefiniteAssignmentTrackers.ContainsKey(v.Var.UniqueName));
+      variablesUsedInEnsures.Where(v => assignedVariables.Contains(v.Var) && generator.DefiniteAssignmentTrackers.ContainsKey(v.Var.UniqueName!));
     foreach (var v in implicitAssignedIdentifiers) {
       var expression = new AttributedExpression(Expression.CreateAssigned(v.Origin, v));
       totalEnsures.Add(expression);
@@ -45,7 +45,7 @@ public static class OpaqueBlockVerifier {
     }
 
     BoogieGenerator.ExpressionTranslator beforeBlockExpressionTranslator;
-    if (block.Modifies.Expressions.Any()) {
+    if (block.Modifies.Expressions!.Any()) {
       var context = new OpaqueBlockContext(codeContext, block);
       if (context is IMethodCodeContext methodCodeContext) {
         generator.CheckFrameSubset(
@@ -81,7 +81,7 @@ public static class OpaqueBlockVerifier {
   private static BoogieGenerator.ExpressionTranslator GetBodyTranslator(BoogieGenerator generator, OpaqueBlock block, Variables locals,
     BoogieGenerator.ExpressionTranslator etran, BoogieStmtListBuilder blockBuilder) {
     BoogieGenerator.ExpressionTranslator bodyTranslator;
-    if (block.Modifies.Expressions.Any()) {
+    if (block.Modifies.Expressions!.Any()) {
       string modifyFrameName = BoogieGenerator.FrameVariablePrefix + generator.CurrentIdGenerator.FreshId("opaque#");
       generator.DefineFrame(block.Origin, etran.ModifiesFrame(block.Origin), block.Modifies.Expressions, blockBuilder, locals, modifyFrameName);
       bodyTranslator = etran.WithModifiesFrame(modifyFrameName);
