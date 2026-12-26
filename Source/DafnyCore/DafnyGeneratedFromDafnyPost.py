@@ -52,6 +52,10 @@ with open(output + '.cs', 'r', encoding='utf-8') as f:
     "\n#pragma warning disable CS0164 // This label has not been referenced" +
     "\n#pragma warning disable CS0162 // Unreachable code detected" +
     "\n#pragma warning disable CS1717 // Assignment made to same variable")
+  # DafnyCore references DafnyRuntime through the extern alias DafnyRuntime (see Source/Directory.Build.targets),
+  # so the generated code names its namespaces through that alias.
+  prelude = re.sub(r'^using ', 'extern alias DafnyRuntime;\n\nusing ', prelude, count=1, flags=re.M)
+  runtime_aliases = "\n  using Dafny = DafnyRuntime::Dafny;\n  using _System = DafnyRuntime::_System;\n"
 
   # Define a regular expression to match the prelude and namespace blocks
   pattern = re.compile(r'(namespace\s+([\w.]+)\s*{[\s\S]*?}\s*//\s*end\s*of\s*namespace\s+\2)')
@@ -62,6 +66,7 @@ with open(output + '.cs', 'r', encoding='utf-8') as f:
   for match in matches:
     namespace_content = match[0]  # Entire namespace block
     namespace_name = match[1]
+    namespace_content = re.sub(r'^(namespace\s+[\w.]+\s*{)\n', lambda m: m.group(1) + runtime_aliases, namespace_content, count=1)
     file_content = f"{prelude}\n\n{namespace_content}"
 
     # If the name of the namespace ends with "coverage", we move this test

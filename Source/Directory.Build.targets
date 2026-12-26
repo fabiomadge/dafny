@@ -1,0 +1,16 @@
+<Project>
+
+  <!--
+    DafnyRuntime's namespace, Dafny, holds the types that compiled programs use, such as ISet<T> and Rune. In code
+    inside a namespace that is or encloses Dafny, C# finds those types before the ones a using directive imports, so
+    Dafny's own projects reference DafnyRuntime only through the extern alias DafnyRuntime. The condition picks the
+    projects at Source/<Name>/<Name>.csproj, not the ones that tests build from Dafny programs.
+  -->
+  <Target Name="AliasDafnyRuntime" AfterTargets="ResolveAssemblyReferences"
+          Condition="'$(MSBuildProjectDirectory)' == '$(MSBuildThisFileDirectory)$(MSBuildProjectName)' and '$(MSBuildProjectName)' != 'DafnyRuntime.Tests'">
+    <ItemGroup>
+      <ReferencePath Condition="'%(Filename)' == 'DafnyRuntime'" Aliases="DafnyRuntime" />
+    </ItemGroup>
+  </Target>
+
+</Project>
