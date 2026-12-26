@@ -2,7 +2,7 @@ Fp32Wellformedness.dfy(6,13): Error: fp32 addition has invalid operand combinati
 Fp32Wellformedness.dfy(6,15): Error: fp32 arithmetic requires that operands are not NaN
 Fp32Wellformedness.dfy(7,13): Error: fp32 subtraction has invalid operand combination (e.g., ∞+(-∞), ∞*0, 0/0, ∞/∞)
 Fp32Wellformedness.dfy(8,13): Error: fp32 multiplication has invalid operand combination (e.g., ∞+(-∞), ∞*0, 0/0, ∞/∞)
-Fp32Wellformedness.dfy(9,13): Error: possible division by zero
+Fp32Wellformedness.dfy(9,13): Error: fp32 division has invalid operand combination (e.g., ∞+(-∞), ∞*0, 0/0, ∞/∞)
 Fp32Wellformedness.dfy(15,15): Error: fp32 addition has invalid operand combination (e.g., ∞+(-∞), ∞*0, 0/0, ∞/∞)
 Fp32Wellformedness.dfy(23,11): Error: fp32 comparison requires that operands are not NaN
 Fp32Wellformedness.dfy(23,15): Error: fp32 comparison requires that operands are not NaN

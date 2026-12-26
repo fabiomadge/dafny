@@ -1,7 +1,7 @@
-
-// RUN: %exits-with 4 %verify --extract-counterexample "%s" > "%t"
+// RUN: %exits-with 4 %verify --extract-counterexample "%s" > "%t".raw
+// RUN: %sed "s#'[^']+' == s\[0\]#<char> == s[0]#g" "%t".raw > "%t"
 // RUN: %diff "%s.expect" "%t"
-
+// s[0] may be any character other than '?', so the one the solver picks is not compared.
 // The following method performs string equality comparison whereas its 
 // specification states that it must perform pattern matching (the difference
 // being that the '?' metacharacter in the pattern is supposed to match
