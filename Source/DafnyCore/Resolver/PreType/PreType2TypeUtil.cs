@@ -10,7 +10,7 @@ using System.Diagnostics.Contracts;
 using System.Collections.Generic;
 using JetBrains.Annotations;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public static class PreType2TypeUtil {
   public static Type PreType2Type(PreType preType, bool allowFutureRefinements) {

@@ -5,7 +5,7 @@ using System.Linq;
 using Dafny;
 using ResolvedDesugaredExecutableDafnyPlugin;
 
-namespace Microsoft.Dafny.Compilers;
+namespace DafnyLang.Compilers;
 
 class ResolvedDesugaredExecutableDafnyCodeGenerator : DafnyWrittenCodeGenerator {
 

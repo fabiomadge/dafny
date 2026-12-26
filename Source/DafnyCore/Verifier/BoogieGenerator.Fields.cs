@@ -6,10 +6,10 @@ using System.Linq;
 using System.Text;
 using Microsoft.Boogie;
 using Bpl = Microsoft.Boogie;
-using static Microsoft.Dafny.Util;
-using PODesc = Microsoft.Dafny.ProofObligationDescription;
+using static DafnyLang.Util;
+using PODesc = DafnyLang.ProofObligationDescription;
 
-namespace Microsoft.Dafny {
+namespace DafnyLang {
   public partial class BoogieGenerator {
     Bpl.Constant GetField(Field f) {
       Contract.Requires(f != null && f.IsMutable);

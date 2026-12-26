@@ -17,12 +17,12 @@ using System.Reflection;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using JetBrains.Annotations;
-using Microsoft.Dafny;
-using Microsoft.Dafny.Compilers;
-using Microsoft.Dafny.Plugins;
+using DafnyLang;
+using DafnyLang.Compilers;
+using DafnyLang.Plugins;
 using Bpl = Microsoft.Boogie;
 
-namespace Microsoft.Dafny {
+namespace DafnyLang {
   public enum FunctionSyntaxOptions {
     Version3,
     Migration3To4,
@@ -1684,7 +1684,7 @@ class DafnyAttributeOptions : DafnyOptions {
   }
 
   protected override Bpl.CommandLineParseState InitializeCommandLineParseState(string[] args) {
-    return new ErrorReportingCommandLineParseState(args, ToolName, errors, Token ?? Microsoft.Dafny.Token.NoToken);
+    return new ErrorReportingCommandLineParseState(args, ToolName, errors, Token ?? DafnyLang.Token.NoToken);
   }
 
   private void Unsupported(string name, Bpl.CommandLineParseState ps) {

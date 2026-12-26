@@ -1,4 +1,4 @@
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 /// <summary>
 /// A statement something like a try/catch block that recovers from halting.

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Diagnostics.Contracts;
 using System.Linq;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public class Formal : NonglobalVariable {
   public Attributes? Attributes { get; set; }

@@ -6,9 +6,9 @@ using System.Linq;
 using DafnyCore.Verifier;
 using Microsoft.Boogie;
 using Bpl = Microsoft.Boogie;
-using PODesc = Microsoft.Dafny.ProofObligationDescription;
+using PODesc = DafnyLang.ProofObligationDescription;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public partial class BoogieGenerator {
 
@@ -279,7 +279,7 @@ public partial class BoogieGenerator {
           invariants.Add(TrAssumeCmd(loop.Origin, tri.Expr));
         } else {
           Contract.Assert(tri.ErrorMessage != null);  // follows from BoilerplateTriple invariant
-          invariants.Add(Assert(loop.Origin, tri.Expr, new Microsoft.Dafny.BoilerplateTriple(tri.ErrorMessage, tri.SuccessMessage, tri.Comment), builder.Context));
+          invariants.Add(Assert(loop.Origin, tri.Expr, new DafnyLang.BoilerplateTriple(tri.ErrorMessage, tri.SuccessMessage, tri.Comment), builder.Context));
         }
       }
       // add a free invariant which says that the heap hasn't changed outside of the modifies clause.

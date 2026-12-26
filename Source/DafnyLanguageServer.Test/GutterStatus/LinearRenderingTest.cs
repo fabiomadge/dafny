@@ -1,8 +1,8 @@
 ﻿using System;
-using Microsoft.Dafny.LanguageServer.Workspace.Notifications;
+using DafnyLang.LanguageServer.Workspace.Notifications;
 using Xunit;
 
-namespace Microsoft.Dafny.LanguageServer.IntegrationTest.GutterStatus;
+namespace DafnyLang.LanguageServer.IntegrationTest.GutterStatus;
 
 public class LinearRenderingTest {
   public static LineVerificationStatus RenderLineVerificationStatusOriginal(

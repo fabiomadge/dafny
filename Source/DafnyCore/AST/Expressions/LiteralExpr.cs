@@ -3,7 +3,7 @@ using System.Diagnostics.Contracts;
 using System.Numerics;
 using Microsoft.BaseTypes;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public class LiteralExpr : Expression, ICloneable<LiteralExpr> {
   /// <summary>
@@ -75,7 +75,7 @@ public class LiteralExpr : Expression, ICloneable<LiteralExpr> {
     this.Value = value;
   }
 
-  public LiteralExpr(IOrigin origin, BaseTypes.BigDec value)
+  public LiteralExpr(IOrigin origin, Microsoft.BaseTypes.BigDec value)
     : base(origin) {
     Contract.Requires(0 <= value.Mantissa.Sign);
     Contract.Requires(origin != null);

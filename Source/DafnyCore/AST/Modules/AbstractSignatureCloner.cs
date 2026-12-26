@@ -1,5 +1,5 @@
 #nullable disable
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 class AbstractSignatureCloner : ScopeCloner {
 

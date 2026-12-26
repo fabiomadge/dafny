@@ -1,8 +1,8 @@
 #nullable disable
 using System.Collections.Generic;
-using Microsoft.Dafny.Compilers;
+using DafnyLang.Compilers;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public static class RewriterCollection {
 

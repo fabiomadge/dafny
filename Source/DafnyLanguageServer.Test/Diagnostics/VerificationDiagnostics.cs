@@ -2,13 +2,13 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Castle.Core.Logging;
-using Microsoft.Dafny.LanguageServer.IntegrationTest.Util;
-using Microsoft.Dafny.LanguageServer.Workspace;
+using DafnyLang.LanguageServer.IntegrationTest.Util;
+using DafnyLang.LanguageServer.Workspace;
 using Microsoft.Extensions.Logging;
 using OmniSharp.Extensions.LanguageServer.Protocol.Models;
 using Xunit;
 
-namespace Microsoft.Dafny.LanguageServer.IntegrationTest.Synchronization;
+namespace DafnyLang.LanguageServer.IntegrationTest.Synchronization;
 
 public class VerificationDiagnostics : ClientBasedLanguageServerTest {
 

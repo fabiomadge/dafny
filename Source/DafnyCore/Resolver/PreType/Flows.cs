@@ -11,7 +11,7 @@ using System.Diagnostics.Contracts;
 using System.IO;
 using JetBrains.Annotations;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 record FlowContext(SystemModuleManager SystemModuleManager, ErrorReporter Reporter, bool DebugPrint) {
 }

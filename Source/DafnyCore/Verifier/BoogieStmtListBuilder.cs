@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Microsoft.Boogie;
 
-namespace Microsoft.Dafny {
+namespace DafnyLang {
   public class BoogieStmtListBuilder {
     public DafnyOptions Options { get; }
     public BodyTranslationContext Context { get; set; }
@@ -55,7 +55,7 @@ namespace Microsoft.Dafny {
     public void Add(StructuredCmd scmd) {
       Commands.Add(scmd);
       builder.Add(scmd);
-      if (scmd is Boogie.WhileCmd whyle && whyle.Invariants.Any(inv => inv is Boogie.AssertCmd)) {
+      if (scmd is Microsoft.Boogie.WhileCmd whyle && whyle.Invariants.Any(inv => inv is Microsoft.Boogie.AssertCmd)) {
         tran.assertionCount++;
       }
     }
@@ -71,7 +71,7 @@ namespace Microsoft.Dafny {
     }
     public void AddLocalVariable(string name) { builder.AddLocalVariable(name); }
 
-    public StmtList Collect(Boogie.IToken tok) {
+    public StmtList Collect(Microsoft.Boogie.IToken tok) {
       return builder.Collect(tok);
     }
   }

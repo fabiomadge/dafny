@@ -1,6 +1,6 @@
 using System;
 using Microsoft.Boogie;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public record BoogieException(ICanVerify CanVerify, IVerificationTask Task, Exception Exception) : ICompilationEvent;

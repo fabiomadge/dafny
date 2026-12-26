@@ -7,11 +7,11 @@ using DafnyCore.Verifier;
 using Microsoft.Boogie;
 using Bpl = Microsoft.Boogie;
 using BplParser = Microsoft.Boogie.Parser;
-using static Microsoft.Dafny.Util;
+using static DafnyLang.Util;
 using Action = System.Action;
-using PODesc = Microsoft.Dafny.ProofObligationDescription;
+using PODesc = DafnyLang.ProofObligationDescription;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public partial class BoogieGenerator {
 
@@ -149,7 +149,7 @@ public partial class BoogieGenerator {
 
     var ins = new List<Bpl.Expr>();
     if (Options.Get(CommonOptionBag.Referrers) && callee is not Lemma) {
-      ins.Add(FunctionCall(tok, "+", Boogie.Type.Int, Id(tok, "depth"), One(tok)));
+      ins.Add(FunctionCall(tok, "+", Microsoft.Boogie.Type.Int, Id(tok, "depth"), One(tok)));
     }
     if (callee is TwoStateLemma) {
       ins.Add(etran.OldAt(atLabel).HeapExpr);

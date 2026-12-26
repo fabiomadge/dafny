@@ -12,7 +12,7 @@ using DAST.Format;
 using Microsoft.Boogie;
 using Std.Wrappers;
 
-namespace Microsoft.Dafny.Compilers {
+namespace DafnyLang.Compilers {
 
   class DafnyCodeGenerator : SinglePassCodeGenerator {
 
@@ -1498,7 +1498,7 @@ namespace Microsoft.Dafny.Compilers {
       Action<ConcreteSyntaxTree> boundWriter, ConcreteSyntaxTree wr,
       string start = null) {
       if (wr is BuilderSyntaxTree<StatementContainer> statementContainer) {
-        var foreachBuilder = statementContainer.Builder.Foreach(indexVar, GenType(Dafny.Type.Int));
+        var foreachBuilder = statementContainer.Builder.Foreach(indexVar, GenType(DafnyLang.Type.Int));
         var nativeRangeBuilder = new NativeRangeBuilder(start);
         foreachBuilder.AddBuildable(nativeRangeBuilder);
         boundWriter(new BuilderSyntaxTree<ExprContainer>(nativeRangeBuilder, this));
@@ -1882,7 +1882,7 @@ namespace Microsoft.Dafny.Compilers {
         var name = Sequence<Rune>.UnicodeFromString(a.Name);
         var args = new List<Sequence<Rune>>();
         foreach (var arg in a.Args) {
-          if (arg is Dafny.LiteralExpr { Value: var value }) {
+          if (arg is DafnyLang.LiteralExpr { Value: var value }) {
             var argToAdd = "";
             if (value is string s) {
               argToAdd = s;

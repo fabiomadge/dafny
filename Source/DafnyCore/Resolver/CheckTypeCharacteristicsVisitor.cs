@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Diagnostics.Contracts;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 /// <summary>
 /// This visitor checks that type characteristics are respected in all (implicitly or explicitly)

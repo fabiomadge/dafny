@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Diagnostics.Contracts;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public abstract class LoopStmt : LabeledStatement, IHasNavigationToken {
   public List<AttributedExpression> Invariants;

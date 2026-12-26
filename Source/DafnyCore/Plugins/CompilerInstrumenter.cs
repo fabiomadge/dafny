@@ -1,7 +1,7 @@
 #nullable disable
-using Microsoft.Dafny.Compilers;
+using DafnyLang.Compilers;
 
-namespace Microsoft.Dafny.Plugins;
+namespace DafnyLang.Plugins;
 
 /// <summary>
 /// A hook for plugins to customize some of the code generation of other IExecutableBackends.

@@ -1,7 +1,7 @@
 #nullable disable
 using Microsoft.BaseTypes;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public static class FloatLiteralValidator {
   public static (bool isExact, BigFloat floatValue) ValidateAndCompute(

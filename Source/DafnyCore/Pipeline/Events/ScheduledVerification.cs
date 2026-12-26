@@ -1,4 +1,4 @@
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public record ScheduledVerification(ICanVerify CanVerify) : ICompilationEvent {
 }

@@ -9,13 +9,13 @@ using System.Reflection.Metadata;
 using DafnyCore.Verifier;
 using MediatR;
 using Microsoft.Boogie;
-using Microsoft.Dafny.LanguageServer.Language;
+using DafnyLang.LanguageServer.Language;
 using OmniSharp.Extensions.JsonRpc;
 using OmniSharp.Extensions.LanguageServer.Protocol;
 using OmniSharp.Extensions.LanguageServer.Protocol.Models;
 using Range = OmniSharp.Extensions.LanguageServer.Protocol.Models.Range;
 
-namespace Microsoft.Dafny.LanguageServer.Workspace.Notifications {
+namespace DafnyLang.LanguageServer.Workspace.Notifications {
   /// <summary>
   /// DTO used to communicate the current verification diagnostics to the LSP client.
   /// </summary>

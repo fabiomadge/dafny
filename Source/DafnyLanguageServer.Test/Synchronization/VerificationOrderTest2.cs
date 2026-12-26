@@ -5,15 +5,15 @@ using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Boogie.SMTLib;
-using Microsoft.Dafny.LanguageServer.IntegrationTest.Extensions;
-using Microsoft.Dafny.LanguageServer.IntegrationTest.Util;
-using Microsoft.Dafny.LanguageServer.Workspace;
+using DafnyLang.LanguageServer.IntegrationTest.Extensions;
+using DafnyLang.LanguageServer.IntegrationTest.Util;
+using DafnyLang.LanguageServer.Workspace;
 using Microsoft.Extensions.Logging;
 using OmniSharp.Extensions.LanguageServer.Protocol.Models;
 using Xunit;
 using Range = OmniSharp.Extensions.LanguageServer.Protocol.Models.Range;
 
-namespace Microsoft.Dafny.LanguageServer.IntegrationTest.GutterStatus;
+namespace DafnyLang.LanguageServer.IntegrationTest.GutterStatus;
 
 /// <summary>
 /// This class tests whether editing a file results in

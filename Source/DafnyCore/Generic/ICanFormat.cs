@@ -1,4 +1,4 @@
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public interface ICanFormat : INode {
   /// Sets the indentation of individual tokens owned by this node, given

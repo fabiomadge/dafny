@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 /// <summary>
 /// If an "AutoGhostIdentifierExpr" is used as the out-parameter of a ghost method or

@@ -1,16 +1,16 @@
 #nullable disable
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.Contracts;
 using System.Linq;
 using System.Numerics;
-using Dafny;
+using DafnyLang;
 using Microsoft.BaseTypes;
 using Microsoft.Boogie;
 using Bpl = Microsoft.Boogie;
-using static Microsoft.Dafny.Util;
+using static DafnyLang.Util;
 
 public partial class BoogieGenerator {
   public partial class ExpressionTranslator {

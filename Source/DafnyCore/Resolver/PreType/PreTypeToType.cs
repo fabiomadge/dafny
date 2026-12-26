@@ -11,7 +11,7 @@ using System.Collections.Generic;
 using System.Diagnostics.Contracts;
 using System.Linq;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 /// <summary>
 /// The purpose of the PreTypeToTypeVisitor is to fill in a type to each expression and other AST nodes where types make

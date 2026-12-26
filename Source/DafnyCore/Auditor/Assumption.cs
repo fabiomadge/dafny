@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
 
-namespace Microsoft.Dafny.Auditor;
+namespace DafnyLang.Auditor;
 
 public record AssumptionDescription(
   string Issue,

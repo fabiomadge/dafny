@@ -10,12 +10,12 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Boogie;
-using Microsoft.Dafny;
+using DafnyLang;
 using Microsoft.Extensions.Logging.Abstractions;
 using Declaration = Microsoft.Boogie.Declaration;
-using Program = Microsoft.Dafny.Program;
-using Token = Microsoft.Dafny.Token;
-using Type = Microsoft.Dafny.Type;
+using Program = DafnyLang.Program;
+using Token = DafnyLang.Token;
+using Type = DafnyLang.Type;
 
 namespace DafnyTestGeneration {
 

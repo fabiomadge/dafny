@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Diagnostics.Contracts;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public class IfStmt : LabeledStatement, ICloneable<IfStmt>, ICanFormat {
   public bool IsBindingGuard;

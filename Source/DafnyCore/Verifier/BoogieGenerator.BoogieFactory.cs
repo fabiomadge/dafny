@@ -7,9 +7,9 @@ using System.IO;
 using DafnyCore.Verifier;
 using Microsoft.BaseTypes;
 using Bpl = Microsoft.Boogie;
-using static Microsoft.Dafny.Util;
+using static DafnyLang.Util;
 
-namespace Microsoft.Dafny {
+namespace DafnyLang {
   partial class BoogieGenerator {
     public Bpl.Type BplBvType(int width) {
       Contract.Requires(0 <= width);
@@ -31,12 +31,12 @@ namespace Microsoft.Dafny {
       return dafnyType.IsFp32Type ? BplFp32Type : BplFp64Type;
     }
 
-    internal Bpl.Expr BplBvLiteralExpr(Bpl.IToken tok, BaseTypes.BigNum n, BitvectorType bitvectorType) {
+    internal Bpl.Expr BplBvLiteralExpr(Bpl.IToken tok, Microsoft.BaseTypes.BigNum n, BitvectorType bitvectorType) {
       Contract.Requires(tok != null);
       Contract.Requires(bitvectorType != null);
       return BplBvLiteralExpr(tok, n, bitvectorType.Width);
     }
-    internal Bpl.Expr BplBvLiteralExpr(Bpl.IToken tok, BaseTypes.BigNum n, int width) {
+    internal Bpl.Expr BplBvLiteralExpr(Bpl.IToken tok, Microsoft.BaseTypes.BigNum n, int width) {
       Contract.Requires(tok != null);
       Contract.Requires(0 <= width);
       if (width == 0) {
@@ -47,7 +47,7 @@ namespace Microsoft.Dafny {
         // This can only happen if some error is reported elsewhere. Nevertheless, we do need to
         // generate a Boogie expression and Boogie would crash if we pass a negative number to
         // Bpl.LiteralExpr for a bitvector.
-        var zero = new Bpl.LiteralExpr(tok, BaseTypes.BigNum.ZERO, width);
+        var zero = new Bpl.LiteralExpr(tok, Microsoft.BaseTypes.BigNum.ZERO, width);
         var absN = new Bpl.LiteralExpr(tok, -n, width);
         var etran = new ExpressionTranslator(this, Predef, tok, null);
         return etran.TrToFunctionCall(tok, "sub_bv" + width, BplBvType(width), zero, absN, false);
@@ -646,23 +646,23 @@ namespace Microsoft.Dafny {
       Contract.Ensures(Contract.Result<Bpl.NAryExpr>() != null);
 
       if (OpCodeMapping.TryGetValue(function, out var opcode)) {
-        return Boogie.Expr.Binary(tok, opcode, args[0], args[1]);
+        return Microsoft.Boogie.Expr.Binary(tok, opcode, args[0], args[1]);
       }
       return new Bpl.NAryExpr(tok, new Bpl.FunctionCall(new Bpl.IdentifierExpr(tok, function, returnType)), new List<Bpl.Expr>(args));
     }
 
 
     static Bpl.Expr Id(Bpl.IToken tok, string name) {
-      return new Boogie.IdentifierExpr(tok, name);
+      return new Microsoft.Boogie.IdentifierExpr(tok, name);
     }
-    static Bpl.Expr Id(Bpl.IToken tok, Boogie.Constant constant) {
-      return new Boogie.IdentifierExpr(tok, constant);
+    static Bpl.Expr Id(Bpl.IToken tok, Microsoft.Boogie.Constant constant) {
+      return new Microsoft.Boogie.IdentifierExpr(tok, constant);
     }
     static Bpl.Expr One(Bpl.IToken tok) {
-      return new Boogie.LiteralExpr(tok, BigNum.ONE);
+      return new Microsoft.Boogie.LiteralExpr(tok, BigNum.ONE);
     }
 
-    private static readonly Dictionary<string, Boogie.BinaryOperator.Opcode> OpCodeMapping = new() {
+    private static readonly Dictionary<string, Microsoft.Boogie.BinaryOperator.Opcode> OpCodeMapping = new() {
       { "+", Bpl.BinaryOperator.Opcode.Add },
       { "-", Bpl.BinaryOperator.Opcode.Sub },
       { "*", Bpl.BinaryOperator.Opcode.Mul },
@@ -991,7 +991,7 @@ namespace Microsoft.Dafny {
         return dafnyToken;
       } else if (boogieToken is VCGeneration.TokenWrapper tokenWrapper) {
         return ToDafnyToken(tokenWrapper.Inner);
-      } else if (ReferenceEquals(boogieToken, Boogie.Token.NoToken)) {
+      } else if (ReferenceEquals(boogieToken, Microsoft.Boogie.Token.NoToken)) {
         return Token.NoToken;
       } else {
         // These boogie Tokens can be created by TokenTextWriter

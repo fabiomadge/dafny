@@ -10,7 +10,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Diagnostics.Contracts;
 
-namespace Microsoft.Dafny {
+namespace DafnyLang {
 
   class EqualityConstraint : OptionalErrorPreTypeConstraint {
     public PreType A;

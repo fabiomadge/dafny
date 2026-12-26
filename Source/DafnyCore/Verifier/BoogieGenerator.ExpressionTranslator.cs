@@ -8,23 +8,23 @@ using Dafny;
 using Microsoft.BaseTypes;
 using Microsoft.Boogie;
 using Bpl = Microsoft.Boogie;
-using static Microsoft.Dafny.Util;
+using static DafnyLang.Util;
 
-namespace Microsoft.Dafny {
+namespace DafnyLang {
   public partial class BoogieGenerator {
     public partial class ExpressionTranslator {
       private DafnyOptions options;
 
       // HeapExpr == null ==> translation of pure (no-heap) expression
-      readonly Boogie.Expr _the_heap_expr;
-      public Boogie.Expr HeapExpr {
+      readonly Microsoft.Boogie.Expr _the_heap_expr;
+      public Microsoft.Boogie.Expr HeapExpr {
         // The increment of Statistics_HeapUses in the following line is a hack and not entirely a good idea.
         // Not only does one need to be careful not to mention HeapExpr in contracts (in particular, in ObjectInvariant()
         // below), but also, the debugger may invoke HeapExpr and that will cause an increment as well.
         get { Statistics_HeapUses++; return _the_heap_expr; }
       }
 
-      public Boogie.Expr HeapExprForArrow(Type arrowType) {
+      public Microsoft.Boogie.Expr HeapExprForArrow(Type arrowType) {
         if (arrowType.IsArrowTypeWithoutReadEffects) {
           return BoogieGenerator.NewOneHeapExpr(arrowType.Origin);
         } else {
@@ -36,10 +36,10 @@ namespace Microsoft.Dafny {
       /// Return HeapExpr as an IdentifierExpr.
       /// CAUTION: This getter should be used only if the caller "knows" that HeapExpr really is an IdentifierExpr.
       /// </summary>
-      public Boogie.IdentifierExpr HeapCastToIdentifierExpr {
+      public Microsoft.Boogie.IdentifierExpr HeapCastToIdentifierExpr {
         get {
-          Contract.Assume(HeapExpr is Boogie.IdentifierExpr);
-          return (Boogie.IdentifierExpr)HeapExpr;
+          Contract.Assume(HeapExpr is Microsoft.Boogie.IdentifierExpr);
+          return (Microsoft.Boogie.IdentifierExpr)HeapExpr;
         }
       }
 
@@ -61,7 +61,7 @@ namespace Microsoft.Dafny {
       void ObjectInvariant() {
         // In the following line, it is important to use _the_heap_expr directly, rather than HeapExpr, because
         // the HeapExpr getter has a side effect on Statistics_HeapUses.
-        Contract.Invariant(_the_heap_expr == null || _the_heap_expr is Boogie.OldExpr || _the_heap_expr is Boogie.IdentifierExpr);
+        Contract.Invariant(_the_heap_expr == null || _the_heap_expr is Microsoft.Boogie.OldExpr || _the_heap_expr is Microsoft.Boogie.IdentifierExpr);
         Contract.Invariant(Predef != null);
         Contract.Invariant(BoogieGenerator != null);
         Contract.Invariant(This != null);
@@ -74,7 +74,7 @@ namespace Microsoft.Dafny {
       /// This is the most general constructor.  It is private and takes all the parameters.  Whenever
       /// one ExpressionTranslator is constructed from another, unchanged parameters are just copied in.
       /// </summary>
-      ExpressionTranslator(BoogieGenerator boogieGenerator, PredefinedDecls predef, Boogie.Expr heap, string thisVar,
+      ExpressionTranslator(BoogieGenerator boogieGenerator, PredefinedDecls predef, Microsoft.Boogie.Expr heap, string thisVar,
         Function applyLimitedCurrentFunction, FuelSetting layerInterCluster, FuelSetting layerIntraCluster, IFrameScope scope,
         string readsFrame, string modifiesFrame, bool stripLits, CanCallOptions selfCallAllowance) {
 
@@ -104,24 +104,24 @@ namespace Microsoft.Dafny {
         this.options = boogieGenerator.options;
       }
 
-      public static Boogie.IdentifierExpr HeapIdentifierExpr(PredefinedDecls predef, Boogie.IToken heapToken) {
-        return new Boogie.IdentifierExpr(heapToken, predef.HeapVarName, predef.HeapType);
+      public static Microsoft.Boogie.IdentifierExpr HeapIdentifierExpr(PredefinedDecls predef, Microsoft.Boogie.IToken heapToken) {
+        return new Microsoft.Boogie.IdentifierExpr(heapToken, predef.HeapVarName, predef.HeapType);
       }
 
-      public ExpressionTranslator(BoogieGenerator boogieGenerator, PredefinedDecls predef, Boogie.IToken heapToken, IFrameScope scope)
+      public ExpressionTranslator(BoogieGenerator boogieGenerator, PredefinedDecls predef, Microsoft.Boogie.IToken heapToken, IFrameScope scope)
         : this(boogieGenerator, predef, HeapIdentifierExpr(predef, heapToken), scope) {
         Contract.Requires(boogieGenerator != null);
         Contract.Requires(predef != null);
         Contract.Requires(heapToken != null);
       }
 
-      public ExpressionTranslator(BoogieGenerator boogieGenerator, PredefinedDecls predef, Boogie.Expr heap, IFrameScope scope)
+      public ExpressionTranslator(BoogieGenerator boogieGenerator, PredefinedDecls predef, Microsoft.Boogie.Expr heap, IFrameScope scope)
         : this(boogieGenerator, predef, heap, scope, "this") {
         Contract.Requires(boogieGenerator != null);
         Contract.Requires(predef != null);
       }
 
-      public ExpressionTranslator(BoogieGenerator boogieGenerator, PredefinedDecls predef, Boogie.Expr heap, Boogie.Expr oldHeap, IFrameScope scope)
+      public ExpressionTranslator(BoogieGenerator boogieGenerator, PredefinedDecls predef, Microsoft.Boogie.Expr heap, Microsoft.Boogie.Expr oldHeap, IFrameScope scope)
         : this(boogieGenerator, predef, heap, scope, "this") {
         Contract.Requires(boogieGenerator != null);
         Contract.Requires(predef != null);
@@ -132,7 +132,7 @@ namespace Microsoft.Dafny {
         this.oldEtran = old;
       }
 
-      public ExpressionTranslator(BoogieGenerator boogieGenerator, PredefinedDecls predef, Boogie.Expr heap, IFrameScope scope, string thisVar)
+      public ExpressionTranslator(BoogieGenerator boogieGenerator, PredefinedDecls predef, Microsoft.Boogie.Expr heap, IFrameScope scope, string thisVar)
         : this(boogieGenerator, predef, heap, thisVar, null, new FuelSetting(boogieGenerator, 1), null,
           scope,
           scope is Function { ReadsDoubleStar: true } ? null : "$_ReadsFrame", "$_ModifiesFrame", false, null) {
@@ -141,7 +141,7 @@ namespace Microsoft.Dafny {
         Contract.Requires(thisVar != null);
       }
 
-      public ExpressionTranslator(ExpressionTranslator etran, Boogie.Expr heap)
+      public ExpressionTranslator(ExpressionTranslator etran, Microsoft.Boogie.Expr heap)
         : this(etran.BoogieGenerator, etran.Predef, heap, etran.This, etran.applyLimited_CurrentFunction, etran.layerInterCluster, etran.layerIntraCluster, etran.scope, etran.readsFrame, etran.modifiesFrame, etran.stripLits, etran.selfCallAllowance) {
         Contract.Requires(etran != null);
       }
@@ -185,7 +185,7 @@ namespace Microsoft.Dafny {
           Contract.Ensures(Contract.Result<ExpressionTranslator>() != null);
 
           if (oldEtran == null) {
-            oldEtran = new ExpressionTranslator(BoogieGenerator, Predef, new Boogie.OldExpr(HeapExpr.tok, HeapExpr), This, applyLimited_CurrentFunction, layerInterCluster, layerIntraCluster, scope, readsFrame, modifiesFrame, stripLits, selfCallAllowance);
+            oldEtran = new ExpressionTranslator(BoogieGenerator, Predef, new Microsoft.Boogie.OldExpr(HeapExpr.tok, HeapExpr), This, applyLimited_CurrentFunction, layerInterCluster, layerIntraCluster, scope, readsFrame, modifiesFrame, stripLits, selfCallAllowance);
             oldEtran.oldEtran = oldEtran;
           }
           return oldEtran;
@@ -202,13 +202,13 @@ namespace Microsoft.Dafny {
       }
 
       public ExpressionTranslator WithHeapVariable(string heapVariableName) {
-        var heapAt = new Boogie.IdentifierExpr(Token.NoToken, heapVariableName, Predef.HeapType);
+        var heapAt = new Microsoft.Boogie.IdentifierExpr(Token.NoToken, heapVariableName, Predef.HeapType);
         return new ExpressionTranslator(BoogieGenerator, Predef, heapAt, This, applyLimited_CurrentFunction, layerInterCluster, layerIntraCluster, scope, readsFrame, modifiesFrame, stripLits, selfCallAllowance);
       }
 
       // The self-call allowance holds inside lambdas too: proving a lambda's precondition would otherwise assume the
       // CanCalls it leaves out. The function's axioms, which hold only under those CanCalls, need no allowance.
-      ExpressionTranslator WithLambdaHeap(Boogie.Expr heap) {
+      ExpressionTranslator WithLambdaHeap(Microsoft.Boogie.Expr heap) {
         var et = HeapExpr == null
           ? new ExpressionTranslator(this, heap)
           : new ExpressionTranslator(BoogieGenerator, Predef, heap, Old.HeapExpr, scope);
@@ -218,11 +218,11 @@ namespace Microsoft.Dafny {
 
       public bool UsesOldHeap {
         get {
-          return HeapExpr is Boogie.OldExpr || (HeapExpr is Boogie.IdentifierExpr ide && ide.Name.StartsWith("$Heap_at_"));
+          return HeapExpr is Microsoft.Boogie.OldExpr || (HeapExpr is Microsoft.Boogie.IdentifierExpr ide && ide.Name.StartsWith("$Heap_at_"));
         }
       }
 
-      public ExpressionTranslator WithLayer(Boogie.Expr layerArgument) {
+      public ExpressionTranslator WithLayer(Microsoft.Boogie.Expr layerArgument) {
         // different layer and 0 fuel amount.
         Contract.Requires(layerArgument != null);
         Contract.Ensures(Contract.Result<ExpressionTranslator>() != null);
@@ -238,7 +238,7 @@ namespace Microsoft.Dafny {
         return CloneExpressionTranslator(this, BoogieGenerator, Predef, HeapExpr, This, null, layerInterCluster.WithContext(customSettings), layerIntraCluster.WithContext(customSettings), readsFrame, modifiesFrame, stripLits);
       }
 
-      public ExpressionTranslator ReplaceLayer(Boogie.Expr layerArgument) {
+      public ExpressionTranslator ReplaceLayer(Microsoft.Boogie.Expr layerArgument) {
         // different layer with same fuel amount.
         Contract.Requires(layerArgument != null);
         Contract.Ensures(Contract.Result<ExpressionTranslator>() != null);
@@ -251,7 +251,7 @@ namespace Microsoft.Dafny {
         return CloneExpressionTranslator(this, BoogieGenerator, Predef, HeapExpr, This, applyLimited_CurrentFunction, layerInterCluster, layerIntraCluster, readsFrame, modifiesFrame, true);
       }
 
-      public ExpressionTranslator LimitedFunctions(Function applyLimited_CurrentFunction, Boogie.Expr layerArgument) {
+      public ExpressionTranslator LimitedFunctions(Function applyLimited_CurrentFunction, Microsoft.Boogie.Expr layerArgument) {
         Contract.Requires(applyLimited_CurrentFunction != null);
         Contract.Requires(layerArgument != null);
         Contract.Ensures(Contract.Result<ExpressionTranslator>() != null);
@@ -274,7 +274,7 @@ namespace Microsoft.Dafny {
       }
 
       private static ExpressionTranslator CloneExpressionTranslator(ExpressionTranslator orig,
-        BoogieGenerator boogieGenerator, PredefinedDecls predef, Boogie.Expr heap, string thisVar,
+        BoogieGenerator boogieGenerator, PredefinedDecls predef, Microsoft.Boogie.Expr heap, string thisVar,
         Function applyLimited_CurrentFunction, FuelSetting layerInterCluster, FuelSetting layerIntraCluster, string readsFrame, string modifiesFrame, bool stripLits) {
         var et = new ExpressionTranslator(boogieGenerator, predef, heap, thisVar, applyLimited_CurrentFunction, layerInterCluster, layerIntraCluster, orig.scope, readsFrame, modifiesFrame, stripLits, orig.selfCallAllowance);
         if (orig.oldEtran != null) {
@@ -285,10 +285,10 @@ namespace Microsoft.Dafny {
         return et;
       }
 
-      public Boogie.IdentifierExpr ReadsFrame(IOrigin tok) {
+      public Microsoft.Boogie.IdentifierExpr ReadsFrame(IOrigin tok) {
         Contract.Requires(tok != null);
-        Contract.Ensures(Contract.Result<Boogie.IdentifierExpr>() != null);
-        Contract.Ensures(Contract.Result<Boogie.IdentifierExpr>().Type != null);
+        Contract.Ensures(Contract.Result<Microsoft.Boogie.IdentifierExpr>() != null);
+        Contract.Ensures(Contract.Result<Microsoft.Boogie.IdentifierExpr>().Type != null);
 
         if (readsFrame == null) {
           throw new ArgumentException();
@@ -296,29 +296,29 @@ namespace Microsoft.Dafny {
         return Frame(tok, readsFrame);
       }
 
-      public Boogie.IdentifierExpr ModifiesFrame(IOrigin tok) {
+      public Microsoft.Boogie.IdentifierExpr ModifiesFrame(IOrigin tok) {
         Contract.Requires(tok != null);
-        Contract.Ensures(Contract.Result<Boogie.IdentifierExpr>() != null);
-        Contract.Ensures(Contract.Result<Boogie.IdentifierExpr>().Type != null);
+        Contract.Ensures(Contract.Result<Microsoft.Boogie.IdentifierExpr>() != null);
+        Contract.Ensures(Contract.Result<Microsoft.Boogie.IdentifierExpr>().Type != null);
 
         return Frame(tok, modifiesFrame);
       }
 
-      private Boogie.IdentifierExpr Frame(IOrigin tok, string frameName) {
+      private Microsoft.Boogie.IdentifierExpr Frame(IOrigin tok, string frameName) {
         Contract.Requires(tok != null);
-        Contract.Ensures(Contract.Result<Boogie.IdentifierExpr>() != null);
-        Contract.Ensures(Contract.Result<Boogie.IdentifierExpr>().Type != null);
+        Contract.Ensures(Contract.Result<Microsoft.Boogie.IdentifierExpr>() != null);
+        Contract.Ensures(Contract.Result<Microsoft.Boogie.IdentifierExpr>().Type != null);
 
-        Boogie.Type ty = new Boogie.MapType(tok, [], [Predef.RefType, Predef.FieldName(tok)], Boogie.Type.Bool);
-        return new Boogie.IdentifierExpr(tok, frameName, ty);
+        Microsoft.Boogie.Type ty = new Microsoft.Boogie.MapType(tok, [], [Predef.RefType, Predef.FieldName(tok)], Microsoft.Boogie.Type.Bool);
+        return new Microsoft.Boogie.IdentifierExpr(tok, frameName, ty);
       }
 
-      public Boogie.IdentifierExpr ArbitraryBoxValue() {
-        Contract.Ensures(Contract.Result<Boogie.IdentifierExpr>() != null);
-        return new Boogie.IdentifierExpr(Token.NoToken, "$ArbitraryBoxValue", Predef.BoxType);
+      public Microsoft.Boogie.IdentifierExpr ArbitraryBoxValue() {
+        Contract.Ensures(Contract.Result<Microsoft.Boogie.IdentifierExpr>() != null);
+        return new Microsoft.Boogie.IdentifierExpr(Token.NoToken, "$ArbitraryBoxValue", Predef.BoxType);
       }
-      public Boogie.Expr ArbitraryValue(Type type) {
-        Contract.Ensures(Contract.Result<Boogie.Expr>() != null);
+      public Microsoft.Boogie.Expr ArbitraryValue(Type type) {
+        Contract.Ensures(Contract.Result<Microsoft.Boogie.Expr>() != null);
         var bx = ArbitraryBoxValue();
         if (!ModeledAsBoxType(type)) {
           return BoogieGenerator.FunctionCall(Token.NoToken, BuiltinFunction.Unbox, BoogieGenerator.TrType(type), bx);
@@ -338,7 +338,7 @@ namespace Microsoft.Dafny {
         return BoogieGenerator.Substitute(e.Body, null, substMap);
       }
 
-      public Expr MaybeLit(Expr expr, Boogie.Type type) {
+      public Expr MaybeLit(Expr expr, Microsoft.Boogie.Type type) {
         return stripLits ? expr : BoogieGenerator.Lit(expr, type);
       }
 
@@ -352,7 +352,7 @@ namespace Microsoft.Dafny {
       /// filled in, but it is really necessary for anything that may show up in a Boogie assert, since that location may
       /// then show up in an error message).
       /// </summary>
-      public Boogie.Expr TrExpr(Expression expr) {
+      public Microsoft.Boogie.Expr TrExpr(Expression expr) {
         Contract.Requires(expr != null);
         Contract.Requires(Predef != null);
 
@@ -452,7 +452,7 @@ namespace Microsoft.Dafny {
         var tok = GetToken(expr);
         if (fieldLocation.Field is SpecialField { EnclosingMethod: not null }) {
           Expr depthExpr = fieldLocation.AtCallSite ?
-            FunctionCall(tok, "+", Boogie.Type.Int, Id(tok, "depth"), One(tok))
+            FunctionCall(tok, "+", Microsoft.Boogie.Type.Int, Id(tok, "depth"), One(tok))
             : Id(tok, "depth");
           return FunctionCall(tok, "local_field", Predef.FieldName(tok),
             Id(tok, BoogieGenerator.GetField(fieldLocation.Field)),
@@ -467,7 +467,7 @@ namespace Microsoft.Dafny {
         var g = RemoveLit(TrExpr(iteExpr.Test));
         var thn = BoogieGenerator.AdaptBoxing(iteExpr.Thn.Origin, BoogieGenerator.RemoveLit(TrExpr(iteExpr.Thn)), iteExpr.Thn.Type, iteExpr.Type);
         var els = BoogieGenerator.AdaptBoxing(iteExpr.Els.Origin, BoogieGenerator.RemoveLit(TrExpr(iteExpr.Els)), iteExpr.Els.Type, iteExpr.Type);
-        return new NAryExpr(GetToken(iteExpr), new IfThenElse(GetToken(iteExpr)), new List<Boogie.Expr> { g, thn, els });
+        return new NAryExpr(GetToken(iteExpr), new IfThenElse(GetToken(iteExpr)), new List<Microsoft.Boogie.Expr> { g, thn, els });
       }
 
       private Expr TranslateDecreasesToExpr(DecreasesToExpr decreasesToExpr) {
@@ -517,16 +517,16 @@ namespace Microsoft.Dafny {
         List<Variable> bvars = [];
         List<bool> freeOfAlloc = BoundedPool.HasBounds(e.Bounds, BoundedPool.PoolVirtues.IndependentOfAlloc_or_ExplicitAlloc);
 
-        Boogie.QKeyValue kv = TrAttributes(e.Attributes, "trigger");
+        Microsoft.Boogie.QKeyValue kv = TrAttributes(e.Attributes, "trigger");
 
-        var wVar = new Boogie.BoundVariable(GetToken(comprehension), new Boogie.TypedIdent(GetToken(comprehension), BoogieGenerator.CurrentIdGenerator.FreshId("$w#"), Predef.BoxType));
+        var wVar = new Microsoft.Boogie.BoundVariable(GetToken(comprehension), new Microsoft.Boogie.TypedIdent(GetToken(comprehension), BoogieGenerator.CurrentIdGenerator.FreshId("$w#"), Predef.BoxType));
 
-        Boogie.Expr keys, values;
+        Microsoft.Boogie.Expr keys, values;
         if (!e.IsGeneralMapComprehension) {
           var bv = e.BoundVars[0];
-          var w = new Boogie.IdentifierExpr(GetToken(comprehension), wVar);
-          Boogie.Expr unboxw = BoogieGenerator.UnboxUnlessInherentlyBoxed(w, bv.Type);
-          Boogie.Expr typeAntecedent = BoogieGenerator.MkIsBox(w, bv.Type);
+          var w = new Microsoft.Boogie.IdentifierExpr(GetToken(comprehension), wVar);
+          Microsoft.Boogie.Expr unboxw = BoogieGenerator.UnboxUnlessInherentlyBoxed(w, bv.Type);
+          Microsoft.Boogie.Expr typeAntecedent = BoogieGenerator.MkIsBox(w, bv.Type);
           if (freeOfAlloc != null && !freeOfAlloc[0]) {
             var isAlloc = BoogieGenerator.MkIsAllocBox(w, bv.Type, HeapExpr);
             typeAntecedent = BplAnd(typeAntecedent, isAlloc);
@@ -535,14 +535,14 @@ namespace Microsoft.Dafny {
           subst.Add(bv, new BoogieWrapper(unboxw, bv.Type));
 
           var ebody = BplAnd(typeAntecedent, TrExpr(BoogieGenerator.Substitute(e.Range, null, subst)));
-          keys = new Boogie.LambdaExpr(GetToken(e), [], [wVar], kv, ebody);
+          keys = new Microsoft.Boogie.LambdaExpr(GetToken(e), [], [wVar], kv, ebody);
           ebody = TrExpr(BoogieGenerator.Substitute(e.Term, null, subst));
-          values = new Boogie.LambdaExpr(GetToken(e), [], [wVar], kv, BoxIfNecessary(GetToken(comprehension), ebody, e.Term.Type));
+          values = new Microsoft.Boogie.LambdaExpr(GetToken(e), [], [wVar], kv, BoxIfNecessary(GetToken(comprehension), ebody, e.Term.Type));
         } else {
           var t = e.TermLeft;
-          var w = new Boogie.IdentifierExpr(GetToken(comprehension), wVar);
-          Boogie.Expr unboxw = BoogieGenerator.UnboxUnlessInherentlyBoxed(w, t.Type);
-          Boogie.Expr typeAntecedent = BoogieGenerator.MkIsBox(w, t.Type);
+          var w = new Microsoft.Boogie.IdentifierExpr(GetToken(comprehension), wVar);
+          Microsoft.Boogie.Expr unboxw = BoogieGenerator.UnboxUnlessInherentlyBoxed(w, t.Type);
+          Microsoft.Boogie.Expr typeAntecedent = BoogieGenerator.MkIsBox(w, t.Type);
           if (freeOfAlloc != null && !freeOfAlloc[0]) {
             var isAlloc = BoogieGenerator.MkIsAllocBox(w, t.Type, HeapExpr);
             typeAntecedent = BplAnd(typeAntecedent, isAlloc);
@@ -556,20 +556,20 @@ namespace Microsoft.Dafny {
           }
           var rr = TrExpr(BoogieGenerator.Substitute(e.Range, null, subst));
           var ff = TrExpr(BoogieGenerator.Substitute(t, null, subst));
-          var exst_body = BplAnd(rr, Boogie.Expr.Eq(unboxw, ff));
-          var ebody = BplAnd(typeAntecedent, new Boogie.ExistsExpr(GetToken(e), bvs, exst_body));
-          keys = new Boogie.LambdaExpr(GetToken(e), [], [wVar], kv, ebody);
+          var exst_body = BplAnd(rr, Microsoft.Boogie.Expr.Eq(unboxw, ff));
+          var ebody = BplAnd(typeAntecedent, new Microsoft.Boogie.ExistsExpr(GetToken(e), bvs, exst_body));
+          keys = new Microsoft.Boogie.LambdaExpr(GetToken(e), [], [wVar], kv, ebody);
 
           BoogieGenerator.CreateMapComprehensionProjectionFunctions(e);
           Contract.Assert(e.ProjectionFunctions != null && e.ProjectionFunctions.Count == e.BoundVars.Count);
           subst = new Dictionary<IVariable, Expression>();
           for (var i = 0; i < e.BoundVars.Count; i++) {
-            var p = new Boogie.NAryExpr(GetToken(e), new Boogie.FunctionCall(e.ProjectionFunctions[i]), new List<Boogie.Expr> { unboxw });
+            var p = new Microsoft.Boogie.NAryExpr(GetToken(e), new Microsoft.Boogie.FunctionCall(e.ProjectionFunctions[i]), new List<Microsoft.Boogie.Expr> { unboxw });
             var prj = new BoogieWrapper(p, e.BoundVars[i].Type);
             subst.Add(e.BoundVars[i], prj);
           }
           ebody = TrExpr(BoogieGenerator.Substitute(e.Term, null, subst));
-          values = new Boogie.LambdaExpr(GetToken(e), [], [wVar], kv, BoxIfNecessary(GetToken(comprehension), ebody, e.Term.Type));
+          values = new Microsoft.Boogie.LambdaExpr(GetToken(e), [], [wVar], kv, BoxIfNecessary(GetToken(comprehension), ebody, e.Term.Type));
         }
 
         return BoogieGenerator.FunctionCall(GetToken(e),
@@ -590,32 +590,32 @@ namespace Microsoft.Dafny {
         // where Set#FromBoogieMap is omitted for iset.
         // FIXME: This is not a good translation, see comment in PreludeCore.bpl. It should be changed to not use a Boogie lambda expression
         // but to instead do the lambda lifting here.
-        var yVar = new Boogie.BoundVariable(GetToken(comprehension), new Boogie.TypedIdent(GetToken(comprehension), BoogieGenerator.CurrentIdGenerator.FreshId("$y#"), Predef.BoxType));
-        Boogie.Expr y = new Boogie.IdentifierExpr(GetToken(comprehension), yVar);
-        Boogie.Expr lbody;
+        var yVar = new Microsoft.Boogie.BoundVariable(GetToken(comprehension), new Microsoft.Boogie.TypedIdent(GetToken(comprehension), BoogieGenerator.CurrentIdGenerator.FreshId("$y#"), Predef.BoxType));
+        Microsoft.Boogie.Expr y = new Microsoft.Boogie.IdentifierExpr(GetToken(comprehension), yVar);
+        Microsoft.Boogie.Expr lbody;
         if (e.TermIsSimple) {
           var bv = e.BoundVars[0];
           // lambda y: BoxType :: CorrectType(y) && R[xs := yUnboxed]
-          Boogie.Expr typeAntecedent = BoogieGenerator.MkIsBox(new Boogie.IdentifierExpr(GetToken(comprehension), yVar), bv.Type);
+          Microsoft.Boogie.Expr typeAntecedent = BoogieGenerator.MkIsBox(new Microsoft.Boogie.IdentifierExpr(GetToken(comprehension), yVar), bv.Type);
           if (freeOfAlloc != null && !freeOfAlloc[0]) {
-            var isAlloc = BoogieGenerator.MkIsAllocBox(new Boogie.IdentifierExpr(GetToken(comprehension), yVar), bv.Type, HeapExpr);
+            var isAlloc = BoogieGenerator.MkIsAllocBox(new Microsoft.Boogie.IdentifierExpr(GetToken(comprehension), yVar), bv.Type, HeapExpr);
             typeAntecedent = BplAnd(typeAntecedent, isAlloc);
           }
-          var yUnboxed = BoogieGenerator.UnboxUnlessInherentlyBoxed(new Boogie.IdentifierExpr(GetToken(comprehension), yVar), bv.Type);
+          var yUnboxed = BoogieGenerator.UnboxUnlessInherentlyBoxed(new Microsoft.Boogie.IdentifierExpr(GetToken(comprehension), yVar), bv.Type);
           var range = BoogieGenerator.Substitute(e.Range, bv, new BoogieWrapper(yUnboxed, bv.Type));
           lbody = BplAnd(typeAntecedent, TrExpr(range));
         } else {
           // lambda y: BoxType :: (exists xs :: CorrectType(xs) && R && y==Box(T))
           List<Variable> bvars = [];
-          Boogie.Expr typeAntecedent = TrBoundVariables(e.BoundVars, bvars, false, freeOfAlloc);
+          Microsoft.Boogie.Expr typeAntecedent = TrBoundVariables(e.BoundVars, bvars, false, freeOfAlloc);
 
-          var eq = Boogie.Expr.Eq(y, BoxIfNecessary(GetToken(comprehension), TrExpr(e.Term), e.Term.Type));
+          var eq = Microsoft.Boogie.Expr.Eq(y, BoxIfNecessary(GetToken(comprehension), TrExpr(e.Term), e.Term.Type));
           var ebody = BplAnd(BplAnd(typeAntecedent, TrExpr(e.Range)), eq);
           var triggers = BoogieGenerator.TrTrigger(this, e.Attributes, GetToken(e));
-          lbody = new Boogie.ExistsExpr(GetToken(comprehension), bvars, triggers, ebody);
+          lbody = new Microsoft.Boogie.ExistsExpr(GetToken(comprehension), bvars, triggers, ebody);
         }
-        Boogie.QKeyValue kv = TrAttributes(e.Attributes, "trigger");
-        var lambda = new Boogie.LambdaExpr(GetToken(comprehension), [], [yVar], kv, lbody);
+        Microsoft.Boogie.QKeyValue kv = TrAttributes(e.Attributes, "trigger");
+        var lambda = new Microsoft.Boogie.LambdaExpr(GetToken(comprehension), [], [yVar], kv, lbody);
         return comprehension.Type.NormalizeToAncestorType().AsSetType.Finite
           ? FunctionCall(GetToken(comprehension), "Set#FromBoogieMap", Predef.SetType, lambda)
           : lambda;
@@ -641,24 +641,24 @@ namespace Microsoft.Dafny {
             BoogieGenerator.adjustFuelForExists = false;
           }
 
-          Boogie.Expr antecedent = Boogie.Expr.True;
+          Microsoft.Boogie.Expr antecedent = Microsoft.Boogie.Expr.True;
 
           List<bool> freeOfAlloc = BoundedPool.HasBounds(e.Bounds, BoundedPool.PoolVirtues.IndependentOfAlloc_or_ExplicitAlloc);
           antecedent = BplAnd(antecedent, bodyEtran.TrBoundVariables(e.BoundVars, bvars, false, freeOfAlloc)); // initHeapForAllStmt
 
-          Boogie.QKeyValue kv = TrAttributes(e.Attributes, "trigger");
-          Boogie.Trigger tr = BoogieGenerator.TrTrigger(bodyEtran, e.Attributes, GetToken(e), bvars, null, null);
+          Microsoft.Boogie.QKeyValue kv = TrAttributes(e.Attributes, "trigger");
+          Microsoft.Boogie.Trigger tr = BoogieGenerator.TrTrigger(bodyEtran, e.Attributes, GetToken(e), bvars, null, null);
 
           if (e.Range != null) {
             antecedent = BplAnd(antecedent, bodyEtran.TrExpr(e.Range));
           }
-          Boogie.Expr body = bodyEtran.TrExpr(e.Term);
+          Microsoft.Boogie.Expr body = bodyEtran.TrExpr(e.Term);
 
           if (e is ForallExpr) {
-            return new Boogie.ForallExpr(GetToken(quantifierExpr), [], bvars, kv, tr, BplImp(antecedent, body));
+            return new Microsoft.Boogie.ForallExpr(GetToken(quantifierExpr), [], bvars, kv, tr, BplImp(antecedent, body));
           } else {
             Contract.Assert(e is ExistsExpr);
-            return new Boogie.ExistsExpr(GetToken(quantifierExpr), [], bvars, kv, tr, BplAnd(antecedent, body));
+            return new Microsoft.Boogie.ExistsExpr(GetToken(quantifierExpr), [], bvars, kv, tr, BplAnd(antecedent, body));
           }
         }
       }
@@ -682,7 +682,7 @@ namespace Microsoft.Dafny {
             if (e.Op == TernaryExpr.Opcode.PrefixEqOp) {
               return r;
             } else {
-              return Boogie.Expr.Unary(GetToken(ternaryExpr), UnaryOperator.Opcode.Not, r);
+              return Microsoft.Boogie.Expr.Unary(GetToken(ternaryExpr), UnaryOperator.Opcode.Not, r);
             }
           default:
             Contract.Assert(false); throw new Cce.UnreachableException();  // unexpected ternary expression
@@ -691,7 +691,7 @@ namespace Microsoft.Dafny {
 
       private Expr TranslateUnaryOpExpression(UnaryOpExpr opExpr) {
         var e = opExpr;
-        Boogie.Expr arg = TrExpr(e.E);
+        Microsoft.Boogie.Expr arg = TrExpr(e.E);
         switch (e.ResolvedOp) {
           case UnaryOpExpr.ResolvedOpcode.Lit:
             return MaybeLit(arg);
@@ -704,13 +704,13 @@ namespace Microsoft.Dafny {
           case UnaryOpExpr.ResolvedOpcode.BVNot:
             var bvWidth = opExpr.Type.NormalizeToAncestorType().AsBitVectorType.Width;
             var bvType = BoogieGenerator.BplBvType(bvWidth);
-            Boogie.Expr r = FunctionCall(GetToken(opExpr), "not_bv" + bvWidth, bvType, arg);
+            Microsoft.Boogie.Expr r = FunctionCall(GetToken(opExpr), "not_bv" + bvWidth, bvType, arg);
             if (BoogieGenerator.IsLit(arg)) {
               r = MaybeLit(r, bvType);
             }
             return r;
           case UnaryOpExpr.ResolvedOpcode.BoolNot:
-            return Boogie.Expr.Unary(GetToken(opExpr), UnaryOperator.Opcode.Not, arg);
+            return Microsoft.Boogie.Expr.Unary(GetToken(opExpr), UnaryOperator.Opcode.Not, arg);
           case UnaryOpExpr.ResolvedOpcode.SeqLength:
             Contract.Assert(e.E.Type.NormalizeToAncestorType() is SeqType);
             return BoogieGenerator.FunctionCall(GetToken(opExpr), BuiltinFunction.SeqLength, null, arg);
@@ -730,39 +730,39 @@ namespace Microsoft.Dafny {
               // generate:  (forall $o: ref :: { $o != null } X[Box($o)] ==> $o != null) &&
               //            (forall $o: ref :: { X[Box($o)] } X[Box($o)] ==> !old($Heap)[$o,alloc])
               // OR, if X[Box($o)] is rewritten into smaller parts, use the less good trigger old($Heap)[$o,alloc]
-              Boogie.Variable oVar = new Boogie.BoundVariable(GetToken(opExpr), new Boogie.TypedIdent(GetToken(opExpr), "$o", Predef.RefType));
-              Boogie.Expr o = new Boogie.IdentifierExpr(GetToken(opExpr), oVar);
-              Boogie.Expr oNotNull = Boogie.Expr.Neq(o, Predef.Null);
-              Boogie.Expr oInSet = TrInSet(GetToken(opExpr), o, e.E, setType.Arg, setType.Finite, true, out var performedInSetRewrite);
-              Boogie.Expr oNotFresh = OldAt(freshLabel).IsAlloced(GetToken(opExpr), o);
-              Boogie.Expr oIsFresh = Boogie.Expr.Not(oNotFresh);
-              Boogie.Expr notNullBody = BplImp(oInSet, oNotNull);
-              Boogie.Expr freshBody = BplImp(oInSet, oIsFresh);
+              Microsoft.Boogie.Variable oVar = new Microsoft.Boogie.BoundVariable(GetToken(opExpr), new Microsoft.Boogie.TypedIdent(GetToken(opExpr), "$o", Predef.RefType));
+              Microsoft.Boogie.Expr o = new Microsoft.Boogie.IdentifierExpr(GetToken(opExpr), oVar);
+              Microsoft.Boogie.Expr oNotNull = Microsoft.Boogie.Expr.Neq(o, Predef.Null);
+              Microsoft.Boogie.Expr oInSet = TrInSet(GetToken(opExpr), o, e.E, setType.Arg, setType.Finite, true, out var performedInSetRewrite);
+              Microsoft.Boogie.Expr oNotFresh = OldAt(freshLabel).IsAlloced(GetToken(opExpr), o);
+              Microsoft.Boogie.Expr oIsFresh = Microsoft.Boogie.Expr.Not(oNotFresh);
+              Microsoft.Boogie.Expr notNullBody = BplImp(oInSet, oNotNull);
+              Microsoft.Boogie.Expr freshBody = BplImp(oInSet, oIsFresh);
               var notNullTrigger = BplTrigger(oNotNull);
-              var notNullPred = new Boogie.ForallExpr(GetToken(opExpr), [oVar], notNullTrigger, notNullBody);
+              var notNullPred = new Microsoft.Boogie.ForallExpr(GetToken(opExpr), [oVar], notNullTrigger, notNullBody);
               var freshTrigger = BplTrigger(performedInSetRewrite ? oNotFresh : oInSet);
-              var freshPred = new Boogie.ForallExpr(GetToken(opExpr), [oVar], freshTrigger, freshBody);
+              var freshPred = new Microsoft.Boogie.ForallExpr(GetToken(opExpr), [oVar], freshTrigger, freshBody);
               return BplAnd(notNullPred, freshPred);
             } else if (eeType is SeqType) {
               // generate:  (forall $i: int :: 0 <= $i && $i < Seq#Length(X) ==> Unbox(Seq#Index(X,$i)) != null && !old($Heap)[Unbox(Seq#Index(X,$i)),alloc])
-              Boogie.Variable iVar = new Boogie.BoundVariable(GetToken(opExpr), new Boogie.TypedIdent(GetToken(opExpr), "$i", Boogie.Type.Int));
-              Boogie.Expr i = new Boogie.IdentifierExpr(GetToken(opExpr), iVar);
-              Boogie.Expr iBounds = BoogieGenerator.InSeqRange(GetToken(opExpr), i, Type.Int, TrExpr(e.E), true, null, false);
-              Boogie.Expr XsubI = BoogieGenerator.FunctionCall(GetToken(opExpr), BuiltinFunction.SeqIndex, Predef.RefType, TrExpr(e.E), i);
+              Microsoft.Boogie.Variable iVar = new Microsoft.Boogie.BoundVariable(GetToken(opExpr), new Microsoft.Boogie.TypedIdent(GetToken(opExpr), "$i", Microsoft.Boogie.Type.Int));
+              Microsoft.Boogie.Expr i = new Microsoft.Boogie.IdentifierExpr(GetToken(opExpr), iVar);
+              Microsoft.Boogie.Expr iBounds = BoogieGenerator.InSeqRange(GetToken(opExpr), i, Type.Int, TrExpr(e.E), true, null, false);
+              Microsoft.Boogie.Expr XsubI = BoogieGenerator.FunctionCall(GetToken(opExpr), BuiltinFunction.SeqIndex, Predef.RefType, TrExpr(e.E), i);
               XsubI = BoogieGenerator.FunctionCall(GetToken(opExpr), BuiltinFunction.Unbox, Predef.RefType, XsubI);
-              Boogie.Expr oNotFresh = OldAt(freshLabel).IsAlloced(GetToken(opExpr), XsubI);
-              Boogie.Expr oIsFresh = Boogie.Expr.Not(oNotFresh);
-              Boogie.Expr xsubiNotNull = Boogie.Expr.Neq(XsubI, Predef.Null);
-              Boogie.Expr body = BplImp(iBounds, BplAnd(xsubiNotNull, oIsFresh));
+              Microsoft.Boogie.Expr oNotFresh = OldAt(freshLabel).IsAlloced(GetToken(opExpr), XsubI);
+              Microsoft.Boogie.Expr oIsFresh = Microsoft.Boogie.Expr.Not(oNotFresh);
+              Microsoft.Boogie.Expr xsubiNotNull = Microsoft.Boogie.Expr.Neq(XsubI, Predef.Null);
+              Microsoft.Boogie.Expr body = BplImp(iBounds, BplAnd(xsubiNotNull, oIsFresh));
               //TRIGGERS: Does this make sense? dafny0\SmallTests
               // BROKEN // NEW_TRIGGER
               //TRIG (forall $i: int :: 0 <= $i && $i < Seq#Length(Q#0) && $Unbox(Seq#Index(Q#0, $i)): ref != null ==> !read(old($Heap), $Unbox(Seq#Index(Q#0, $i)): ref, alloc))
-              return new Boogie.ForallExpr(GetToken(opExpr), [iVar], body);
+              return new Microsoft.Boogie.ForallExpr(GetToken(opExpr), [iVar], body);
             } else {
               // generate:  x != null && !old($Heap)[x]
-              Boogie.Expr oNull = Boogie.Expr.Neq(TrExpr(e.E), Predef.Null);
-              Boogie.Expr oIsFresh = Boogie.Expr.Not(OldAt(freshLabel).IsAlloced(GetToken(opExpr), TrExpr(e.E)));
-              return Boogie.Expr.Binary(GetToken(opExpr), BinaryOperator.Opcode.And, oNull, oIsFresh);
+              Microsoft.Boogie.Expr oNull = Microsoft.Boogie.Expr.Neq(TrExpr(e.E), Predef.Null);
+              Microsoft.Boogie.Expr oIsFresh = Microsoft.Boogie.Expr.Not(OldAt(freshLabel).IsAlloced(GetToken(opExpr), TrExpr(e.E)));
+              return Microsoft.Boogie.Expr.Binary(GetToken(opExpr), BinaryOperator.Opcode.And, oNull, oIsFresh);
             }
           case UnaryOpExpr.ResolvedOpcode.Allocated:
             // Translate with $IsAllocBox, even if it requires boxing the argument. This has the effect of giving
@@ -818,7 +818,7 @@ namespace Microsoft.Dafny {
       private Expr TranslateDatatypeValue(DatatypeValue value) {
         DatatypeValue dtv = value;
         Contract.Assert(dtv.Ctor != null);  // since dtv has been successfully resolved
-        List<Boogie.Expr> args = [];
+        List<Microsoft.Boogie.Expr> args = [];
 
         bool argsAreLit = true;
         for (int i = 0; i < dtv.Arguments.Count; i++) {
@@ -828,8 +828,8 @@ namespace Microsoft.Dafny {
           argsAreLit = argsAreLit && BoogieGenerator.IsLit(bArg);
           args.Add(BoogieGenerator.AdaptBoxing(GetToken(value), bArg, Cce.NonNull(arg.Type), t));
         }
-        Boogie.IdentifierExpr id = new Boogie.IdentifierExpr(GetToken(dtv), dtv.Ctor.FullName, Predef.DatatypeType);
-        Boogie.Expr ret = new Boogie.NAryExpr(GetToken(dtv), new Boogie.FunctionCall(id), args);
+        Microsoft.Boogie.IdentifierExpr id = new Microsoft.Boogie.IdentifierExpr(GetToken(dtv), dtv.Ctor.FullName, Predef.DatatypeType);
+        Microsoft.Boogie.Expr ret = new Microsoft.Boogie.NAryExpr(GetToken(dtv), new Microsoft.Boogie.FunctionCall(id), args);
         if (argsAreLit) {
           // If all arguments are Lit, so is the whole expression
           ret = MaybeLit(ret, Predef.DatatypeType);
@@ -842,8 +842,8 @@ namespace Microsoft.Dafny {
         if (e.Function is SpecialFunction) {
           return TrExprSpecialFunctionCall(e);
         } else {
-          Boogie.Expr layerArgument;
-          Boogie.Expr revealArgument;
+          Microsoft.Boogie.Expr layerArgument;
+          Microsoft.Boogie.Expr revealArgument;
           var etran = this;
           if (e.Function.ContainsQuantifier && BoogieGenerator.stmtContext == StmtType.ASSUME && BoogieGenerator.adjustFuelForExists) {
             // we need to increase fuel functions that contain quantifier expr in the assume context.
@@ -871,10 +871,10 @@ namespace Microsoft.Dafny {
           }
 
           var ty = BoogieGenerator.TrType(e.Type);
-          var id = new Boogie.IdentifierExpr(GetToken(e), e.Function.FullSanitizedName, ty);
+          var id = new Microsoft.Boogie.IdentifierExpr(GetToken(e), e.Function.FullSanitizedName, ty);
 
           var args = FunctionInvocationArguments(e, layerArgument, revealArgument, false, out var argsAreLit);
-          Expr result = new Boogie.NAryExpr(GetToken(e), new Boogie.FunctionCall(id), args);
+          Expr result = new Microsoft.Boogie.NAryExpr(GetToken(e), new Microsoft.Boogie.FunctionCall(id), args);
           result = BoogieGenerator.CondApplyUnbox(GetToken(e), result, e.Function.ResultType, e.Type);
 
           bool callIsLit = argsAreLit
@@ -893,22 +893,22 @@ namespace Microsoft.Dafny {
         if (e.Value == null) {
           return Predef.Null;
         } else if (e.Value is bool) {
-          return MaybeLit(new Boogie.LiteralExpr(GetToken(e), (bool)e.Value));
+          return MaybeLit(new Microsoft.Boogie.LiteralExpr(GetToken(e), (bool)e.Value));
         } else if (e is CharLiteralExpr) {
           // we expect e.Value to be a string representing exactly one char
-          Boogie.Expr rawElement = null;  // assignment to please compiler's definite assignment rule
+          Microsoft.Boogie.Expr rawElement = null;  // assignment to please compiler's definite assignment rule
           foreach (var ch in Util.UnescapedCharacters(options, (string)e.Value, false)) {
             Contract.Assert(rawElement == null);  // we should get here only once
-            rawElement = BoogieGenerator.FunctionCall(GetToken(literalExpr), BuiltinFunction.CharFromInt, null, Boogie.Expr.Literal(ch));
+            rawElement = BoogieGenerator.FunctionCall(GetToken(literalExpr), BuiltinFunction.CharFromInt, null, Microsoft.Boogie.Expr.Literal(ch));
           }
           Contract.Assert(rawElement != null);  // there should have been an iteration of the loop above
           return MaybeLit(rawElement, Predef.CharType);
         } else if (e is StringLiteralExpr) {
           var str = (StringLiteralExpr)e;
-          Boogie.Expr seq = BoogieGenerator.FunctionCall(GetToken(literalExpr), BuiltinFunction.SeqEmpty, Predef.BoxType);
+          Microsoft.Boogie.Expr seq = BoogieGenerator.FunctionCall(GetToken(literalExpr), BuiltinFunction.SeqEmpty, Predef.BoxType);
           foreach (var ch in Util.UnescapedCharacters(options, (string)e.Value, str.IsVerbatim)) {
-            var rawElement = BoogieGenerator.FunctionCall(GetToken(literalExpr), BuiltinFunction.CharFromInt, null, Boogie.Expr.Literal(ch));
-            Boogie.Expr elt = BoxIfNecessary(GetToken(literalExpr), rawElement, Type.Char);
+            var rawElement = BoogieGenerator.FunctionCall(GetToken(literalExpr), BuiltinFunction.CharFromInt, null, Microsoft.Boogie.Expr.Literal(ch));
+            Microsoft.Boogie.Expr elt = BoxIfNecessary(GetToken(literalExpr), rawElement, Type.Char);
             seq = BoogieGenerator.FunctionCall(GetToken(literalExpr), BuiltinFunction.SeqBuild, Predef.BoxType, seq, elt);
           }
           return MaybeLit(seq, BoogieGenerator.TrType(new SeqType(Type.Char)));
@@ -917,10 +917,10 @@ namespace Microsoft.Dafny {
           if (e.Type.NormalizeToAncestorType() is BitvectorType bitvectorType) {
             return MaybeLit(BoogieGenerator.BplBvLiteralExpr(GetToken(e), n, bitvectorType));
           } else if (e.Type.IsBigOrdinalType) {
-            var fromNat = FunctionCall(GetToken(literalExpr), "ORD#FromNat", Predef.BigOrdinalType, Boogie.Expr.Literal(n));
+            var fromNat = FunctionCall(GetToken(literalExpr), "ORD#FromNat", Predef.BigOrdinalType, Microsoft.Boogie.Expr.Literal(n));
             return MaybeLit(fromNat, Predef.BigOrdinalType);
           } else {
-            return MaybeLit(Boogie.Expr.Literal(n));
+            return MaybeLit(Microsoft.Boogie.Expr.Literal(n));
           }
         } else if (e.Value is BigDec) {
           if (e.Type.IsFloatingPointType) {
@@ -942,12 +942,12 @@ namespace Microsoft.Dafny {
       private Expr TranslateSeqDisplayExpr(SeqDisplayExpr displayExpr) {
         SeqDisplayExpr e = displayExpr;
         // Note: a LiteralExpr(string) is really another kind of SeqDisplayExpr
-        Boogie.Expr s = BoogieGenerator.FunctionCall(GetToken(displayExpr), BuiltinFunction.SeqEmpty, Predef.BoxType);
+        Microsoft.Boogie.Expr s = BoogieGenerator.FunctionCall(GetToken(displayExpr), BuiltinFunction.SeqEmpty, Predef.BoxType);
         var isLit = true;
         foreach (Expression ee in e.Elements) {
           var rawElement = TrExpr(ee);
           isLit = isLit && BoogieGenerator.IsLit(rawElement);
-          Boogie.Expr elt = BoxIfNecessary(GetToken(displayExpr), rawElement, ee.Type);
+          Microsoft.Boogie.Expr elt = BoxIfNecessary(GetToken(displayExpr), rawElement, ee.Type);
           s = BoogieGenerator.FunctionCall(GetToken(displayExpr), BuiltinFunction.SeqBuild, Predef.BoxType, s, elt);
         }
         if (isLit) {
@@ -959,7 +959,7 @@ namespace Microsoft.Dafny {
 
       private Expr TranslateSeqSelectExpr(SeqSelectExpr selectExpr) {
         SeqSelectExpr e = selectExpr;
-        Boogie.Expr seq = TrExpr(e.Seq);
+        Microsoft.Boogie.Expr seq = TrExpr(e.Seq);
         var seqType = e.Seq.Type.NormalizeToAncestorType();
         Type elmtType = null;
         Type domainType = null;
@@ -977,21 +977,21 @@ namespace Microsoft.Dafny {
           domainType = ((MultiSetType)seqType).Arg;
           elmtType = Type.Int;
         } else { Contract.Assert(false); }
-        Boogie.Type elType = BoogieGenerator.TrType(elmtType);
-        Boogie.Type dType = BoogieGenerator.TrType(domainType);
-        Boogie.Expr e0 = e.E0 == null ? null : TrExpr(e.E0);
+        Microsoft.Boogie.Type elType = BoogieGenerator.TrType(elmtType);
+        Microsoft.Boogie.Type dType = BoogieGenerator.TrType(domainType);
+        Microsoft.Boogie.Expr e0 = e.E0 == null ? null : TrExpr(e.E0);
         if (e0 != null && e.E0.Type.IsBitVectorType) {
           e0 = BoogieGenerator.ConvertExpression(GetToken(e.E0), e0, e.E0.Type, Type.Int);
         }
-        Boogie.Expr e1 = e.E1 == null ? null : TrExpr(e.E1);
+        Microsoft.Boogie.Expr e1 = e.E1 == null ? null : TrExpr(e.E1);
         if (e1 != null && e.E1.Type.IsBitVectorType) {
           e1 = BoogieGenerator.ConvertExpression(GetToken(e.E1), e1, e.E1.Type, Type.Int);
         }
         if (e.SelectOne) {
           Contract.Assert(e1 == null);
-          Boogie.Expr x;
+          Microsoft.Boogie.Expr x;
           if (seqType.IsArrayType) {
-            Boogie.Expr fieldName = BoogieGenerator.FunctionCall(GetToken(selectExpr), BuiltinFunction.IndexField, null, e0);
+            Microsoft.Boogie.Expr fieldName = BoogieGenerator.FunctionCall(GetToken(selectExpr), BuiltinFunction.IndexField, null, e0);
             x = BoogieGenerator.ReadHeap(GetToken(selectExpr), HeapExpr, TrExpr(e.Seq), fieldName);
           } else if (seqType is SeqType) {
             x = BoogieGenerator.FunctionCall(GetToken(selectExpr), BuiltinFunction.SeqIndex, Predef.BoxType, seq, e0);
@@ -999,7 +999,7 @@ namespace Microsoft.Dafny {
             bool finite = ((MapType)seqType).Finite;
             var f = finite ? BuiltinFunction.MapElements : BuiltinFunction.IMapElements;
             x = BoogieGenerator.FunctionCall(GetToken(selectExpr), f, finite ? Predef.MapType : Predef.IMapType, seq);
-            x = Boogie.Expr.Select(x, BoxIfNecessary(GetToken(e), e0, domainType));
+            x = Microsoft.Boogie.Expr.Select(x, BoxIfNecessary(GetToken(e), e0, domainType));
           } else if (seqType is MultiSetType) {
             x = BoogieGenerator.MultisetMultiplicity(GetToken(selectExpr), TrExpr(e.Seq), BoxIfNecessary(GetToken(selectExpr), e0, domainType));
           } else { Contract.Assert(false); x = null; }
@@ -1031,23 +1031,23 @@ namespace Microsoft.Dafny {
 
       private Expr TranslateSeqUpdateExpr(SeqUpdateExpr updateExpr) {
         SeqUpdateExpr e = updateExpr;
-        Boogie.Expr seq = TrExpr(e.Seq);
+        Microsoft.Boogie.Expr seq = TrExpr(e.Seq);
         var seqType = e.Seq.Type.NormalizeToAncestorType();
         if (seqType is SeqType) {
-          Boogie.Expr index = TrExpr(e.Index);
+          Microsoft.Boogie.Expr index = TrExpr(e.Index);
           index = BoogieGenerator.ConvertExpression(GetToken(e.Index), index, e.Index.Type, Type.Int);
-          Boogie.Expr val = BoxIfNecessary(GetToken(updateExpr), TrExpr(e.Value), e.Value.Type);
+          Microsoft.Boogie.Expr val = BoxIfNecessary(GetToken(updateExpr), TrExpr(e.Value), e.Value.Type);
           return BoogieGenerator.FunctionCall(GetToken(updateExpr), BuiltinFunction.SeqUpdate, Predef.BoxType, seq, index, val);
         } else if (seqType is MapType) {
           MapType mt = (MapType)seqType;
-          Boogie.Type maptype = mt.Finite ? Predef.MapType : Predef.IMapType;
-          Boogie.Expr index = BoxIfNecessary(GetToken(updateExpr), TrExpr(e.Index), mt.Domain);
-          Boogie.Expr val = BoxIfNecessary(GetToken(updateExpr), TrExpr(e.Value), mt.Range);
+          Microsoft.Boogie.Type maptype = mt.Finite ? Predef.MapType : Predef.IMapType;
+          Microsoft.Boogie.Expr index = BoxIfNecessary(GetToken(updateExpr), TrExpr(e.Index), mt.Domain);
+          Microsoft.Boogie.Expr val = BoxIfNecessary(GetToken(updateExpr), TrExpr(e.Value), mt.Range);
           return FunctionCall(GetToken(updateExpr), mt.Finite ? "Map#Build" : "IMap#Build", maptype, seq, index, val);
         } else if (seqType is MultiSetType) {
           Type elmtType = Cce.NonNull((MultiSetType)seqType).Arg;
-          Boogie.Expr index = BoxIfNecessary(GetToken(updateExpr), TrExpr(e.Index), elmtType);
-          Boogie.Expr val = TrExpr(e.Value);
+          Microsoft.Boogie.Expr index = BoxIfNecessary(GetToken(updateExpr), TrExpr(e.Index), elmtType);
+          Microsoft.Boogie.Expr val = TrExpr(e.Value);
           return BoogieGenerator.UpdateMultisetMultiplicity(GetToken(updateExpr), seq, index, val);
         } else {
           Contract.Assert(false);
@@ -1058,10 +1058,10 @@ namespace Microsoft.Dafny {
       private Expr TranslateMultiSelectExpr(MultiSelectExpr selectExpr) {
         MultiSelectExpr e = selectExpr;
         Type elmtType = UserDefinedType.ArrayElementType(e.Array.Type); ;
-        Boogie.Type elType = BoogieGenerator.TrType(elmtType);
+        Microsoft.Boogie.Type elType = BoogieGenerator.TrType(elmtType);
 
-        Boogie.Expr fieldName = GetArrayIndexFieldName(GetToken(selectExpr), e.Indices);
-        Boogie.Expr x = BoogieGenerator.ReadHeap(GetToken(selectExpr), HeapExpr, TrExpr(e.Array), fieldName);
+        Microsoft.Boogie.Expr fieldName = GetArrayIndexFieldName(GetToken(selectExpr), e.Indices);
+        Microsoft.Boogie.Expr x = BoogieGenerator.ReadHeap(GetToken(selectExpr), HeapExpr, TrExpr(e.Array), fieldName);
         if (!ModeledAsBoxType(elmtType)) {
           x = BoogieGenerator.FunctionCall(GetToken(selectExpr), BuiltinFunction.Unbox, elType, x);
         }
@@ -1174,31 +1174,31 @@ namespace Microsoft.Dafny {
             var useSurrogateLocal = BoogieGenerator.inBodyInitContext && Expression.AsThis(selectExpr.Obj) != null && !field.IsInstanceIndependentConstant;
             var fType = BoogieGenerator.TrType(field.Type);
             if (useSurrogateLocal) {
-              return new Boogie.IdentifierExpr(GetToken(selectExpr), BoogieGenerator.SurrogateName(field), fType);
+              return new Microsoft.Boogie.IdentifierExpr(GetToken(selectExpr), BoogieGenerator.SurrogateName(field), fType);
             } else if (field is ConstantField) {
               var typeMap = selectExpr.TypeArgumentSubstitutionsWithParents();
               var args = GetTypeParams(field.EnclosingClass).ConvertAll(tp => BoogieGenerator.TypeToTy(typeMap[tp]));
-              Boogie.Expr result;
+              Microsoft.Boogie.Expr result;
               if (field.IsStatic) {
-                result = new Boogie.NAryExpr(GetToken(selectExpr), new Boogie.FunctionCall(BoogieGenerator.GetReadonlyField(field)), args);
+                result = new Microsoft.Boogie.NAryExpr(GetToken(selectExpr), new Microsoft.Boogie.FunctionCall(BoogieGenerator.GetReadonlyField(field)), args);
               } else {
-                Boogie.Expr obj = BoogieGenerator.BoxifyForTraitParent(selectExpr.Origin, TrExpr(selectExpr.Obj), selectExpr.Member, selectExpr.Obj.Type);
+                Microsoft.Boogie.Expr obj = BoogieGenerator.BoxifyForTraitParent(selectExpr.Origin, TrExpr(selectExpr.Obj), selectExpr.Member, selectExpr.Obj.Type);
                 args.Add(obj);
-                result = new Boogie.NAryExpr(GetToken(selectExpr), new Boogie.FunctionCall(BoogieGenerator.GetReadonlyField(field)), args);
+                result = new Microsoft.Boogie.NAryExpr(GetToken(selectExpr), new Microsoft.Boogie.FunctionCall(BoogieGenerator.GetReadonlyField(field)), args);
               }
               result = BoogieGenerator.CondApplyUnbox(GetToken(selectExpr), result, field.Type, selectExpr.Type);
               return result;
             } else {
-              Boogie.Expr obj = TrExpr(selectExpr.Obj);
-              Boogie.Expr result;
+              Microsoft.Boogie.Expr obj = TrExpr(selectExpr.Obj);
+              Microsoft.Boogie.Expr result;
               if (field.IsMutable) {
                 var tok = GetToken(selectExpr);
-                result = BoogieGenerator.ReadHeap(tok, HeapExpr, obj, new Boogie.IdentifierExpr(GetToken(selectExpr), BoogieGenerator.GetField(field)));
+                result = BoogieGenerator.ReadHeap(tok, HeapExpr, obj, new Microsoft.Boogie.IdentifierExpr(GetToken(selectExpr), BoogieGenerator.GetField(field)));
                 result = fType == Predef.BoxType ? result : BoogieGenerator.ApplyUnbox(tok, result, fType);
                 return BoogieGenerator.CondApplyUnbox(tok, result, field.Type, selectExpr.Type);
               } else {
-                result = new Boogie.NAryExpr(GetToken(selectExpr), new Boogie.FunctionCall(BoogieGenerator.GetReadonlyField(field)),
-                  new List<Boogie.Expr> { obj });
+                result = new Microsoft.Boogie.NAryExpr(GetToken(selectExpr), new Microsoft.Boogie.FunctionCall(BoogieGenerator.GetReadonlyField(field)),
+                  new List<Microsoft.Boogie.Expr> { obj });
                 result = BoogieGenerator.CondApplyUnbox(GetToken(selectExpr), result, field.Type, selectExpr.Type);
                 if (BoogieGenerator.IsLit(obj)) {
                   result = MaybeLit(result, BoogieGenerator.TrType(selectExpr.Type));
@@ -1220,7 +1220,7 @@ namespace Microsoft.Dafny {
               args.Add(Old.HeapExpr);
             }
             if (!fn.IsStatic) {
-              Boogie.Expr obj = BoogieGenerator.BoxifyForTraitParent(selectExpr.Origin, TrExpr(selectExpr.Obj), selectExpr.Member, selectExpr.Obj.Type);
+              Microsoft.Boogie.Expr obj = BoogieGenerator.BoxifyForTraitParent(selectExpr.Origin, TrExpr(selectExpr.Obj), selectExpr.Member, selectExpr.Obj.Type);
               args.Add(obj);
             }
             return FunctionCall(GetToken(selectExpr), BoogieGenerator.FunctionHandle(fn), Predef.HandleType, args);
@@ -1228,15 +1228,15 @@ namespace Microsoft.Dafny {
       }
 
       private Expr TranslateMapDisplayExpr(MapDisplayExpr displayExpr) {
-        Boogie.Type maptype = displayExpr.Finite ? Predef.MapType : Predef.IMapType;
-        Boogie.Expr s = BoogieGenerator.FunctionCall(GetToken(displayExpr), displayExpr.Finite ? BuiltinFunction.MapEmpty : BuiltinFunction.IMapEmpty, Predef.BoxType);
+        Microsoft.Boogie.Type maptype = displayExpr.Finite ? Predef.MapType : Predef.IMapType;
+        Microsoft.Boogie.Expr s = BoogieGenerator.FunctionCall(GetToken(displayExpr), displayExpr.Finite ? BuiltinFunction.MapEmpty : BuiltinFunction.IMapEmpty, Predef.BoxType);
         var isLit = true;
         foreach (MapDisplayEntry p in displayExpr.Elements) {
           var rawA = TrExpr(p.A);
           var rawB = TrExpr(p.B);
           isLit = isLit && BoogieGenerator.IsLit(rawA) && BoogieGenerator.IsLit(rawB);
-          Boogie.Expr elt = BoxIfNecessary(GetToken(displayExpr), rawA, Cce.NonNull(p.A.Type));
-          Boogie.Expr elt2 = BoxIfNecessary(GetToken(displayExpr), rawB, Cce.NonNull(p.B.Type));
+          Microsoft.Boogie.Expr elt = BoxIfNecessary(GetToken(displayExpr), rawA, Cce.NonNull(p.A.Type));
+          Microsoft.Boogie.Expr elt2 = BoxIfNecessary(GetToken(displayExpr), rawB, Cce.NonNull(p.B.Type));
           s = FunctionCall(GetToken(displayExpr), displayExpr.Finite ? "Map#Build" : "IMap#Build", maptype, s, elt, elt2);
         }
         if (isLit) {
@@ -1247,8 +1247,8 @@ namespace Microsoft.Dafny {
       }
 
       private Expr TranslateBoogieFunctionCall(BoogieFunctionCall call) {
-        var id = new Boogie.IdentifierExpr(GetToken(call), call.FunctionName, BoogieGenerator.TrType(call.Type));
-        var args = new List<Boogie.Expr>();
+        var id = new Microsoft.Boogie.IdentifierExpr(GetToken(call), call.FunctionName, BoogieGenerator.TrType(call.Type));
+        var args = new List<Microsoft.Boogie.Expr>();
         foreach (var arg in call.TyArgs) {
           args.Add(BoogieGenerator.TypeToTy(arg));
         }
@@ -1265,16 +1265,16 @@ namespace Microsoft.Dafny {
         foreach (var arg in call.Args) {
           args.Add(TrExpr(arg));
         }
-        return new Boogie.NAryExpr(GetToken(call), new Boogie.FunctionCall(id), args);
+        return new Microsoft.Boogie.NAryExpr(GetToken(call), new Microsoft.Boogie.FunctionCall(id), args);
       }
 
       private Expr TranslateSetDisplayExpr(SetDisplayExpr displayExpr) {
-        Boogie.Expr s = BoogieGenerator.FunctionCall(GetToken(displayExpr), displayExpr.Finite ? BuiltinFunction.SetEmpty : BuiltinFunction.ISetEmpty, Predef.BoxType);
+        Microsoft.Boogie.Expr s = BoogieGenerator.FunctionCall(GetToken(displayExpr), displayExpr.Finite ? BuiltinFunction.SetEmpty : BuiltinFunction.ISetEmpty, Predef.BoxType);
         var isLit = true;
         foreach (Expression ee in displayExpr.Elements) {
           var rawElement = TrExpr(ee);
           isLit = isLit && BoogieGenerator.IsLit(rawElement);
-          Boogie.Expr ss = BoxIfNecessary(GetToken(displayExpr), rawElement, Cce.NonNull(ee.Type));
+          Microsoft.Boogie.Expr ss = BoxIfNecessary(GetToken(displayExpr), rawElement, Cce.NonNull(ee.Type));
           s = BoogieGenerator.FunctionCall(GetToken(displayExpr), displayExpr.Finite ? BuiltinFunction.SetUnionOne : BuiltinFunction.ISetUnionOne, Predef.BoxType, s, ss);
         }
         if (isLit) {
@@ -1300,7 +1300,7 @@ namespace Microsoft.Dafny {
           var floatType = vt.Name;
           var boogieType = floatType == "fp64" ? BoogieGenerator.BplFp64Type : BoogieGenerator.BplFp32Type;
 
-          Expr CallFloatFunction(string functionName, Boogie.Type returnType, params Expr[] args) {
+          Expr CallFloatFunction(string functionName, Microsoft.Boogie.Type returnType, params Expr[] args) {
             return FunctionCall(GetToken(expr), functionName, returnType, args);
           }
 
@@ -1358,8 +1358,8 @@ namespace Microsoft.Dafny {
         var id = new Bpl.IdentifierExpr(GetToken(expr), expr.Function.FullSanitizedName, BoogieGenerator.TrType(expr.Type));
         return new NAryExpr(GetToken(expr), new FunctionCall(id), args);
       }
-      public Expr TrToFunctionCall(Boogie.IToken tok, string function, Boogie.Type returnType, Boogie.Expr e0, Boogie.Expr e1, bool liftLit) {
-        Boogie.Expr re = FunctionCall(tok, function, returnType, e0, e1);
+      public Expr TrToFunctionCall(Microsoft.Boogie.IToken tok, string function, Microsoft.Boogie.Type returnType, Microsoft.Boogie.Expr e0, Microsoft.Boogie.Expr e1, bool liftLit) {
+        Microsoft.Boogie.Expr re = FunctionCall(tok, function, returnType, e0, e1);
         if (liftLit) {
           re = MaybeLit(re, returnType);
         }
@@ -1369,7 +1369,7 @@ namespace Microsoft.Dafny {
       private Expr TrLambdaExpr(LambdaExpr e) {
         Contract.Requires(e != null);
 
-        var bvars = new List<Boogie.Variable>();
+        var bvars = new List<Microsoft.Boogie.Variable>();
 
         var varNameGen = BoogieGenerator.CurrentIdGenerator.NestedFreshIdGenerator("$l#");
 
@@ -1384,7 +1384,7 @@ BplBoundVar(varNameGen.FreshId(string.Format("#{0}#", bv.Name)), Predef.BoxType,
         }).ToDictionary(x => x.Key, x => x.Value);
         var su = new Substituter(null, subst, new Dictionary<TypeParameter, Type>());
         var et = WithLambdaHeap(heap);
-        var lvars = new List<Boogie.Variable>();
+        var lvars = new List<Microsoft.Boogie.Variable>();
         var ly = BplBoundVar(varNameGen.FreshId("#ly#"), Predef.LayerType, lvars);
         et = et.WithLayer(ly);
 
@@ -1400,19 +1400,19 @@ BplBoundVar(varNameGen.FreshId(string.Format("#{0}#", bv.Name)), Predef.BoxType,
           reqbody = BplAnd(isBoxes, BplImp(et.CanCallAssumption(range), et.TrExpr(range)));
         }
 
-        var rdvars = new List<Boogie.Variable>();
+        var rdvars = new List<Microsoft.Boogie.Variable>();
         var o = BplBoundVar(varNameGen.FreshId("#o#"), Predef.RefType, rdvars);
-        Boogie.Expr rdbody = new Boogie.LambdaExpr(GetToken(e), [], rdvars, null,
+        Microsoft.Boogie.Expr rdbody = new Microsoft.Boogie.LambdaExpr(GetToken(e), [], rdvars, null,
           BoogieGenerator.InRWClause(GetToken(e), o, null, e.Reads.Expressions.ConvertAll(su.SubstFrameExpr), et, null, null));
         rdbody = FunctionCall(GetToken(e), "SetRef_to_SetBox", Predef.SetType, rdbody);
 
         return MaybeLit(
           BoogieGenerator.FunctionCall(GetToken(e), BuiltinFunction.AtLayer, Predef.HandleType,
-            new Boogie.LambdaExpr(GetToken(e), [], lvars, null,
+            new Microsoft.Boogie.LambdaExpr(GetToken(e), [], lvars, null,
               FunctionCall(GetToken(e), BoogieGenerator.Handle(e.BoundVars.Count), Predef.BoxType,
-                new Boogie.LambdaExpr(GetToken(e), [], bvars, null, ebody),
-                new Boogie.LambdaExpr(GetToken(e), [], bvars, null, reqbody),
-                new Boogie.LambdaExpr(GetToken(e), [], bvars, null, rdbody))),
+                new Microsoft.Boogie.LambdaExpr(GetToken(e), [], bvars, null, ebody),
+                new Microsoft.Boogie.LambdaExpr(GetToken(e), [], bvars, null, reqbody),
+                new Microsoft.Boogie.LambdaExpr(GetToken(e), [], bvars, null, rdbody))),
             layerIntraCluster != null ? layerIntraCluster.ToExpr() : layerInterCluster.ToExpr()),
           Predef.HandleType);
       }
@@ -1461,29 +1461,29 @@ BplBoundVar(varNameGen.FreshId(string.Format("#{0}#", bv.Name)), Predef.BoxType,
         return r ?? new BoogieWrapper(ArbitraryValue(e.Type), e.Type);
       }
 
-      public Boogie.Expr TrBoundVariables(List<BoundVar/*!*/> boundVars, List<Variable> bvars) {
+      public Microsoft.Boogie.Expr TrBoundVariables(List<BoundVar/*!*/> boundVars, List<Variable> bvars) {
         return TrBoundVariables(boundVars, bvars, false);
       }
 
-      public Boogie.Expr TrBoundVariables(List<BoundVar/*!*/> boundVars, List<Variable> bvars, bool translateAsLocals, List<bool>/*?*/ freeOfAlloc = null) {
+      public Microsoft.Boogie.Expr TrBoundVariables(List<BoundVar/*!*/> boundVars, List<Variable> bvars, bool translateAsLocals, List<bool>/*?*/ freeOfAlloc = null) {
         Contract.Requires(boundVars != null);
         Contract.Requires(bvars != null);
         Contract.Requires(freeOfAlloc == null || freeOfAlloc.Count == boundVars.Count);
-        Contract.Ensures(Contract.Result<Boogie.Expr>() != null);
+        Contract.Ensures(Contract.Result<Microsoft.Boogie.Expr>() != null);
 
-        Boogie.Expr typeAntecedent = Boogie.Expr.True;
+        Microsoft.Boogie.Expr typeAntecedent = Microsoft.Boogie.Expr.True;
         var i = 0;
         foreach (BoundVar bv in boundVars) {
-          var tid = new Boogie.TypedIdent(bv.Origin, bv.AssignUniqueName(BoogieGenerator.CurrentDeclaration.IdGenerator), BoogieGenerator.TrType(bv.Type));
-          Boogie.Variable bvar;
+          var tid = new Microsoft.Boogie.TypedIdent(bv.Origin, bv.AssignUniqueName(BoogieGenerator.CurrentDeclaration.IdGenerator), BoogieGenerator.TrType(bv.Type));
+          Microsoft.Boogie.Variable bvar;
           if (translateAsLocals) {
-            bvar = new Boogie.LocalVariable(bv.Origin, tid);
+            bvar = new Microsoft.Boogie.LocalVariable(bv.Origin, tid);
           } else {
-            bvar = new Boogie.BoundVariable(bv.Origin, tid);
+            bvar = new Microsoft.Boogie.BoundVariable(bv.Origin, tid);
           }
           bvars.Add(bvar);
           var useAlloc = freeOfAlloc == null || freeOfAlloc[i] ? NOALLOC : ISALLOC;
-          Boogie.Expr wh = BoogieGenerator.GetWhereClause(bv.Origin, new Boogie.IdentifierExpr(bv.Origin, bvar), bv.Type, this, useAlloc);
+          Microsoft.Boogie.Expr wh = BoogieGenerator.GetWhereClause(bv.Origin, new Microsoft.Boogie.IdentifierExpr(bv.Origin, bvar), bv.Type, this, useAlloc);
           if (wh != null) {
             typeAntecedent = BplAnd(typeAntecedent, wh);
           }
@@ -1492,26 +1492,26 @@ BplBoundVar(varNameGen.FreshId(string.Format("#{0}#", bv.Name)), Predef.BoxType,
         return typeAntecedent;
       }
 
-      public List<Tuple<Boogie.Variable, Boogie.Expr>> TrBoundVariables_SeparateWhereClauses(List<BoundVar/*!*/> boundVars) {
+      public List<Tuple<Microsoft.Boogie.Variable, Microsoft.Boogie.Expr>> TrBoundVariables_SeparateWhereClauses(List<BoundVar/*!*/> boundVars) {
         Contract.Requires(boundVars != null);
-        Contract.Ensures(Contract.Result<List<Tuple<Boogie.Variable, Boogie.Expr>>>() != null);
+        Contract.Ensures(Contract.Result<List<Tuple<Microsoft.Boogie.Variable, Microsoft.Boogie.Expr>>>() != null);
 
-        var varsAndAntecedents = new List<Tuple<Boogie.Variable, Boogie.Expr>>();
+        var varsAndAntecedents = new List<Tuple<Microsoft.Boogie.Variable, Microsoft.Boogie.Expr>>();
         foreach (BoundVar bv in boundVars) {
-          var tid = new Boogie.TypedIdent(bv.Origin, bv.AssignUniqueName(BoogieGenerator.CurrentDeclaration.IdGenerator), BoogieGenerator.TrType(bv.Type));
-          var bvar = new Boogie.BoundVariable(bv.Origin, tid);
-          var wh = BoogieGenerator.GetWhereClause(bv.Origin, new Boogie.IdentifierExpr(bv.Origin, bvar), bv.Type, this, NOALLOC);
-          varsAndAntecedents.Add(Tuple.Create<Boogie.Variable, Boogie.Expr>(bvar, wh));
+          var tid = new Microsoft.Boogie.TypedIdent(bv.Origin, bv.AssignUniqueName(BoogieGenerator.CurrentDeclaration.IdGenerator), BoogieGenerator.TrType(bv.Type));
+          var bvar = new Microsoft.Boogie.BoundVariable(bv.Origin, tid);
+          var wh = BoogieGenerator.GetWhereClause(bv.Origin, new Microsoft.Boogie.IdentifierExpr(bv.Origin, bvar), bv.Type, this, NOALLOC);
+          varsAndAntecedents.Add(Tuple.Create<Microsoft.Boogie.Variable, Microsoft.Boogie.Expr>(bvar, wh));
         }
         return varsAndAntecedents;
       }
 
-      public Boogie.Expr TrBoundVariablesRename(List<BoundVar> boundVars, List<Variable> bvars, out Dictionary<IVariable, Expression> substMap) {
+      public Microsoft.Boogie.Expr TrBoundVariablesRename(List<BoundVar> boundVars, List<Variable> bvars, out Dictionary<IVariable, Expression> substMap) {
         Contract.Requires(boundVars != null);
         Contract.Requires(bvars != null);
 
         substMap = new Dictionary<IVariable, Expression>();
-        Boogie.Expr typeAntecedent = Boogie.Expr.True;
+        Microsoft.Boogie.Expr typeAntecedent = Microsoft.Boogie.Expr.True;
         foreach (BoundVar bv in boundVars) {
           var newBoundVar = new BoundVar(bv.Origin, bv.Name, bv.Type);
           IdentifierExpr ie = new IdentifierExpr(newBoundVar.Origin, newBoundVar.AssignUniqueName(BoogieGenerator.CurrentDeclaration.IdGenerator)) {
@@ -1519,10 +1519,10 @@ BplBoundVar(varNameGen.FreshId(string.Format("#{0}#", bv.Name)), Predef.BoxType,
             Type = newBoundVar.Type
           };
           substMap.Add(bv, ie);
-          Boogie.Variable bvar = new Boogie.BoundVariable(newBoundVar.Origin, new Boogie.TypedIdent(newBoundVar.Origin, newBoundVar.AssignUniqueName(BoogieGenerator.CurrentDeclaration.IdGenerator), BoogieGenerator.TrType(newBoundVar.Type)));
+          Microsoft.Boogie.Variable bvar = new Microsoft.Boogie.BoundVariable(newBoundVar.Origin, new Microsoft.Boogie.TypedIdent(newBoundVar.Origin, newBoundVar.AssignUniqueName(BoogieGenerator.CurrentDeclaration.IdGenerator), BoogieGenerator.TrType(newBoundVar.Type)));
           bvars.Add(bvar);
-          var bIe = new Boogie.IdentifierExpr(bvar.tok, bvar);
-          Boogie.Expr wh = BoogieGenerator.GetWhereClause(bv.Origin, bIe, newBoundVar.Type, this, NOALLOC);
+          var bIe = new Microsoft.Boogie.IdentifierExpr(bvar.tok, bvar);
+          Microsoft.Boogie.Expr wh = BoogieGenerator.GetWhereClause(bv.Origin, bIe, newBoundVar.Type, this, NOALLOC);
           if (wh != null) {
             typeAntecedent = BplAnd(typeAntecedent, wh);
           }
@@ -1530,16 +1530,16 @@ BplBoundVar(varNameGen.FreshId(string.Format("#{0}#", bv.Name)), Predef.BoxType,
         return typeAntecedent;
       }
 
-      public List<Boogie.Expr> FunctionInvocationArguments(FunctionCallExpr e, Boogie.Expr layerArgument, Boogie.Expr revealArgument) {
+      public List<Microsoft.Boogie.Expr> FunctionInvocationArguments(FunctionCallExpr e, Microsoft.Boogie.Expr layerArgument, Microsoft.Boogie.Expr revealArgument) {
         bool dummy;
         return FunctionInvocationArguments(e, layerArgument, revealArgument, false, out dummy);
       }
 
-      public List<Boogie.Expr> FunctionInvocationArguments(FunctionCallExpr e, Boogie.Expr layerArgument, Boogie.Expr revealArgument, bool omitHeapArgument, out bool argsAreLit) {
+      public List<Microsoft.Boogie.Expr> FunctionInvocationArguments(FunctionCallExpr e, Microsoft.Boogie.Expr layerArgument, Microsoft.Boogie.Expr revealArgument, bool omitHeapArgument, out bool argsAreLit) {
         Contract.Requires(e != null);
-        Contract.Ensures(Contract.Result<List<Boogie.Expr>>() != null);
+        Contract.Ensures(Contract.Result<List<Microsoft.Boogie.Expr>>() != null);
 
-        var args = new List<Boogie.Expr>();
+        var args = new List<Microsoft.Boogie.Expr>();
 
         // first add type arguments
         var tyParams = GetTypeParams(e.Function);
@@ -1582,18 +1582,18 @@ BplBoundVar(varNameGen.FreshId(string.Format("#{0}#", bv.Name)), Predef.BoxType,
         return args;
       }
 
-      public Boogie.Expr GetArrayIndexFieldName(IOrigin tok, List<Expression> indices) {
+      public Microsoft.Boogie.Expr GetArrayIndexFieldName(IOrigin tok, List<Expression> indices) {
         return BoogieGenerator.GetArrayIndexFieldName(tok, indices.ConvertAll(idx => {
           var e = TrExpr(idx);
           return BoogieGenerator.ConvertExpression(GetToken(idx), e, idx.Type, Type.Int);
         }));
       }
 
-      public Boogie.Expr BoxIfNecessary(IOrigin tok, Boogie.Expr e, Type fromType) {
+      public Microsoft.Boogie.Expr BoxIfNecessary(IOrigin tok, Microsoft.Boogie.Expr e, Type fromType) {
         Contract.Requires(tok != null);
         Contract.Requires(e != null);
         Contract.Requires(fromType != null);
-        Contract.Ensures(Contract.Result<Boogie.Expr>() != null);
+        Contract.Ensures(Contract.Result<Microsoft.Boogie.Expr>() != null);
         return BoogieGenerator.BoxIfNecessary(tok, e, fromType);
       }
 
@@ -1651,14 +1651,14 @@ BplBoundVar(varNameGen.FreshId(string.Format("#{0}#", bv.Name)), Predef.BoxType,
 
       private QKeyValue TrBooleanAttribute(string name, Expression arg, QKeyValue rest) {
         var boolArg = RemoveLit(TrExpr(arg));
-        return boolArg is Boogie.LiteralExpr { IsTrue: true } or Boogie.LiteralExpr { IsFalse: true }
+        return boolArg is Microsoft.Boogie.LiteralExpr { IsTrue: true } or Microsoft.Boogie.LiteralExpr { IsFalse: true }
           ? new QKeyValue(arg.Origin, name, new List<object> { boolArg }, rest)
           : rest;
       }
 
       private QKeyValue TrIntegerAttribute(string name, Expression arg, QKeyValue rest) {
         var intArg = RemoveLit(TrExpr(arg));
-        return intArg is Boogie.LiteralExpr { isBigNum: true }
+        return intArg is Microsoft.Boogie.LiteralExpr { isBigNum: true }
           ? new QKeyValue(arg.Origin, name, new List<object> { intArg }, rest)
           : rest;
       }
@@ -1706,13 +1706,13 @@ BplBoundVar(varNameGen.FreshId(string.Format("#{0}#", bv.Name)), Predef.BoxType,
           } else if (name is "rlimit" && attr.Args.Count == 1) {
             // Values for _rlimit are already in terms of Boogie units (1000 x user-provided value) because they're
             // derived from command-line rlimit settings. Values for rlimit still need to be multiplied.
-            if (RemoveLit(TrExpr(attr.Args[0])) is not Boogie.LiteralExpr { isBigNum: true } litExpr) {
+            if (RemoveLit(TrExpr(attr.Args[0])) is not Microsoft.Boogie.LiteralExpr { isBigNum: true } litExpr) {
               continue;
             }
 
-            var limit = new Boogie.LiteralExpr(
+            var limit = new Microsoft.Boogie.LiteralExpr(
               litExpr.tok,
-              BigNum.FromUInt(Boogie.Util.BoundedMultiply((uint)litExpr.asBigNum.ToIntSafe, 1000)),
+              BigNum.FromUInt(Microsoft.Boogie.Util.BoundedMultiply((uint)litExpr.asBigNum.ToIntSafe, 1000)),
               litExpr.Immutable);
             kv = new QKeyValue(attr.Origin, name, new List<object> { limit }, kv);
           } else if (name is "resource_limit" && attr.Args.Count == 1) {
@@ -1722,7 +1722,7 @@ BplBoundVar(varNameGen.FreshId(string.Format("#{0}#", bv.Name)), Predef.BoxType,
             var strArg = arg.AsStringLiteral();
             if (strArg != null) {
               if (DafnyOptions.TryParseResourceCount(strArg, out var resourceLimit)) {
-                limit = new Boogie.LiteralExpr(attr.Origin, BigNum.FromUInt(resourceLimit), true);
+                limit = new Microsoft.Boogie.LiteralExpr(attr.Origin, BigNum.FromUInt(resourceLimit), true);
               } else {
                 BoogieGenerator.reporter.Error(MessageSource.Verifier, attr.Origin,
                   $"failed to parse resource count: {strArg}");
@@ -1739,16 +1739,16 @@ BplBoundVar(varNameGen.FreshId(string.Format("#{0}#", bv.Name)), Predef.BoxType,
 
       // --------------- help routines ---------------
 
-      public Boogie.Expr IsAlloced(IOrigin tok, Boogie.Expr e) {
+      public Microsoft.Boogie.Expr IsAlloced(IOrigin tok, Microsoft.Boogie.Expr e) {
         Contract.Requires(HeapExpr != null);
         return BoogieGenerator.IsAlloced(tok, HeapExpr, e);
       }
 
-      public Boogie.Expr GoodRef(IOrigin tok, Boogie.Expr e, Type type) {
+      public Microsoft.Boogie.Expr GoodRef(IOrigin tok, Microsoft.Boogie.Expr e, Type type) {
         Contract.Requires(tok != null);
         Contract.Requires(e != null);
         Contract.Requires(type != null);
-        Contract.Ensures(Contract.Result<Boogie.Expr>() != null);
+        Contract.Ensures(Contract.Result<Microsoft.Boogie.Expr>() != null);
 
         // Add $Is and $IsAlloc
         return BoogieGenerator.GetWhereClause(tok, e, type, this, ISALLOC);
@@ -1776,11 +1776,11 @@ BplBoundVar(varNameGen.FreshId(string.Format("#{0}#", bv.Name)), Predef.BoxType,
         Contract.Requires(expr != null);
         Contract.Requires(this != null);
         Contract.Requires(BoogieGenerator.Predef != null);
-        Contract.Ensures(Contract.Result<Boogie.Expr>() != null);
+        Contract.Ensures(Contract.Result<Microsoft.Boogie.Expr>() != null);
         cco ??= selfCallAllowance;
 
         if (expr is LiteralExpr or ThisExpr or IdentifierExpr or WildcardExpr or DoubleWildcardExpr or BoogieWrapper) {
-          return Boogie.Expr.True;
+          return Microsoft.Boogie.Expr.True;
         } else if (expr is DisplayExpression) {
           DisplayExpression e = (DisplayExpression)expr;
           return CanCallAssumption(e.Elements, cco);
@@ -1799,7 +1799,7 @@ BplBoundVar(varNameGen.FreshId(string.Format("#{0}#", bv.Name)), Predef.BoxType,
             if (dtor.EnclosingCtors.Count == dtor.EnclosingCtors[0].EnclosingDatatype.Ctors.Count) {
               // Every constructor has this destructor; might as well assume that here.
               var correctConstructor = BplOr(dtor.EnclosingCtors.ConvertAll(
-                ctor => FunctionCall(e.Origin, ctor.QueryField.FullSanitizedName, Boogie.Type.Bool, TrExpr(e.Obj))));
+                ctor => FunctionCall(e.Origin, ctor.QueryField.FullSanitizedName, Microsoft.Boogie.Type.Bool, TrExpr(e.Obj))));
               r = BplAnd(r, correctConstructor);
             }
           } else if (e.Member is ConstantField { Rhs: { } rhs } && BoogieGenerator.RevealedInScope(e.Member)) {
@@ -1808,7 +1808,7 @@ BplBoundVar(varNameGen.FreshId(string.Format("#{0}#", bv.Name)), Predef.BoxType,
           return r;
         } else if (expr is SeqSelectExpr) {
           SeqSelectExpr e = (SeqSelectExpr)expr;
-          Boogie.Expr total = CanCallAssumption(e.Seq, cco);
+          Microsoft.Boogie.Expr total = CanCallAssumption(e.Seq, cco);
           if (e.E0 != null) {
             total = BplAnd(total, CanCallAssumption(e.E0, cco));
           }
@@ -1821,7 +1821,7 @@ BplBoundVar(varNameGen.FreshId(string.Format("#{0}#", bv.Name)), Predef.BoxType,
           return CanCallAssumption((IEnumerable<Expression>)e.Indices, cco, CanCallAssumption(e.Array, cco));
         } else if (expr is SeqUpdateExpr) {
           SeqUpdateExpr e = (SeqUpdateExpr)expr;
-          Boogie.Expr total = CanCallAssumption(e.Seq, cco);
+          Microsoft.Boogie.Expr total = CanCallAssumption(e.Seq, cco);
           total = BplAnd(total, CanCallAssumption(e.Index, cco));
           total = BplAnd(total, CanCallAssumption(e.Value, cco));
           return total;
@@ -1829,8 +1829,8 @@ BplBoundVar(varNameGen.FreshId(string.Format("#{0}#", bv.Name)), Predef.BoxType,
         } else if (expr is ApplyExpr) {
           ApplyExpr e = (ApplyExpr)expr;
 
-          Func<Expression, Boogie.Expr> TrArg = arg => {
-            Boogie.Expr inner = TrExpr(arg);
+          Func<Expression, Microsoft.Boogie.Expr> TrArg = arg => {
+            Microsoft.Boogie.Expr inner = TrExpr(arg);
             if (ModeledAsBoxType(arg.Type)) {
               return inner;
             } else {
@@ -1844,7 +1844,7 @@ BplBoundVar(varNameGen.FreshId(string.Format("#{0}#", bv.Name)), Predef.BoxType,
               Cons(TrExpr(e.Function),
                 e.Args.ConvertAll(arg => TrArg(arg)))));
 
-          var requiresk = FunctionCall(e.Origin, Requires(e.Args.Count), Boogie.Type.Bool, args);
+          var requiresk = FunctionCall(e.Origin, Requires(e.Args.Count), Microsoft.Boogie.Type.Bool, args);
           return BplAnd(
             BplAnd(
               Cons(CanCallAssumption(e.Function, cco),
@@ -1853,13 +1853,13 @@ BplBoundVar(varNameGen.FreshId(string.Format("#{0}#", bv.Name)), Predef.BoxType,
 
         } else if (expr is FunctionCallExpr) {
           FunctionCallExpr e = (FunctionCallExpr)expr;
-          Boogie.Expr r = CanCallAssumption(e.Receiver, cco);
+          Microsoft.Boogie.Expr r = CanCallAssumption(e.Receiver, cco);
           r = BplAnd(r, CanCallAssumption(e.Args, cco));
           if (!(e.Function is SpecialFunction)) {
-            Boogie.IdentifierExpr canCallFuncID = new Boogie.IdentifierExpr(expr.Origin, e.Function.FullSanitizedName + "#canCall", Boogie.Type.Bool);
-            List<Boogie.Expr> args = FunctionInvocationArguments(e, null, null);
-            Boogie.Expr canCallFuncAppl = new Boogie.NAryExpr(BoogieGenerator.GetToken(expr), new Boogie.FunctionCall(canCallFuncID), args);
-            var add = cco != null && cco.MakeAllowance(e.Function) ? Boogie.Expr.Or(TrExpr(MakeAllowance(e, cco)), canCallFuncAppl) : canCallFuncAppl;
+            Microsoft.Boogie.IdentifierExpr canCallFuncID = new Microsoft.Boogie.IdentifierExpr(expr.Origin, e.Function.FullSanitizedName + "#canCall", Microsoft.Boogie.Type.Bool);
+            List<Microsoft.Boogie.Expr> args = FunctionInvocationArguments(e, null, null);
+            Microsoft.Boogie.Expr canCallFuncAppl = new Microsoft.Boogie.NAryExpr(BoogieGenerator.GetToken(expr), new Microsoft.Boogie.FunctionCall(canCallFuncID), args);
+            var add = cco != null && cco.MakeAllowance(e.Function) ? Microsoft.Boogie.Expr.Or(TrExpr(MakeAllowance(e, cco)), canCallFuncAppl) : canCallFuncAppl;
             r = BplAnd(r, add);
           }
           return r;
@@ -1914,7 +1914,7 @@ BplBoundVar(varNameGen.FreshId(string.Format("#{0}#", bv.Name)), Predef.BoxType,
           return OldAt(e.AtLabel).CanCallAssumption(e.Expr, cco);
         } else if (expr is UnchangedExpr) {
           var e = (UnchangedExpr)expr;
-          Boogie.Expr be = Boogie.Expr.True;
+          Microsoft.Boogie.Expr be = Microsoft.Boogie.Expr.True;
           foreach (var fe in e.Frame) {
             be = BplAnd(be, CanCallAssumption(fe.E, cco));
           }
@@ -1934,17 +1934,17 @@ BplBoundVar(varNameGen.FreshId(string.Format("#{0}#", bv.Name)), Predef.BoxType,
         } else if (expr is LambdaExpr) {
           var e = (LambdaExpr)expr;
 
-          var bvarsAndAntecedents = new List<Tuple<Boogie.Variable, Boogie.Expr>>();
+          var bvarsAndAntecedents = new List<Tuple<Microsoft.Boogie.Variable, Microsoft.Boogie.Expr>>();
           var varNameGen = BoogieGenerator.CurrentIdGenerator.NestedFreshIdGenerator("$l#");
 
-          Boogie.Expr heap; var hVar = BplBoundVar(varNameGen.FreshId("#heap#"), BoogieGenerator.Predef.HeapType, out heap);
+          Microsoft.Boogie.Expr heap; var hVar = BplBoundVar(varNameGen.FreshId("#heap#"), BoogieGenerator.Predef.HeapType, out heap);
           var et = WithLambdaHeap(heap);
 
           Dictionary<IVariable, Expression> subst = new Dictionary<IVariable, Expression>();
           foreach (var bv in e.BoundVars) {
-            Boogie.Expr ve; var yVar = BplBoundVar(varNameGen.FreshId(string.Format("#{0}#", bv.Name)), BoogieGenerator.TrType(bv.Type), out ve);
-            var wh = BoogieGenerator.GetWhereClause(bv.Origin, new Boogie.IdentifierExpr(bv.Origin, yVar), bv.Type, et, NOALLOC);
-            bvarsAndAntecedents.Add(Tuple.Create<Boogie.Variable, Boogie.Expr>(yVar, wh));
+            Microsoft.Boogie.Expr ve; var yVar = BplBoundVar(varNameGen.FreshId(string.Format("#{0}#", bv.Name)), BoogieGenerator.TrType(bv.Type), out ve);
+            var wh = BoogieGenerator.GetWhereClause(bv.Origin, new Microsoft.Boogie.IdentifierExpr(bv.Origin, yVar), bv.Type, et, NOALLOC);
+            bvarsAndAntecedents.Add(Tuple.Create<Microsoft.Boogie.Variable, Microsoft.Boogie.Expr>(yVar, wh));
             subst[bv] = new BoogieWrapper(ve, bv.Type);
           }
 
@@ -1957,7 +1957,7 @@ BplBoundVar(varNameGen.FreshId(string.Format("#{0}#", bv.Name)), Predef.BoxType,
           // It's important to add the heap last to "bvarsAndAntecedents", because the heap may occur in the antecedents of
           // the other variables and BplForallTrim processes the given tuples in order.
           var goodHeap = BoogieGenerator.FunctionCall(e.Origin, BuiltinFunction.IsGoodHeap, null, heap);
-          bvarsAndAntecedents.Add(Tuple.Create<Boogie.Variable, Boogie.Expr>(hVar, goodHeap));
+          bvarsAndAntecedents.Add(Tuple.Create<Microsoft.Boogie.Variable, Microsoft.Boogie.Expr>(hVar, goodHeap));
 
           //TRIG (forall $l#0#heap#0: Heap, $l#0#x#0: int :: true)
           //TRIG (forall $l#0#heap#0: Heap, $l#0#t#0: DatatypeType :: _module.__default.TMap#canCall(_module._default.TMap$A, _module._default.TMap$B, $l#0#heap#0, $l#0#t#0, f#0))
@@ -1984,8 +1984,8 @@ BplBoundVar(varNameGen.FreshId(string.Format("#{0}#", bv.Name)), Predef.BoxType,
             // that is (without the let expression):
             //     forall x,y :: R(x,y) ==> R(project_x(F(x,y)), project_y(F(x,y))) && F(project_x(F(x,y)), project_y(F(x,y))) == F(x,y)
             // The triggers for the quantification are those detected for the given map comprehension, if any.
-            List<Boogie.Variable> bvs;
-            List<Boogie.Expr> args;
+            List<Microsoft.Boogie.Variable> bvs;
+            List<Microsoft.Boogie.Expr> args;
             BoogieGenerator.CreateBoundVariables(mc.BoundVars, out bvs, out args);
             Contract.Assert(mc.BoundVars.Count == bvs.Count);
             BoogieGenerator.CreateMapComprehensionProjectionFunctions(mc);
@@ -2000,12 +2000,12 @@ BplBoundVar(varNameGen.FreshId(string.Format("#{0}#", bv.Name)), Predef.BoxType,
             var trig = BoogieGenerator.TrTrigger(this, e.Attributes, expr.Origin, substMap);
             substMap = new Dictionary<IVariable, Expression>();
             for (var i = 0; i < mc.BoundVars.Count; i++) {
-              var p = new Boogie.NAryExpr(BoogieGenerator.GetToken(mc), new Boogie.FunctionCall(mc.ProjectionFunctions[i]), new List<Boogie.Expr> { F });
+              var p = new Microsoft.Boogie.NAryExpr(BoogieGenerator.GetToken(mc), new Microsoft.Boogie.FunctionCall(mc.ProjectionFunctions[i]), new List<Microsoft.Boogie.Expr> { F });
               substMap.Add(e.BoundVars[i], new BoogieWrapper(p, e.BoundVars[i].Type));
             }
             var Rprime = TrExpr(Substitute(mc.Range, null, substMap));
             var Fprime = TrExpr(Substitute(mc.TermLeft, null, substMap));
-            var defn = BplForall(bvs, trig, BplImp(R, BplAnd(Rprime, Boogie.Expr.Eq(F, Fprime))));
+            var defn = BplForall(bvs, trig, BplImp(R, BplAnd(Rprime, Microsoft.Boogie.Expr.Eq(F, Fprime))));
             canCall = BplAnd(canCall, defn);
           }
           // Create a list of all possible bound variables
@@ -2019,10 +2019,10 @@ BplBoundVar(varNameGen.FreshId(string.Format("#{0}#", bv.Name)), Predef.BoxType,
           return CanCallAssumption(e.E, cco);
         } else if (expr is ITEExpr) {
           ITEExpr e = (ITEExpr)expr;
-          Boogie.Expr total = CanCallAssumption(e.Test, cco);
-          Boogie.Expr test = TrExpr(e.Test);
+          Microsoft.Boogie.Expr total = CanCallAssumption(e.Test, cco);
+          Microsoft.Boogie.Expr test = TrExpr(e.Test);
           total = BplAnd(total, BplImp(test, CanCallAssumption(e.Thn, cco)));
-          total = BplAnd(total, BplImp(Boogie.Expr.Not(test), CanCallAssumption(e.Els, cco)));
+          total = BplAnd(total, BplImp(Microsoft.Boogie.Expr.Not(test), CanCallAssumption(e.Els, cco)));
           return total;
         } else if (expr is ConcreteSyntaxExpression) {
           var e = (ConcreteSyntaxExpression)expr;
@@ -2060,9 +2060,9 @@ BplBoundVar(varNameGen.FreshId(string.Format("#{0}#", bv.Name)), Predef.BoxType,
       public Expr CanCallAssumption(IEnumerable<Expression> exprs, CanCallOptions cco, Expr init = null) {
         Contract.Requires(this != null);
         Contract.Requires(exprs != null);
-        Contract.Ensures(Contract.Result<Boogie.Expr>() != null);
+        Contract.Ensures(Contract.Result<Microsoft.Boogie.Expr>() != null);
 
-        Boogie.Expr total = init ?? Boogie.Expr.True;
+        Microsoft.Boogie.Expr total = init ?? Microsoft.Boogie.Expr.True;
         foreach (Expression e in exprs) {
           Contract.Assert(e != null);
           total = BplAnd(total, CanCallAssumption(e, cco));

@@ -1,7 +1,7 @@
 #nullable disable
 using System.Diagnostics.Contracts;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 /// <summary>
 /// This class checks three conditions:

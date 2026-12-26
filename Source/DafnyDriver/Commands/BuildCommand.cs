@@ -1,6 +1,6 @@
 using System.CommandLine;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public static class BuildCommand {
 

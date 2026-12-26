@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public abstract class TypeRhs : AssignmentRhs {
 

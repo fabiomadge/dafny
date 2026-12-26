@@ -5,7 +5,7 @@ using System.Linq;
 using DafnyCore;
 using DafnyCore.Options;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public class PrintStmt : Statement, ICloneable<PrintStmt>, ICanFormat {
   public List<Expression> Args;

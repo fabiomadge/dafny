@@ -15,7 +15,7 @@ using System.Text;
 using JetBrains.Annotations;
 using Microsoft.Extensions.Primitives;
 
-namespace Microsoft.Dafny {
+namespace DafnyLang {
   /// <summary>
   /// This class holds the state of the pre-type inference. The state consists of a set of constraints; more precisely,
   /// it consists of lists of constraints, advice, and conditions to be confirmed.

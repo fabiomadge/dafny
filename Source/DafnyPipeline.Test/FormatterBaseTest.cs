@@ -7,7 +7,7 @@ using DafnyCore.Test;
 using DafnyTestGeneration;
 using Bpl = Microsoft.Boogie;
 using BplParser = Microsoft.Boogie.Parser;
-using Microsoft.Dafny;
+using DafnyLang;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
@@ -57,7 +57,7 @@ namespace DafnyPipeline.Test {
 
         var uri = new Uri("virtual:virtual");
         var reporter = new BatchErrorReporter(options);
-        Microsoft.Dafny.Type.ResetScopes();
+        DafnyLang.Type.ResetScopes();
 
         var parseResult = await ProgramParser.Parse(programNotIndented, uri, reporter);
         var dafnyProgram = parseResult.Program;
@@ -98,7 +98,7 @@ namespace DafnyPipeline.Test {
         var initErrorCount = reporter.ErrorCount;
 
         // Verify that the formatting is stable.
-        Microsoft.Dafny.Type.ResetScopes();
+        DafnyLang.Type.ResetScopes();
         var newReporter = new BatchErrorReporter(options);
         dafnyProgram = (await ProgramParser.Parse(reprinted, uri, newReporter)).Program;
 

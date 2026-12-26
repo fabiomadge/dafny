@@ -13,7 +13,7 @@ using System.Diagnostics.Contracts;
 using Microsoft.BaseTypes;
 using Microsoft.Boogie;
 
-namespace Microsoft.Dafny.Compilers {
+namespace DafnyLang.Compilers {
   public class ExtractorError : Exception {
     public readonly IToken Tok;
     public ExtractorError(IToken tok, string message)
@@ -61,21 +61,21 @@ namespace Microsoft.Dafny.Compilers {
     /// <summary>
     /// Throws an "ExtractorError" if the input is unexpected or unsupported.
     /// </summary>
-    public static Boogie.Program Extract(Program program, string sourceModuleName) {
+    public static Microsoft.Boogie.Program Extract(Program program, string sourceModuleName) {
       var extractor = new BoogieExtractor(sourceModuleName);
       extractor.VisitModule(program.DefaultModule);
       extractor.FixUpUsedByInformation();
 
-      var extractedProgram = new Boogie.Program();
+      var extractedProgram = new Microsoft.Boogie.Program();
       extractedProgram.AddTopLevelDeclarations(extractor.allDeclarations);
       return extractedProgram;
     }
 
     private readonly string SourceModuleName;
-    private List<Boogie.Declaration> declarations = []; // for the current module
-    private List<Boogie.Declaration> allDeclarations = []; // these are the declarations for all modules selected for extraction 
-    private readonly Dictionary<Function, Boogie.Function> functionExtractions = new();
-    private readonly List<(IToken, Boogie.Axiom, Function)> axiomUsedBy = [];
+    private List<Microsoft.Boogie.Declaration> declarations = []; // for the current module
+    private List<Microsoft.Boogie.Declaration> allDeclarations = []; // these are the declarations for all modules selected for extraction 
+    private readonly Dictionary<Function, Microsoft.Boogie.Function> functionExtractions = new();
+    private readonly List<(IToken, Microsoft.Boogie.Axiom, Function)> axiomUsedBy = [];
 
     private BoogieExtractor(string sourceModuleName) {
       SourceModuleName = sourceModuleName;
@@ -120,7 +120,7 @@ namespace Microsoft.Dafny.Compilers {
       }
 
       if (GetExtractName(decl.Attributes) is { } extractName) {
-        var ty = new Boogie.TypeCtorDecl(decl.Origin, extractName, decl.TypeArgs.Count);
+        var ty = new Microsoft.Boogie.TypeCtorDecl(decl.Origin, extractName, decl.TypeArgs.Count);
         declarations.Add(ty);
       }
 
@@ -151,7 +151,7 @@ namespace Microsoft.Dafny.Compilers {
       var tok = lemma.Origin;
 
       var boundVars = lemma.Ins.ConvertAll(formal =>
-        (Boogie.Variable)new Boogie.BoundVariable(tok, new TypedIdent(tok, formal.Name, ExtractType(formal.Type)))
+        (Microsoft.Boogie.Variable)new Microsoft.Boogie.BoundVariable(tok, new TypedIdent(tok, formal.Name, ExtractType(formal.Type)))
       );
 
       var triggers = GetTriggers(tok, patterns);
@@ -160,14 +160,14 @@ namespace Microsoft.Dafny.Compilers {
       var post = BoogieGenerator.BplAnd(lemma.Ens.ConvertAll(ens => ExtractExpr(ens.E)));
       var body = BoogieGenerator.BplImp(ante, post);
 
-      Boogie.Expr axiomBody;
+      Microsoft.Boogie.Expr axiomBody;
       if (boundVars.Count == 0) {
         axiomBody = body;
       } else {
         var kv = GetKeyValues(tok, lemma.Attributes);
-        axiomBody = new Boogie.ForallExpr(tok, [], boundVars, kv, triggers, body);
+        axiomBody = new Microsoft.Boogie.ForallExpr(tok, [], boundVars, kv, triggers, body);
       }
-      var axiom = new Boogie.Axiom(tok, axiomBody);
+      var axiom = new Microsoft.Boogie.Axiom(tok, axiomBody);
       declarations.Add(axiom);
 
       if (usedByInfo != null) {
@@ -184,10 +184,10 @@ namespace Microsoft.Dafny.Compilers {
         return null;
       }
 
-      Boogie.Trigger? triggers = null;
+      Microsoft.Boogie.Trigger? triggers = null;
       for (var i = 0; i < patterns.Count; i++) {
         var terms = patterns![i].ConvertAll(ExtractExpr);
-        triggers = new Boogie.Trigger(tok, true, terms, triggers);
+        triggers = new Microsoft.Boogie.Trigger(tok, true, terms, triggers);
       }
 
       return triggers;
@@ -229,10 +229,10 @@ namespace Microsoft.Dafny.Compilers {
           throw new ExtractorError(tok, $"an extracted function is not allowed to have type parameters: {function.Name}");
         }
         var inParams = function.Ins.ConvertAll(formal =>
-          (Boogie.Variable)new Boogie.Formal(tok, new TypedIdent(tok, formal.Name, ExtractType(formal.Type)), true)
+          (Microsoft.Boogie.Variable)new Microsoft.Boogie.Formal(tok, new TypedIdent(tok, formal.Name, ExtractType(formal.Type)), true)
         );
-        var result = new Boogie.Formal(tok, new TypedIdent(tok, TypedIdent.NoName, ExtractType(function.ResultType)), false);
-        var fn = new Boogie.Function(tok, extractName, inParams, result);
+        var result = new Microsoft.Boogie.Formal(tok, new TypedIdent(tok, TypedIdent.NoName, ExtractType(function.ResultType)), false);
+        var fn = new Microsoft.Boogie.Function(tok, extractName, inParams, result);
         if (extractName is not ("[]" or "[:=]")) {
           declarations.Add(fn);
           functionExtractions.Add(function, fn);
@@ -240,16 +240,16 @@ namespace Microsoft.Dafny.Compilers {
       }
     }
 
-    private Boogie.Type ExtractType(Type type) {
+    private Microsoft.Boogie.Type ExtractType(Type type) {
       switch (type) {
         case IntType:
-          return Boogie.Type.Int;
+          return Microsoft.Boogie.Type.Int;
         case BoolType:
-          return Boogie.Type.Bool;
+          return Microsoft.Boogie.Type.Bool;
         case UserDefinedType udt: {
             var cl = udt.ResolvedClass;
             var name = GetExtractName(cl.Attributes) ?? cl.Name;
-            return new Boogie.UnresolvedTypeIdentifier(Boogie.Token.NoToken, name, udt.TypeArgs.ConvertAll(ExtractType));
+            return new Microsoft.Boogie.UnresolvedTypeIdentifier(Microsoft.Boogie.Token.NoToken, name, udt.TypeArgs.ConvertAll(ExtractType));
           }
         default:
           throw new ExtractorError(type.Origin, $"type not supported by extractor: {type}");
@@ -265,7 +265,7 @@ namespace Microsoft.Dafny.Compilers {
       return null;
     }
 
-    private Boogie.Expr ExtractExpr(Expression expr) {
+    private Microsoft.Boogie.Expr ExtractExpr(Expression expr) {
       expr = expr.Resolved;
       var tok = expr.Origin;
       switch (expr) {
@@ -273,16 +273,16 @@ namespace Microsoft.Dafny.Compilers {
             if (literalExpr.Value is bool boolValue) {
               // use the specific literals, rather than Boogie.LiteralExpr(bool), in order for the
               // peephole optimizations to kick in
-              return boolValue ? Boogie.Expr.True : Boogie.Expr.False;
+              return boolValue ? Microsoft.Boogie.Expr.True : Microsoft.Boogie.Expr.False;
             } else if (literalExpr.Value is BigInteger intValue) {
               var n = BigNum.FromBigInt(intValue);
-              return Boogie.Expr.Literal(n);
+              return Microsoft.Boogie.Expr.Literal(n);
             }
             break;
           }
 
         case IdentifierExpr identifierExpr:
-          return new Boogie.IdentifierExpr(tok, identifierExpr.Name);
+          return new Microsoft.Boogie.IdentifierExpr(tok, identifierExpr.Name);
 
         case FunctionCallExpr functionCallExpr: {
             var function = functionCallExpr.Function;
@@ -292,16 +292,16 @@ namespace Microsoft.Dafny.Compilers {
               if (functionCallExpr.Args.Count != 2) {
                 throw new ExtractorError(tok, $"function {functionName} expects 2 arguments, got {functionCallExpr.Args.Count}");
               }
-              return Boogie.Expr.SelectTok(tok, ExtractExpr(functionCallExpr.Args[0]), ExtractExpr(functionCallExpr.Args[1]));
+              return Microsoft.Boogie.Expr.SelectTok(tok, ExtractExpr(functionCallExpr.Args[0]), ExtractExpr(functionCallExpr.Args[1]));
             } else if (functionName == "[:=]") {
               if (functionCallExpr.Args.Count != 3) {
                 throw new ExtractorError(tok, $"function {functionName} expects 3 arguments, got {functionCallExpr.Args.Count}");
               }
-              return Boogie.Expr.StoreTok(tok, ExtractExpr(functionCallExpr.Args[0]),
+              return Microsoft.Boogie.Expr.StoreTok(tok, ExtractExpr(functionCallExpr.Args[0]),
                 ExtractExpr(functionCallExpr.Args[1]), ExtractExpr(functionCallExpr.Args[2]));
             } else {
               var arguments = functionCallExpr.Args.ConvertAll(ExtractExpr);
-              return new Boogie.NAryExpr(tok, new Boogie.FunctionCall(new Boogie.IdentifierExpr(tok, functionName)), arguments);
+              return new Microsoft.Boogie.NAryExpr(tok, new Microsoft.Boogie.FunctionCall(new Microsoft.Boogie.IdentifierExpr(tok, functionName)), arguments);
             }
           }
 
@@ -310,9 +310,9 @@ namespace Microsoft.Dafny.Compilers {
             var e1 = ExtractExpr(binaryExpr.E1);
             switch (binaryExpr.ResolvedOp) {
               case BinaryExpr.ResolvedOpcode.EqCommon:
-                return Boogie.Expr.Eq(e0, e1);
+                return Microsoft.Boogie.Expr.Eq(e0, e1);
               case BinaryExpr.ResolvedOpcode.NeqCommon:
-                return Boogie.Expr.Neq(e0, e1);
+                return Microsoft.Boogie.Expr.Neq(e0, e1);
               case BinaryExpr.ResolvedOpcode.Iff:
                 return BoogieGenerator.BplIff(e0, e1);
               case BinaryExpr.ResolvedOpcode.Imp:
@@ -322,15 +322,15 @@ namespace Microsoft.Dafny.Compilers {
               case BinaryExpr.ResolvedOpcode.Or:
                 return BoogieGenerator.BplOr(e0, e1);
               case BinaryExpr.ResolvedOpcode.Le:
-                return Boogie.Expr.Le(e0, e1);
+                return Microsoft.Boogie.Expr.Le(e0, e1);
               case BinaryExpr.ResolvedOpcode.Lt:
-                return Boogie.Expr.Lt(e0, e1);
+                return Microsoft.Boogie.Expr.Lt(e0, e1);
               case BinaryExpr.ResolvedOpcode.Add:
-                return Boogie.Expr.Add(e0, e1);
+                return Microsoft.Boogie.Expr.Add(e0, e1);
               case BinaryExpr.ResolvedOpcode.Sub:
-                return Boogie.Expr.Sub(e0, e1);
+                return Microsoft.Boogie.Expr.Sub(e0, e1);
               case BinaryExpr.ResolvedOpcode.Mul:
-                return Boogie.Expr.Mul(e0, e1);
+                return Microsoft.Boogie.Expr.Mul(e0, e1);
               default:
                 break;
             }
@@ -340,14 +340,14 @@ namespace Microsoft.Dafny.Compilers {
         case UnaryOpExpr unaryOpExpr:
           if (unaryOpExpr.ResolvedOp == UnaryOpExpr.ResolvedOpcode.BoolNot) {
             var e = ExtractExpr(unaryOpExpr.E);
-            return Boogie.Expr.Not(e);
+            return Microsoft.Boogie.Expr.Not(e);
           } else {
             throw new ExtractorError(unaryOpExpr.Origin, $"extractor does not support unary operator {unaryOpExpr.ResolvedOp}");
           }
 
         case QuantifierExpr quantifierExpr: {
             var boundVars = quantifierExpr.BoundVars.ConvertAll(boundVar =>
-              (Boogie.Variable)new Boogie.BoundVariable(tok, new TypedIdent(tok, boundVar.Name, ExtractType(boundVar.Type)))
+              (Microsoft.Boogie.Variable)new Microsoft.Boogie.BoundVariable(tok, new TypedIdent(tok, boundVar.Name, ExtractType(boundVar.Type)))
             );
 
             var patterns = Attributes.FindAllExpressions(quantifierExpr.Attributes, PatternAttribute);
@@ -359,10 +359,10 @@ namespace Microsoft.Dafny.Compilers {
             var kv = GetKeyValues(tok, quantifierExpr.Attributes);
             var body = ExtractExpr(quantifierExpr.LogicalBody());
             if (quantifierExpr is ExistsExpr) {
-              return new Boogie.ExistsExpr(tok, [], boundVars, kv, triggers, body);
+              return new Microsoft.Boogie.ExistsExpr(tok, [], boundVars, kv, triggers, body);
             } else {
               Contract.Assert(quantifierExpr is ForallExpr);
-              return new Boogie.ForallExpr(tok, [], boundVars, kv, triggers, body);
+              return new Microsoft.Boogie.ForallExpr(tok, [], boundVars, kv, triggers, body);
             }
           }
 

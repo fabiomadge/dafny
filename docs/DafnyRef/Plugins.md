@@ -13,21 +13,21 @@ Hence, always recompile your plugin against the binary of Dafny that will be imp
 Plugins are libraries linked to a `Dafny.dll` of the same version as the Language Server.
 A plugin typically defines:
 
-* Zero or one class extending `Microsoft.Dafny.Plugins.PluginConfiguration`, which receives plugins arguments in its method `ParseArguments`, and
-  1. Can return a list of `Microsoft.Dafny.Plugins.Rewriter`s when its method `GetRewriters()` is called by Dafny,
-  2. Can return a list of `Microsoft.Dafny.Plugins.Compiler`s when its method `GetCompilers()` is called by Dafny,
-  3. If the configuration extends the subclass `Microsoft.Dafny.LanguageServer.Plugins.PluginConfiguration`:
-      1. Can return a list of `Microsoft.Dafny.LanguageServer.Plugins.DafnyCodeActionProvider`s when its method `GetDafnyCodeActionProviders()` is called by the Dafny Language Server.
+* Zero or one class extending `DafnyLang.Plugins.PluginConfiguration`, which receives plugins arguments in its method `ParseArguments`, and
+  1. Can return a list of `DafnyLang.Plugins.Rewriter`s when its method `GetRewriters()` is called by Dafny,
+  2. Can return a list of `DafnyLang.Plugins.Compiler`s when its method `GetCompilers()` is called by Dafny,
+  3. If the configuration extends the subclass `DafnyLang.LanguageServer.Plugins.PluginConfiguration`:
+      1. Can return a list of `DafnyLang.LanguageServer.Plugins.DafnyCodeActionProvider`s when its method `GetDafnyCodeActionProviders()` is called by the Dafny Language Server.
       2. Can return a modified version of `OmniSharp.Extensions.LanguageServer.Server.LanguageServerOptions` when its method `WithPluginHandlers()` is called by the Dafny Language Server.
 
-* Zero or more classes extending `Microsoft.Dafny.Plugins.Rewriter`.
+* Zero or more classes extending `DafnyLang.Plugins.Rewriter`.
   If a configuration class is provided, it is responsible for instantiating them and returning them in `GetRewriters()`.
   If no configuration class is provided, an automatic configuration will load every defined `Rewriter` automatically.
-* Zero or more classes extending `Microsoft.Dafny.Plugins.Compiler`.
+* Zero or more classes extending `DafnyLang.Plugins.Compiler`.
   If a configuration class is provided, it is responsible for instantiating them and returning them in `GetCompilers()`.
   If no configuration class is provided, an automatic configuration will load every defined `Compiler` automatically.
-* Zero or more classes extending `Microsoft.Dafny.LanguageServer.Plugins.DafnyCodeActionProvider`.
-  Only a configuration class of type `Microsoft.Dafny.LanguageServer.Plugins.PluginConfiguration` can be responsible for instantiating them and returning them in `GetDafnyCodeActionProviders()`.
+* Zero or more classes extending `DafnyLang.LanguageServer.Plugins.DafnyCodeActionProvider`.
+  Only a configuration class of type `DafnyLang.LanguageServer.Plugins.PluginConfiguration` can be responsible for instantiating them and returning them in `GetDafnyCodeActionProviders()`.
 
 The most important methods of the class `Rewriter` that plugins override are
 
@@ -83,10 +83,10 @@ This code action plugin will add a code action that allows you to place a dummy 
 Open the file `MyPlugin.cs`, remove everything, and write the imports and a namespace:
 
 ```csharp
-using Microsoft.Dafny;
-using Microsoft.Dafny.LanguageServer.Plugins;
+using DafnyLang;
+using DafnyLang.LanguageServer.Plugins;
 using Microsoft.Boogie;
-using Microsoft.Dafny.LanguageServer.Language;
+using DafnyLang.LanguageServer.Language;
 using System.Linq;
 using Range = OmniSharp.Extensions.LanguageServer.Protocol.Models.Range;
 
@@ -179,10 +179,10 @@ Open the file `MyPlugin.cs`, remove everything, and write the imports and a name
 using OmniSharp.Extensions.JsonRpc;
 using OmniSharp.Extensions.LanguageServer.Server;
 using OmniSharp.Extensions.LanguageServer.Protocol.Models;
-using Microsoft.Dafny.LanguageServer.Plugins;
-using Microsoft.Dafny.LanguageServer.Workspace;
+using DafnyLang.LanguageServer.Plugins;
+using DafnyLang.LanguageServer.Workspace;
 using MediatR;
-using Microsoft.Dafny;
+using DafnyLang;
 
 namespace MyPlugin;
 ```

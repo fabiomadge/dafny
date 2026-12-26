@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public class MapDisplayExpr : Expression, ICanFormat, ICloneable<MapDisplayExpr> {
   public bool Finite;

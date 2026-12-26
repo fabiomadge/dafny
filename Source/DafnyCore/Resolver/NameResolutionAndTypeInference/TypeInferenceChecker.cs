@@ -1,7 +1,7 @@
 #nullable disable
-using static Microsoft.Dafny.ResolutionErrors;
+using static DafnyLang.ResolutionErrors;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 partial class ModuleResolver {
   public void ReportWarning(ErrorId errorId, IOrigin t, params object[] messageParts) {

@@ -4,11 +4,11 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using Microsoft.Dafny.Plugins;
+using DafnyLang.Plugins;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
-using Dafny.Plugins;
+using DafnyLang.Plugins;
 
 public interface Plugin {
   public IEnumerable<IExecutableBackend> GetCompilers(DafnyOptions options);
@@ -146,7 +146,7 @@ public class AssemblyPlugin : ConfiguredPlugin {
     foreach (var configurationType in GetConfigurationsTypes(assembly)) {
       if (pluginConfiguration != null) {
         throw new Exception(
-          $"Only one class should extend Microsoft.Dafny.Plugins.PluginConfiguration from {assembly.Location}. Please remove {configurationType}.");
+          $"Only one class should extend DafnyLang.Plugins.PluginConfiguration from {assembly.Location}. Please remove {configurationType}.");
       }
 
       pluginConfiguration = (PluginConfiguration)Activator.CreateInstance(configurationType);

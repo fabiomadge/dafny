@@ -1,4 +1,4 @@
-﻿namespace Microsoft.Dafny.LanguageServer.Language {
+﻿namespace DafnyLang.LanguageServer.Language {
   /// <summary>
   /// Options for the ghost state diagnostics.
   /// </summary>

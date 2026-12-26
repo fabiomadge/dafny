@@ -8,9 +8,9 @@ using DafnyCore;
 using Microsoft.Boogie;
 using VC;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
-public record AssertCmdPartialCopy(Boogie.IToken Tok, string Description, string Id);
+public record AssertCmdPartialCopy(Microsoft.Boogie.IToken Tok, string Description, string Id);
 public record VerificationRunResultPartialCopy(
   int VCNum,
   DateTime StartTime,
@@ -32,7 +32,7 @@ public class DafnyConsolePrinter : ConsolePrinter {
 
   private DafnyOptions options;
 
-  public record ImplementationLogEntry(string Name, Boogie.IToken Tok);
+  public record ImplementationLogEntry(string Name, Microsoft.Boogie.IToken Tok);
   public record VerificationResultLogEntry(
     VcOutcome Outcome,
     TimeSpan RunTime,
@@ -87,7 +87,7 @@ public class DafnyConsolePrinter : ConsolePrinter {
     Options = options;
   }
 
-  public override void ReportBplError(Boogie.IToken tok, string message, bool error, TextWriter tw, string category = null) {
+  public override void ReportBplError(Microsoft.Boogie.IToken tok, string message, bool error, TextWriter tw, string category = null) {
     if (Options.Verbosity == CoreOptions.VerbosityLevel.Silent) {
       return;
     }

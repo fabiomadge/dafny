@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Diagnostics.Contracts;
 using JetBrains.Annotations;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 [SyntaxBaseType(typeof(MethodOrFunction))]
 public class Predicate : Function {

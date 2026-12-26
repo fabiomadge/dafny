@@ -1,5 +1,5 @@
 using Microsoft.Boogie;
-using Microsoft.Dafny;
+using DafnyLang;
 
 namespace DafnyCore.Test;
 

@@ -1,6 +1,6 @@
 using System.Diagnostics.Contracts;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 [SyntaxBaseType(typeof(UnaryExpr))]
 public class FreshExpr : UnaryOpExpr, ICloneable<FreshExpr> {

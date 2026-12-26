@@ -6,9 +6,9 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using DafnyCore;
-using Microsoft.Dafny.LanguageServer.Workspace;
+using DafnyLang.LanguageServer.Workspace;
 
-namespace Microsoft.Dafny.LanguageServer.Language {
+namespace DafnyLang.LanguageServer.Language {
   /// <summary>
   /// dafny-lang based implementation of the program verifier. Since it makes use of static members,
   /// any access is synchronized. Moreover, it ensures that exactly one instance exists over the whole

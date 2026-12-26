@@ -1,7 +1,7 @@
 #nullable disable
 using System.Diagnostics.Contracts;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public class TriggerGeneratingRewriter : IRewriter {
   private readonly SystemModuleManager systemModuleManager;

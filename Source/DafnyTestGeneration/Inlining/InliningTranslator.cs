@@ -6,8 +6,8 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Threading;
 using Microsoft.Boogie;
-using Microsoft.Dafny;
-using Program = Microsoft.Dafny.Program;
+using DafnyLang;
+using Program = DafnyLang.Program;
 
 namespace DafnyTestGeneration.Inlining;
 

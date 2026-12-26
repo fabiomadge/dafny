@@ -16,7 +16,7 @@ using System.Threading.Tasks;
 using Microsoft.Boogie;
 using Microsoft.Extensions.Logging.Abstractions;
 
-namespace Microsoft.Dafny {
+namespace DafnyLang {
 
   public class DafnyMain {
     public static readonly Dictionary<string, Uri> StandardLibrariesDooUriTarget =
@@ -119,7 +119,7 @@ namespace Microsoft.Dafny {
       ExecutionEngine engine,
       string baseFile,
       string moduleName,
-      Boogie.Program boogieProgram, string programId) {
+      Microsoft.Boogie.Program boogieProgram, string programId) {
       var moduleId = (programId ?? "main_program_id") + "_" + moduleName;
 
       string bplFilename;

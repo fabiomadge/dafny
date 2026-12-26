@@ -4,7 +4,7 @@ using System.Linq;
 using System.Threading;
 using Microsoft.Extensions.Logging;
 
-namespace Microsoft.Dafny.LanguageServer.Language.Symbols;
+namespace DafnyLang.LanguageServer.Language.Symbols;
 
 internal class SymbolDeclarationResolver {
   private readonly ILogger logger;
@@ -15,7 +15,7 @@ internal class SymbolDeclarationResolver {
     this.cancellationToken = cancellationToken;
   }
 
-  public CompilationUnit ProcessProgram(Uri entryDocument, Dafny.Program program) {
+  public CompilationUnit ProcessProgram(Uri entryDocument, DafnyLang.Program program) {
     var compilationUnit = new CompilationUnit(entryDocument, program);
     // program.CompileModules would probably more suitable here, since we want the symbols of the System module as well.
     // However, it appears that the AST of program.CompileModules does not hold the correct location of the nodes - at least of the declarations.

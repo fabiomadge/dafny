@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public interface ICompilationEvent {
 }

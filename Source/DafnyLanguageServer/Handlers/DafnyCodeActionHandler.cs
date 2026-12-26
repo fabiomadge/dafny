@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Concurrent;
-using Microsoft.Dafny.LanguageServer.Language;
-using Microsoft.Dafny.LanguageServer.Workspace;
+using DafnyLang.LanguageServer.Language;
+using DafnyLang.LanguageServer.Workspace;
 using Microsoft.Extensions.Logging;
 using OmniSharp.Extensions.LanguageServer.Protocol.Client.Capabilities;
 using OmniSharp.Extensions.LanguageServer.Protocol.Document;
@@ -10,12 +10,12 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using Microsoft.Dafny.LanguageServer.Plugins;
-using Microsoft.Dafny.LanguageServer.Workspace.Notifications;
+using DafnyLang.LanguageServer.Plugins;
+using DafnyLang.LanguageServer.Workspace.Notifications;
 using Newtonsoft.Json.Linq;
 using OmniSharp.Extensions.LanguageServer.Protocol;
 
-namespace Microsoft.Dafny.LanguageServer.Handlers;
+namespace DafnyLang.LanguageServer.Handlers;
 
 public class DafnyCodeActionHandler : CodeActionHandlerBase {
   private readonly DafnyOptions options;

@@ -3,15 +3,15 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using Microsoft.Dafny.LanguageServer.Handlers;
-using Microsoft.Dafny.LanguageServer.IntegrationTest.Extensions;
-using Microsoft.Dafny.LanguageServer.IntegrationTest.Util;
-using Microsoft.Dafny.LanguageServer.Workspace;
+using DafnyLang.LanguageServer.Handlers;
+using DafnyLang.LanguageServer.IntegrationTest.Extensions;
+using DafnyLang.LanguageServer.IntegrationTest.Util;
+using DafnyLang.LanguageServer.Workspace;
 using OmniSharp.Extensions.LanguageServer.Protocol.Document;
 using OmniSharp.Extensions.LanguageServer.Protocol.Models;
 using Xunit;
 
-namespace Microsoft.Dafny.LanguageServer.Formatting;
+namespace DafnyLang.LanguageServer.Formatting;
 
 public class FormattingTest : ClientBasedLanguageServerTest {
   protected override async Task InitializeAsync() {

@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using DafnyCore.Test;
 using DafnyTestGeneration;
 using Microsoft.Boogie;
-using Microsoft.Dafny;
+using DafnyLang;
 using Xunit;
 using BoogieProgram = Microsoft.Boogie.Program;
 
@@ -138,7 +138,7 @@ type ImapSimulator<!A, B> =
       Directory.CreateDirectory(directory);
       var temp1 = directory + "/proverLog";
       options.ProverLogFilePath = temp1;
-      options.ProcessSolverOptions(new ErrorReporterSink(options), Microsoft.Dafny.Token.NoToken);
+      options.ProcessSolverOptions(new ErrorReporterSink(options), DafnyLang.Token.NoToken);
       using (var engine = ExecutionEngine.CreateWithoutSharedCache(options)) {
         foreach (var boogieProgram in boogiePrograms) {
           var (outcome, _) = await DafnyMain.BoogieOnce(new ErrorReporterSink(options),

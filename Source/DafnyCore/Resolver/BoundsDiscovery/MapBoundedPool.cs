@@ -5,7 +5,7 @@
 //
 //-----------------------------------------------------------------------------
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public class MapBoundedPool : CollectionBoundedPool {
   public readonly Expression Map;

@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 
-namespace Microsoft.Dafny {
+namespace DafnyLang {
   public class WriterState {
     public bool HasNewLine { get; set; }
   }

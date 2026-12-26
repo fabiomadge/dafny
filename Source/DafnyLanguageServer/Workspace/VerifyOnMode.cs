@@ -1,4 +1,4 @@
-﻿namespace Microsoft.Dafny.LanguageServer.Workspace {
+﻿namespace DafnyLang.LanguageServer.Workspace {
   /// <summary>
   /// Configuration possibilities for the automatic verification.
   /// </summary>

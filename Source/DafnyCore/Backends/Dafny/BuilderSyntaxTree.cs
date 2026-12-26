@@ -1,7 +1,7 @@
 #nullable disable
 using System;
 
-namespace Microsoft.Dafny.Compilers {
+namespace DafnyLang.Compilers {
 
   class BuilderSyntaxTree<T> : ConcreteSyntaxTree {
     public readonly T Builder;

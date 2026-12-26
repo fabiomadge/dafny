@@ -5,7 +5,7 @@
 //
 //-----------------------------------------------------------------------------
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public class ExactBoundedPool : BoundedPool {
   public readonly Expression E;

@@ -3,9 +3,9 @@
 #nullable disable
 
 using System.Collections.Generic;
-using static Microsoft.Dafny.ErrorRegistry;
+using static DafnyLang.ErrorRegistry;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public class GeneratorErrors {
 

@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 /// <summary>
 /// Representation of the object containing the memory location of local variables.

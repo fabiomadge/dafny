@@ -5,7 +5,7 @@ using Newtonsoft.Json;
 using NJsonSchema.Converters;
 using OmniSharp.Extensions.LanguageServer.Protocol.Models;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 [JsonConverter(typeof(JsonInheritanceConverter<TopLevelDecl>), "discriminator")]
 public abstract class TopLevelDecl : Declaration, TypeParameter.ParentType {

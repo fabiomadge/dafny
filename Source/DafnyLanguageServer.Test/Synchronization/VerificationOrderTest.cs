@@ -2,13 +2,13 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using Microsoft.Dafny.LanguageServer.IntegrationTest.Extensions;
-using Microsoft.Dafny.LanguageServer.IntegrationTest.Util;
-using Microsoft.Dafny.LanguageServer.Workspace;
+using DafnyLang.LanguageServer.IntegrationTest.Extensions;
+using DafnyLang.LanguageServer.IntegrationTest.Util;
+using DafnyLang.LanguageServer.Workspace;
 using OmniSharp.Extensions.LanguageServer.Protocol.Models;
 using Xunit;
 
-namespace Microsoft.Dafny.LanguageServer.IntegrationTest.Synchronization;
+namespace DafnyLang.LanguageServer.IntegrationTest.Synchronization;
 
 [Collection("Sequential Collection")]
 public class VerificationOrderTest : ClientBasedLanguageServerTest {

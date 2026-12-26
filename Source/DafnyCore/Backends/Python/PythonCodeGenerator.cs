@@ -9,7 +9,7 @@ using DafnyCore.Options;
 using JetBrains.Annotations;
 using Microsoft.BaseTypes;
 
-namespace Microsoft.Dafny.Compilers {
+namespace DafnyLang.Compilers {
 
   class PythonCodeGenerator : SinglePassCodeGenerator {
 

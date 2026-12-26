@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using Microsoft.Dafny.Auditor;
+using DafnyLang.Auditor;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public class AssumeStmt : PredicateStmt, ICloneable<AssumeStmt>, ICanFormat {
   public AssumeStmt Clone(Cloner cloner) {

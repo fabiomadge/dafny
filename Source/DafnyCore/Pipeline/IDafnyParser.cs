@@ -1,7 +1,7 @@
 ﻿using System.Threading;
 using System.Threading.Tasks;
 
-namespace Microsoft.Dafny {
+namespace DafnyLang {
   /// <summary>
   /// Interface exposing parse methods to generate a syntax tree out of an arbitrary dafny source.
   /// </summary>

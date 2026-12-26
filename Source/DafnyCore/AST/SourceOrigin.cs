@@ -4,7 +4,7 @@ using System.Text;
 using Microsoft.Boogie;
 using VCGeneration;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 [method: SyntaxConstructor]
 [SyntaxBaseType(typeof(IOrigin))]

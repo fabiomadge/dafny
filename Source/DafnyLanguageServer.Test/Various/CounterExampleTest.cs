@@ -1,20 +1,20 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
-using Microsoft.Dafny.LanguageServer.Handlers.Custom;
-using Microsoft.Dafny.LanguageServer.IntegrationTest.Extensions;
+using DafnyLang.LanguageServer.Handlers.Custom;
+using DafnyLang.LanguageServer.IntegrationTest.Extensions;
 using OmniSharp.Extensions.LanguageServer.Protocol;
 using System.Linq;
 using System.Numerics;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Microsoft.Boogie;
-using Microsoft.Dafny.LanguageServer.IntegrationTest.Util;
-using Microsoft.Dafny.LanguageServer.Workspace;
+using DafnyLang.LanguageServer.IntegrationTest.Util;
+using DafnyLang.LanguageServer.Workspace;
 using Xunit;
 using Range = OmniSharp.Extensions.LanguageServer.Protocol.Models.Range;
 
-namespace Microsoft.Dafny.LanguageServer.IntegrationTest.Various {
+namespace DafnyLang.LanguageServer.IntegrationTest.Various {
 
   public class CounterExampleTest : ClientBasedLanguageServerTest {
 

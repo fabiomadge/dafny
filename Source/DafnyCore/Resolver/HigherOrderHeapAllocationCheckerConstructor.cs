@@ -6,7 +6,7 @@
 //-----------------------------------------------------------------------------
 #nullable disable
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 /// <summary>
 /// This checker prevents the definition of non-terminating functions

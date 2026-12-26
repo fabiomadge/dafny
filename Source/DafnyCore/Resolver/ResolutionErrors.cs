@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: MIT
 #nullable disable
 
-using static Microsoft.Dafny.ErrorRegistry;
+using static DafnyLang.ErrorRegistry;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public class ResolutionErrors {
 

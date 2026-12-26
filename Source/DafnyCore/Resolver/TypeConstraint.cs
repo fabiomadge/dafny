@@ -12,7 +12,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Diagnostics.Contracts;
 
-namespace Microsoft.Dafny {
+namespace DafnyLang {
   public record TypeConstraint(Type Super, Type Sub, TypeConstraint.ErrorMsg ErrMsg, bool KeepConstraints) {
     public static void ReportErrors(ModuleResolver resolver, ErrorReporter reporter) {
       Contract.Requires(reporter != null);

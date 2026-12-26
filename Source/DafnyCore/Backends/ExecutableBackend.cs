@@ -9,10 +9,10 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using DafnyCore.Options;
-using Microsoft.Dafny.Compilers;
-using Microsoft.Dafny.Plugins;
+using DafnyLang.Compilers;
+using DafnyLang.Plugins;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public abstract class ExecutableBackend : IExecutableBackend {
   // May be null for backends that don't use the single-pass compiler logic

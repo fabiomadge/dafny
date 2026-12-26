@@ -9,9 +9,9 @@ using System.Text;
 using JetBrains.Annotations;
 using Microsoft.Boogie;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
-public abstract class ProofObligationDescription : Boogie.ProofObligationDescription {
+public abstract class ProofObligationDescription : Microsoft.Boogie.ProofObligationDescription {
   public virtual DafnyDiagnostic GetDiagnostic(TokenRange range) => null;
 
   public virtual bool IsImplicit => true;
@@ -232,7 +232,7 @@ public class FloatCollectionEqualityWellformedness : ProofObligationDescription 
   }
 
   public override Expression GetAssertedExpr(DafnyOptions options) {
-    return new LiteralExpr(collectionType?.Origin ?? Microsoft.Dafny.Token.NoToken, false);
+    return new LiteralExpr(collectionType?.Origin ?? DafnyLang.Token.NoToken, false);
   }
 }
 
@@ -613,7 +613,7 @@ public class FloatSqrtNonNegativePrecondition : ProofObligationDescription {
   public override string ShortDescription => $"{floatTypeName}.Sqrt non-negative precondition";
 
   public override Expression GetAssertedExpr(DafnyOptions options) {
-    var zero = Expression.CreateRealLiteral(expr.Origin, BaseTypes.BigDec.ZERO);
+    var zero = Expression.CreateRealLiteral(expr.Origin, Microsoft.BaseTypes.BigDec.ZERO);
     return new BinaryExpr(expr.Origin, BinaryExpr.Opcode.Ge, expr, zero);
   }
 }

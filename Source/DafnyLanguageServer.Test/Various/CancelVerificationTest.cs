@@ -1,15 +1,15 @@
 ﻿using System;
-using Microsoft.Dafny.LanguageServer.IntegrationTest.Extensions;
+using DafnyLang.LanguageServer.IntegrationTest.Extensions;
 using System.Linq;
 using System.Threading.Tasks;
-using Microsoft.Dafny.LanguageServer.IntegrationTest.Util;
-using Microsoft.Dafny.LanguageServer.Workspace;
+using DafnyLang.LanguageServer.IntegrationTest.Util;
+using DafnyLang.LanguageServer.Workspace;
 using Microsoft.Extensions.Logging;
 using OmniSharp.Extensions.LanguageServer.Protocol.Models;
 using Xunit;
 using Range = OmniSharp.Extensions.LanguageServer.Protocol.Models.Range;
 
-namespace Microsoft.Dafny.LanguageServer.IntegrationTest.Various {
+namespace DafnyLang.LanguageServer.IntegrationTest.Various {
   public class CancelVerificationTest : ClientBasedLanguageServerTest {
 
     [Fact]

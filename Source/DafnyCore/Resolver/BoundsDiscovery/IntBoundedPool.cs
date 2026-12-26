@@ -7,7 +7,7 @@
 
 using System.Diagnostics.Contracts;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public class IntBoundedPool : BoundedPool {
   public readonly Expression? LowerBound;

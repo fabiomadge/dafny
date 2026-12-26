@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 
-namespace Microsoft.Dafny {
+namespace DafnyLang {
 
   class LineSegment : ICanRender {
     private readonly string _value;

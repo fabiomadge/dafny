@@ -14,9 +14,9 @@ using System.Diagnostics.Contracts;
 using System.IO;
 using JetBrains.Annotations;
 using Microsoft.Boogie;
-using static Microsoft.Dafny.ResolutionErrors;
+using static DafnyLang.ResolutionErrors;
 
-namespace Microsoft.Dafny {
+namespace DafnyLang {
   public record ModuleResolutionResult(
     ModuleDecl ResolvedDeclaration,
     BatchErrorReporter ErrorReporter,

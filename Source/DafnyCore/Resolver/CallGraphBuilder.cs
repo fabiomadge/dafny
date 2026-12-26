@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Diagnostics.Contracts;
 
-namespace Microsoft.Dafny {
+namespace DafnyLang {
   /// <summary>
   /// This class builds the call graph for a resolved list of declarations.
   /// It also sets

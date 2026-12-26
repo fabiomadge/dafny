@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Diagnostics.Contracts;
 using System.Numerics;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public class LitPattern : ExtendedPattern {
   public Expression OrigLit;  // the expression as parsed; typically a LiteralExpr, but could be a NegationExpression
@@ -37,7 +37,7 @@ public class LitPattern : ExtendedPattern {
       if (optimisticallyDesugaredLit == null) {
         if (OrigLit is NegationExpression neg) {
           var lit = (LiteralExpr)neg.E;
-          if (lit.Value is BaseTypes.BigDec d) {
+          if (lit.Value is Microsoft.BaseTypes.BigDec d) {
             optimisticallyDesugaredLit = new LiteralExpr(neg.Origin, -d);
           } else {
             var n = (BigInteger)lit.Value!;

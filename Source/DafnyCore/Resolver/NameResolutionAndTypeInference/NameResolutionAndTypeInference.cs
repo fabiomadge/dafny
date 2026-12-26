@@ -18,9 +18,9 @@ using System.Text;
 using DafnyCore;
 using JetBrains.Annotations;
 using Microsoft.BaseTypes;
-using Microsoft.Dafny.Plugins;
+using DafnyLang.Plugins;
 
-namespace Microsoft.Dafny {
+namespace DafnyLang {
   public partial class ModuleResolver {
     public List<LabeledStatement> loopStack = [];  // the enclosing loops (from which it is possible to break out)
     private readonly DominatingLabels dominatingLabels;
@@ -448,7 +448,7 @@ namespace Microsoft.Dafny {
         if (e.E is ApproximateExpr approxExpr) {
           // Extract literal value for error message
           string literalStr = "...";
-          if (approxExpr.Expr is LiteralExpr lit && lit.Value is BaseTypes.BigDec dec) {
+          if (approxExpr.Expr is LiteralExpr lit && lit.Value is Microsoft.BaseTypes.BigDec dec) {
             literalStr = dec.ToString();
           }
           ReportError(ResolutionErrors.ErrorId.r_approximate_prefix_after_negation, e.Origin,
@@ -476,7 +476,7 @@ namespace Microsoft.Dafny {
             var proxy = new InferredTypeProxy();
             e.Type = proxy;
             ConstrainSubtypeRelation(new IntVarietiesSupertype(), e.Type, e.Origin, "integer literal used as if it had type {0}", e.Type);
-          } else if (e.Value is BaseTypes.BigDec) {
+          } else if (e.Value is Microsoft.BaseTypes.BigDec) {
             var proxy = new InferredTypeProxy();
             e.Type = proxy;
             ConstrainSubtypeRelation(new RealVarietiesSupertype(), e.Type, e.Origin, "real literal is used as if it had type {0}", e.Type);
@@ -819,7 +819,7 @@ namespace Microsoft.Dafny {
         }
 
         if (innerExpr is LiteralExpr lit) {
-          if (lit.Value is BaseTypes.BigDec decValue) {
+          if (lit.Value is Microsoft.BaseTypes.BigDec decValue) {
             // Approximate literals can be fp32 or fp64, inferred from context
             var floatProxy = new InferredTypeProxy();
             expr.Type = floatProxy;

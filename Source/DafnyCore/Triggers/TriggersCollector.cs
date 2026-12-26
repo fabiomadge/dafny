@@ -8,7 +8,7 @@ using System.Linq;
 using Microsoft.Boogie;
 using System.Diagnostics.Contracts;
 
-namespace Microsoft.Dafny.Triggers;
+namespace DafnyLang.Triggers;
 
 internal class TriggersCollector {
   public ModuleDefinition ForModule { get; }

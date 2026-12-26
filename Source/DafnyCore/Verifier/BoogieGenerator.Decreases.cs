@@ -13,17 +13,17 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using Microsoft.Boogie;
-using static Microsoft.Dafny.Util;
+using static DafnyLang.Util;
 using Core;
 using DafnyCore.Verifier;
 using Microsoft.BaseTypes;
-using Microsoft.Dafny.Compilers;
-using Microsoft.Dafny.Triggers;
+using DafnyLang.Compilers;
+using DafnyLang.Triggers;
 using Action = System.Action;
-using PODesc = Microsoft.Dafny.ProofObligationDescription;
-using static Microsoft.Dafny.GenericErrors;
+using PODesc = DafnyLang.ProofObligationDescription;
+using static DafnyLang.GenericErrors;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public partial class BoogieGenerator {
 
@@ -159,7 +159,7 @@ public partial class BoogieGenerator {
           dafnyZero = Expression.CreateIntLiteral(dafny0[k].Origin, 0);
           zeroStr = "0";
         } else if (dafny0[k].Type.NormalizeExpandKeepConstraints().IsNumericBased(Type.NumericPersuasion.Real)) {
-          zero = Bpl.Expr.Literal(BaseTypes.BigDec.ZERO);
+          zero = Bpl.Expr.Literal(Microsoft.BaseTypes.BigDec.ZERO);
           dafnyZero = Expression.CreateRealLiteral(dafny0[k].Origin, BigDec.ZERO);
           zeroStr = "0.0";
         }
@@ -300,11 +300,11 @@ public partial class BoogieGenerator {
 
     } else if (ty0.IsNumericBased(Type.NumericPersuasion.Real)) {
       eq = Bpl.Expr.Eq(e0, e1);
-      less = Bpl.Expr.Le(e0, Bpl.Expr.Sub(e1, Bpl.Expr.Literal(BaseTypes.BigDec.FromInt(1))));
+      less = Bpl.Expr.Le(e0, Bpl.Expr.Sub(e1, Bpl.Expr.Literal(Microsoft.BaseTypes.BigDec.FromInt(1))));
       atmost = Bpl.Expr.Le(e0, e1);
       if (includeLowerBound) {
-        less = BplAnd(Bpl.Expr.Le(Bpl.Expr.Literal(BaseTypes.BigDec.ZERO), e0), less);
-        atmost = BplAnd(Bpl.Expr.Le(Bpl.Expr.Literal(BaseTypes.BigDec.ZERO), e0), atmost);
+        less = BplAnd(Bpl.Expr.Le(Bpl.Expr.Literal(Microsoft.BaseTypes.BigDec.ZERO), e0), less);
+        atmost = BplAnd(Bpl.Expr.Le(Bpl.Expr.Literal(Microsoft.BaseTypes.BigDec.ZERO), e0), atmost);
       }
 
     } else if (ty0 is IteratorDecl.EverIncreasingType) {

@@ -13,7 +13,7 @@ using System.Numerics;
 using Microsoft.BaseTypes;
 using Microsoft.Boogie;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 class CheckTypeInferenceVisitor : ASTVisitor<TypeInferenceCheckingContext> {
   private readonly ModuleResolver resolver;
@@ -164,9 +164,9 @@ class CheckTypeInferenceVisitor : ASTVisitor<TypeInferenceCheckingContext> {
           // Treat all other expressions "-e" as "0 - e"
           Expression zero;
           if (e.E.Type.IsNumericBased(Type.NumericPersuasion.Real)) {
-            zero = new LiteralExpr(e.Origin, BaseTypes.BigDec.ZERO);
+            zero = new LiteralExpr(e.Origin, Microsoft.BaseTypes.BigDec.ZERO);
           } else if (e.E.Type.IsNumericBased(Type.NumericPersuasion.Float)) {
-            zero = new DecimalLiteralExpr(e.Origin, BaseTypes.BigDec.ZERO);
+            zero = new DecimalLiteralExpr(e.Origin, Microsoft.BaseTypes.BigDec.ZERO);
           } else {
             Contract.Assert(e.E.Type.IsNumericBased(Type.NumericPersuasion.Int) || e.E.Type.NormalizeToAncestorType().IsBitVectorType);
             zero = new LiteralExpr(e.Origin, 0);

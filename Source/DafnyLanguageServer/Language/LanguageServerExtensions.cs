@@ -1,4 +1,4 @@
-﻿using Microsoft.Dafny.LanguageServer.Language.Symbols;
+﻿using DafnyLang.LanguageServer.Language.Symbols;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -7,10 +7,10 @@ using OmniSharp.Extensions.LanguageServer.Server;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using Microsoft.Dafny.LanguageServer.Workspace;
-using Microsoft.Dafny.LanguageServer.Workspace.ChangeProcessors;
+using DafnyLang.LanguageServer.Workspace;
+using DafnyLang.LanguageServer.Workspace.ChangeProcessors;
 
-namespace Microsoft.Dafny.LanguageServer.Language {
+namespace DafnyLang.LanguageServer.Language {
   /// <summary>
   /// Extension methods to register the dafny language services to the language server implementation.
   /// </summary>

@@ -3,7 +3,7 @@ using System;
 using JetBrains.Annotations;
 using Bpl = Microsoft.Boogie;
 
-namespace Microsoft.Dafny {
+namespace DafnyLang {
 
   public class TestGenerationOptions {
     public const string TestInlineAttribute = "testInline";

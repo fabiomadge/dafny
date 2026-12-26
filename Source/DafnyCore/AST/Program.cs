@@ -3,9 +3,9 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.Contracts;
 using System.Linq;
-using Microsoft.Dafny.Auditor;
+using DafnyLang.Auditor;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public class Program : NodeWithoutOrigin {
   public CompilationData Compilation { get; }

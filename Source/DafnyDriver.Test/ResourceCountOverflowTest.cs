@@ -2,7 +2,7 @@ using System.Reactive.Subjects;
 using System.Text.Json.Nodes;
 using DafnyDriver.Commands;
 using Microsoft.Boogie;
-using Microsoft.Dafny;
+using DafnyLang;
 using VC;
 
 namespace DafnyDriver.Test;

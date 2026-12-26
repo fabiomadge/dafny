@@ -6,7 +6,7 @@
 //-----------------------------------------------------------------------------
 #nullable disable
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 /// <summary>
 /// This checker ensures that if the set of values or the set of items

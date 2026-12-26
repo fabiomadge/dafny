@@ -16,9 +16,9 @@ using DafnyCore;
 using DafnyCore.Options;
 using JetBrains.Annotations;
 using Microsoft.BaseTypes;
-using static Microsoft.Dafny.GeneratorErrors;
+using static DafnyLang.GeneratorErrors;
 
-namespace Microsoft.Dafny.Compilers {
+namespace DafnyLang.Compilers {
 
   static class SinglePassCompilerExtensions {
     public static bool CanCompile(this ModuleDefinition module) {

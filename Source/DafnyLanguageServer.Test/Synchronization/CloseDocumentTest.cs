@@ -1,15 +1,15 @@
 using System.IO;
 using System.Linq;
-using Microsoft.Dafny.LanguageServer.IntegrationTest.Extensions;
+using DafnyLang.LanguageServer.IntegrationTest.Extensions;
 using OmniSharp.Extensions.LanguageServer.Protocol;
 using OmniSharp.Extensions.LanguageServer.Protocol.Client;
 using OmniSharp.Extensions.LanguageServer.Protocol.Document;
 using OmniSharp.Extensions.LanguageServer.Protocol.Models;
 using System.Threading.Tasks;
-using Microsoft.Dafny.LanguageServer.IntegrationTest.Util;
+using DafnyLang.LanguageServer.IntegrationTest.Util;
 using Xunit;
 
-namespace Microsoft.Dafny.LanguageServer.IntegrationTest.Synchronization {
+namespace DafnyLang.LanguageServer.IntegrationTest.Synchronization {
   public class CloseDocumentTest : ClientBasedLanguageServerTest {
 
     [Fact]

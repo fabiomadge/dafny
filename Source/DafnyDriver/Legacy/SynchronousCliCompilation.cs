@@ -23,11 +23,11 @@ using System.Linq;
 using Microsoft.Boogie;
 using Bpl = Microsoft.Boogie;
 using System.Diagnostics;
-using Microsoft.Dafny.Compilers;
-using Microsoft.Dafny.Plugins;
+using DafnyLang.Compilers;
+using DafnyLang.Plugins;
 using VC;
 
-namespace Microsoft.Dafny {
+namespace DafnyLang {
 
   /// <summary>
   /// Calls into different phases of Dafny's compilation pipeline,
@@ -387,7 +387,7 @@ namespace Microsoft.Dafny {
 
         if (options.PrintFile != null) {
 
-          var fileName = modulesCount > 1 ? Dafny.DafnyMain.BoogieProgramSuffix(options.PrintFile, prog.Item1) : options.PrintFile;
+          var fileName = modulesCount > 1 ? DafnyLang.DafnyMain.BoogieProgramSuffix(options.PrintFile, prog.Item1) : options.PrintFile;
 
           ExecutionEngine.PrintBplFile(options, fileName, prog.Item2, false, false, options.PrettyPrint);
         }

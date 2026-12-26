@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Diagnostics.Contracts;
 using OmniSharp.Extensions.LanguageServer.Protocol.Models;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 [SyntaxBaseType(typeof(Declaration))]
 public class TypeParameter : TopLevelDecl {

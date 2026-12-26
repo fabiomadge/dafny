@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics.Contracts;
 using System.Linq;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public class IdPattern : ExtendedPattern, IHasReferences {
   public bool HasParenthesis { get; }

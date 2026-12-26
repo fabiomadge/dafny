@@ -1,7 +1,7 @@
 #nullable disable
 using System.Collections.Generic;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 class SubstitutingCloner : Cloner {
   private readonly Dictionary<IVariable, IVariable> substitutions;

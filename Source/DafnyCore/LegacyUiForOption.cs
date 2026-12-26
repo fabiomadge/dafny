@@ -6,9 +6,9 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
-public record LegacyUiForOption(Option Option, Action<Boogie.CommandLineParseState, DafnyOptions> Parse,
+public record LegacyUiForOption(Option Option, Action<Microsoft.Boogie.CommandLineParseState, DafnyOptions> Parse,
   string Category, string Name, string Description, string ArgumentName, object DefaultValue) {
 
   public static string GenerateHelp(string template, IEnumerable<LegacyUiForOption> options, bool oldStyle = false) {

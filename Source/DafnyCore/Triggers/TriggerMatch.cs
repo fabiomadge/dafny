@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Microsoft.Dafny.Triggers;
+namespace DafnyLang.Triggers;
 
 internal struct TriggerMatch {
   internal Expression Expr;

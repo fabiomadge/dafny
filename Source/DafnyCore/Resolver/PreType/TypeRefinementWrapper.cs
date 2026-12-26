@@ -8,7 +8,7 @@
 
 using System.Diagnostics.Contracts;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public class TypeRefinementWrapper : TypeProxy {
   private static int count = 0;

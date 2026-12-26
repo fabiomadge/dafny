@@ -4,7 +4,7 @@ using System.Linq;
 using System.Reflection.Metadata.Ecma335;
 using System.Text.RegularExpressions;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public interface IHasDocstring {
   /// <summary>

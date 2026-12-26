@@ -1,5 +1,5 @@
 ﻿#nullable disable
-namespace Microsoft.Dafny.Plugins;
+namespace DafnyLang.Plugins;
 
 public abstract class DocstringRewriter {
   /// Retrieves the content of what Dafny believes is the Docstring

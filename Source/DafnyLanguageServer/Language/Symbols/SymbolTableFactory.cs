@@ -2,18 +2,18 @@
 using IntervalTree;
 using MediatR;
 using Microsoft.Boogie;
-using Microsoft.Dafny.LanguageServer.Util;
+using DafnyLang.LanguageServer.Util;
 using Microsoft.Extensions.Logging;
 using OmniSharp.Extensions.LanguageServer.Protocol.Models;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using System.Threading;
-using Microsoft.Dafny.LanguageServer.Workspace;
+using DafnyLang.LanguageServer.Workspace;
 using AstElement = System.Object;
 using Range = OmniSharp.Extensions.LanguageServer.Protocol.Models.Range;
 
-namespace Microsoft.Dafny.LanguageServer.Language.Symbols {
+namespace DafnyLang.LanguageServer.Language.Symbols {
   public class SymbolTableFactory : ISymbolTableFactory {
     private readonly ILogger logger;
 
@@ -236,7 +236,7 @@ namespace Microsoft.Dafny.LanguageServer.Language.Symbols {
         }
       }
 
-      private void RegisterDesignator(ILegacySymbol scope, AstElement node, Boogie.IToken token, string identifier) {
+      private void RegisterDesignator(ILegacySymbol scope, AstElement node, Microsoft.Boogie.IToken token, string identifier) {
         var symbol = GetSymbolDeclarationByName(scope, identifier);
         if (symbol != null) {
           if (ReferenceEquals(token, Token.NoToken)) {
@@ -268,7 +268,7 @@ namespace Microsoft.Dafny.LanguageServer.Language.Symbols {
         }
       }
 
-      private void ProcessNestedScope(AstElement node, Boogie.IToken token, System.Action visit) {
+      private void ProcessNestedScope(AstElement node, Microsoft.Boogie.IToken token, System.Action visit) {
         if (!this.compilationUnit.IsPartOfEntryDocument(token)) {
           return;
         }

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using Microsoft.Dafny.LanguageServer.Workspace;
+using DafnyLang.LanguageServer.Workspace;
 using Microsoft.Extensions.Logging;
 using OmniSharp.Extensions.LanguageServer.Protocol.Client.Capabilities;
 using OmniSharp.Extensions.LanguageServer.Protocol.Document;
@@ -11,9 +11,9 @@ using OmniSharp.Extensions.LanguageServer.Protocol.Models;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Boogie;
-using Microsoft.Dafny.LanguageServer.Workspace.Notifications;
+using DafnyLang.LanguageServer.Workspace.Notifications;
 
-namespace Microsoft.Dafny.LanguageServer.Handlers {
+namespace DafnyLang.LanguageServer.Handlers {
   public class DafnyHoverHandler : HoverHandlerBase {
     // TODO add the range of the name to the hover.
     private readonly ILogger logger;
@@ -248,7 +248,7 @@ namespace Microsoft.Dafny.LanguageServer.Handlers {
         _ => "(verifying) "
       };
 
-      string GetDescription(Boogie.ProofObligationDescription? description) {
+      string GetDescription(Microsoft.Boogie.ProofObligationDescription? description) {
         switch (assertionNode?.StatusVerification) {
           case GutterVerificationStatus.Verified: {
               var successDescription = description?.SuccessDescription ?? "_no message_";
@@ -283,7 +283,7 @@ namespace Microsoft.Dafny.LanguageServer.Handlers {
         _ => "Unknown: "
       };
 
-      string MoreInformation(Boogie.IToken? token, bool hoveringPostcondition) {
+      string MoreInformation(Microsoft.Boogie.IToken? token, bool hoveringPostcondition) {
         string deltaInformation = "";
         while (token != null) {
           var errorToken = token;

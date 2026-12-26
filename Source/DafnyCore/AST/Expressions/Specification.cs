@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Diagnostics.Contracts;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public class Specification<T> : NodeWithoutOrigin, IAttributeBearingDeclaration
   where T : Node {

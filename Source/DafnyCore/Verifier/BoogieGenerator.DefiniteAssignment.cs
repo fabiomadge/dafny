@@ -13,10 +13,10 @@ using System.Diagnostics.Contracts;
 using Bpl = Microsoft.Boogie;
 using BplParser = Microsoft.Boogie.Parser;
 using Microsoft.Boogie;
-using static Microsoft.Dafny.Util;
-using PODesc = Microsoft.Dafny.ProofObligationDescription;
+using static DafnyLang.Util;
+using PODesc = DafnyLang.ProofObligationDescription;
 
-namespace Microsoft.Dafny {
+namespace DafnyLang {
   public partial class BoogieGenerator {
     public const string DefassPrefix = "defass#";
 

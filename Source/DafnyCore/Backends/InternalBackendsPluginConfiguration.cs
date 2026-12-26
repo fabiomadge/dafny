@@ -1,7 +1,7 @@
 #nullable disable
-using Microsoft.Dafny.Plugins;
+using DafnyLang.Plugins;
 
-namespace Microsoft.Dafny.Compilers;
+namespace DafnyLang.Compilers;
 
 internal class InternalBackendsPluginConfiguration : Plugins.PluginConfiguration {
   public static readonly InternalBackendsPluginConfiguration Singleton = new();

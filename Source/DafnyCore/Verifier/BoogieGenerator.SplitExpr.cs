@@ -20,17 +20,17 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using Microsoft.Boogie;
-using static Microsoft.Dafny.Util;
+using static DafnyLang.Util;
 using Core;
 using DafnyCore.Verifier;
 using Microsoft.BaseTypes;
-using Microsoft.Dafny.Compilers;
-using Microsoft.Dafny.Triggers;
+using DafnyLang.Compilers;
+using DafnyLang.Triggers;
 using Action = System.Action;
-using PODesc = Microsoft.Dafny.ProofObligationDescription;
-using static Microsoft.Dafny.GenericErrors;
+using PODesc = DafnyLang.ProofObligationDescription;
+using static DafnyLang.GenericErrors;
 
-namespace Microsoft.Dafny {
+namespace DafnyLang {
   public record BodyTranslationContext(bool ContainsHide, int ScopeDepth = 0, bool ReturnPosition = true, AssertMode AssertMode = AssertMode.Keep);
 
   public partial class BoogieGenerator {

@@ -1,7 +1,7 @@
 #nullable disable
 using System.Diagnostics.Contracts;
 
-namespace Microsoft.Dafny.Plugins;
+namespace DafnyLang.Plugins;
 
 /// <summary>
 /// Abstract base class for plugin interfaces that may report errors.

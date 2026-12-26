@@ -5,9 +5,9 @@ using System.Diagnostics.Contracts;
 using DafnyCore.Verifier;
 using Microsoft.Boogie;
 using Bpl = Microsoft.Boogie;
-using PODesc = Microsoft.Dafny.ProofObligationDescription;
+using PODesc = DafnyLang.ProofObligationDescription;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public partial class BoogieGenerator {
 

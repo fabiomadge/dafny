@@ -1,5 +1,5 @@
 #nullable disable
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public struct TypeParameterCharacteristics {
   public SourceOrigin SourceOrigin = null;

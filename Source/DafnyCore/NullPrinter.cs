@@ -3,7 +3,7 @@ using System.IO;
 using Microsoft.Boogie;
 using VCGeneration;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public class NullPrinter : OutputPrinter {
   public void ErrorWriteLine(TextWriter tw, string s) {
@@ -18,17 +18,17 @@ public class NullPrinter : OutputPrinter {
   public void Inform(string s, TextWriter tw) {
   }
 
-  public void WriteTrailer(TextWriter textWriter, Boogie.PipelineStatistics stats) {
+  public void WriteTrailer(TextWriter textWriter, Microsoft.Boogie.PipelineStatistics stats) {
   }
 
   public void WriteErrorInformation(ErrorInformation errorInfo, TextWriter tw, bool skipExecutionTrace = true) {
   }
 
-  public void ReportBplError(Boogie.IToken tok, string message, bool error, TextWriter tw, string category = null) {
+  public void ReportBplError(Microsoft.Boogie.IToken tok, string message, bool error, TextWriter tw, string category = null) {
   }
 
-  public void ReportEndVerifyImplementation(Boogie.Implementation implementation, Boogie.ImplementationRunResult result) {
+  public void ReportEndVerifyImplementation(Microsoft.Boogie.Implementation implementation, Microsoft.Boogie.ImplementationRunResult result) {
   }
 
-  public Boogie.ExecutionEngineOptions Options { get; set; }
+  public Microsoft.Boogie.ExecutionEngineOptions Options { get; set; }
 }

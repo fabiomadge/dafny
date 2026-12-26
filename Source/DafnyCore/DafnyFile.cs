@@ -13,7 +13,7 @@ using DafnyCore;
 using DafnyCore.Options;
 using Tomlyn;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public class DafnyFile {
   public const string DafnyFileExtension = ".dfy";

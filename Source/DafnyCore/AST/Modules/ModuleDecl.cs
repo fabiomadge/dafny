@@ -5,7 +5,7 @@ using System.Diagnostics.Contracts;
 using System.Linq;
 using OmniSharp.Extensions.LanguageServer.Protocol.Models;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 /// <summary>
 /// Represents a submodule declaration at module level scope

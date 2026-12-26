@@ -1,7 +1,7 @@
 #nullable disable
 using System.Collections.Generic;
 
-namespace Microsoft.Dafny.Triggers;
+namespace DafnyLang.Triggers;
 
 internal class TriggerAnnotationsCache {
   public readonly Dictionary<Expression, HashSet<OldExpr>> ExpressionsInOldContext;

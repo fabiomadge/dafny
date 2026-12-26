@@ -4,12 +4,12 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Reactive;
 using System.Threading;
-using Microsoft.Dafny.LanguageServer.Workspace.ChangeProcessors;
+using DafnyLang.LanguageServer.Workspace.ChangeProcessors;
 using Microsoft.Extensions.Logging;
 using OmniSharp.Extensions.LanguageServer.Protocol.Models;
 using Range = OmniSharp.Extensions.LanguageServer.Protocol.Models.Range;
 
-namespace Microsoft.Dafny.LanguageServer.Workspace;
+namespace DafnyLang.LanguageServer.Workspace;
 
 public delegate IdeStateObserver CreateIdeStateObserver(IdeState initialState);
 

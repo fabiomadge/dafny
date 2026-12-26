@@ -1,6 +1,6 @@
 using System;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 [method: SyntaxConstructor]
 [SyntaxBaseType(typeof(IOrigin))]
@@ -51,7 +51,7 @@ public class TokenRangeOrigin(Token startToken, Token endToken) : IOrigin {
     return ReportingRange.CompareTo(other.ReportingRange);
   }
 
-  public int CompareTo(Boogie.IToken? other) {
+  public int CompareTo(Microsoft.Boogie.IToken? other) {
     return StartToken.CompareTo(other);
   }
 }

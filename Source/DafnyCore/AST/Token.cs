@@ -1,7 +1,7 @@
 using System;
 using System.IO;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 /// <summary>
 /// Has one-indexed line and column fields
@@ -97,7 +97,7 @@ public class Token : IOrigin {
 
   public bool IsCopy => false;
 
-  public int CompareTo(Boogie.IToken? other) {
+  public int CompareTo(Microsoft.Boogie.IToken? other) {
     if (other == null) {
       return 1;
     }

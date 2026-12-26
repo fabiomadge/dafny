@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Diagnostics.Contracts;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public class SeqConstructionExpr : Expression, ICloneable<SeqConstructionExpr> {
   public Type? ExplicitElementType;

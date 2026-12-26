@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public class TwoStateFunction : Function {
   public override string WhatKind => "twostate function";

@@ -12,9 +12,9 @@ using System.Linq;
 using System.Numerics;
 using System.Diagnostics.Contracts;
 using JetBrains.Annotations;
-using static Microsoft.Dafny.ResolutionErrors;
+using static DafnyLang.ResolutionErrors;
 
-namespace Microsoft.Dafny {
+namespace DafnyLang {
   class ConstantFolder {
     /// <summary>
     /// Returns the largest value that can be stored in bitvector type "t".
@@ -108,7 +108,7 @@ namespace Microsoft.Dafny {
         } else if (m.Member is SpecialField { Name: "Floor" }) {
           var ee = GetAnyConst(m.Obj, constants);
           if (ee != null && m.Obj.Type.IsNumericBased(Type.NumericPersuasion.Real)) {
-            ((BaseTypes.BigDec)ee).FloorCeiling(out var f, out _);
+            ((Microsoft.BaseTypes.BigDec)ee).FloorCeiling(out var f, out _);
             return f;
           }
         }
@@ -133,7 +133,7 @@ namespace Microsoft.Dafny {
         } else if (bin.E0.Type.IsBitVectorType && (bin.E1.Type.IsBitVectorType || bin.E1.Type.IsNumericBased(Type.NumericPersuasion.Int))) {
           return FoldBitvector(bin, (BigInteger)e0, (BigInteger)e1);
         } else if (bin.E0.Type.IsNumericBased(Type.NumericPersuasion.Real) && bin.E1.Type.IsNumericBased(Type.NumericPersuasion.Real)) {
-          return FoldReal(bin, (BaseTypes.BigDec)e0, (BaseTypes.BigDec)e1);
+          return FoldReal(bin, (Microsoft.BaseTypes.BigDec)e0, (Microsoft.BaseTypes.BigDec)e1);
         } else if (bin.E0.Type.IsNumericBased(Type.NumericPersuasion.Float) && bin.E1.Type.IsNumericBased(Type.NumericPersuasion.Float)) {
           return null; // fp64 constant folding not supported
         } else if (e0 is string s0 && e1 is string s1) {
@@ -308,7 +308,7 @@ namespace Microsoft.Dafny {
       return null;
     }
 
-    private static object FoldReal(BinaryExpr bin, BaseTypes.BigDec e0, BaseTypes.BigDec e1) {
+    private static object FoldReal(BinaryExpr bin, Microsoft.BaseTypes.BigDec e0, Microsoft.BaseTypes.BigDec e1) {
       var isUnconstrained = IsUnconstrainedType(bin.Type);
 
       switch (bin.ResolvedOp) {
@@ -392,19 +392,19 @@ namespace Microsoft.Dafny {
       }
 
       if (fromType.IsNumericBased(Type.NumericPersuasion.Real) && toType.IsBitVectorType) {
-        ((BaseTypes.BigDec)value).FloorCeiling(out var ff, out _);
+        ((Microsoft.BaseTypes.BigDec)value).FloorCeiling(out var ff, out _);
         if (ff < 0 || ff > MaxBv(toType)) {
           return null; // Out of range
         }
-        if (((BaseTypes.BigDec)value) != BaseTypes.BigDec.FromBigInt(ff)) {
+        if (((Microsoft.BaseTypes.BigDec)value) != Microsoft.BaseTypes.BigDec.FromBigInt(ff)) {
           return null; // Out of range
         }
         return ff;
       }
 
       if (fromType.IsNumericBased(Type.NumericPersuasion.Real) && toType.IsNumericBased(Type.NumericPersuasion.Int)) {
-        ((BaseTypes.BigDec)value).FloorCeiling(out var ff, out _);
-        if (((BaseTypes.BigDec)value) != BaseTypes.BigDec.FromBigInt(ff)) {
+        ((Microsoft.BaseTypes.BigDec)value).FloorCeiling(out var ff, out _);
+        if (((Microsoft.BaseTypes.BigDec)value) != Microsoft.BaseTypes.BigDec.FromBigInt(ff)) {
           return null; // Argument not an integer
         }
         return ff;
@@ -415,7 +415,7 @@ namespace Microsoft.Dafny {
       }
 
       if (fromType.IsBitVectorType && toType.IsNumericBased(Type.NumericPersuasion.Real)) {
-        return BaseTypes.BigDec.FromBigInt((BigInteger)value);
+        return Microsoft.BaseTypes.BigDec.FromBigInt((BigInteger)value);
       }
 
       if (fromType.IsNumericBased(Type.NumericPersuasion.Int) && toType.IsBitVectorType) {
@@ -445,7 +445,7 @@ namespace Microsoft.Dafny {
       }
 
       if (fromType.IsNumericBased(Type.NumericPersuasion.Int) && toType.IsNumericBased(Type.NumericPersuasion.Real)) {
-        return BaseTypes.BigDec.FromBigInt((BigInteger)value);
+        return Microsoft.BaseTypes.BigDec.FromBigInt((BigInteger)value);
       }
 
       if (fromType.IsCharType && toType.IsNumericBased(Type.NumericPersuasion.Int)) {
@@ -470,12 +470,12 @@ namespace Microsoft.Dafny {
       }
 
       if (fromType.IsCharType && toType.IsNumericBased(Type.NumericPersuasion.Real)) {
-        return BaseTypes.BigDec.FromInt(((string)value)[0]);
+        return Microsoft.BaseTypes.BigDec.FromInt(((string)value)[0]);
       }
 
       if (fromType.IsNumericBased(Type.NumericPersuasion.Real) && toType.IsCharType) {
-        ((BaseTypes.BigDec)value).FloorCeiling(out var ff, out _);
-        if (((BaseTypes.BigDec)value) != BaseTypes.BigDec.FromBigInt(ff)) {
+        ((Microsoft.BaseTypes.BigDec)value).FloorCeiling(out var ff, out _);
+        if (((Microsoft.BaseTypes.BigDec)value) != Microsoft.BaseTypes.BigDec.FromBigInt(ff)) {
           return null; // Argument not an integer
         }
         if (ff < BigInteger.Zero || ff > new BigInteger(65535)) {

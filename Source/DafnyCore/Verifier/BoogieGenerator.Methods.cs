@@ -6,10 +6,10 @@ using System.Linq;
 using System.Text;
 using Microsoft.Boogie;
 using Bpl = Microsoft.Boogie;
-using static Microsoft.Dafny.Util;
-using PODesc = Microsoft.Dafny.ProofObligationDescription;
+using static DafnyLang.Util;
+using PODesc = DafnyLang.ProofObligationDescription;
 
-namespace Microsoft.Dafny {
+namespace DafnyLang {
   public partial class BoogieGenerator {
     void AddClassMembers(TopLevelDeclWithMembers c, bool includeAllMethods, bool includeInformationAboutType) {
       Contract.Requires(sink != null && Predef != null);
@@ -55,7 +55,7 @@ namespace Microsoft.Dafny {
 
         if (member is Field) {
           Field f = (Field)member;
-          Boogie.Declaration fieldDeclaration;
+          Microsoft.Boogie.Declaration fieldDeclaration;
           if (f is ConstantField) {
             // The following call has the side effect of idempotently creating and adding the function to the sink's top-level declarations
             Contract.Assert(currentModule == null);
@@ -144,7 +144,7 @@ namespace Microsoft.Dafny {
           body = BplIff(is_o, rhs);
         }
 
-        var axiom = new Boogie.Axiom(c.Origin, BplForall(vars, BplTrigger(is_o), body), name);
+        var axiom = new Microsoft.Boogie.Axiom(c.Origin, BplForall(vars, BplTrigger(is_o), body), name);
         AddOtherDefinition(GetOrCreateTypeConstructor(c), axiom);
       });
     }
@@ -224,7 +224,7 @@ namespace Microsoft.Dafny {
       this.fuelContext = oldFuelContext;
     }
 
-    private void AddAllocationAxiom(Boogie.Declaration fieldDeclaration, Field f, TopLevelDeclWithMembers c, bool is_array = false) {
+    private void AddAllocationAxiom(Microsoft.Boogie.Declaration fieldDeclaration, Field f, TopLevelDeclWithMembers c, bool is_array = false) {
       Contract.Requires(c != null);
       // IFF you're adding the array axioms, then the field should be null
       Contract.Requires(is_array == (f == null));
@@ -410,7 +410,7 @@ namespace Microsoft.Dafny {
         tr = new Bpl.Trigger(c.Origin, true, t_es);
 
         ax = BplForall(bvsAllocationAxiom, tr, BplImp(ante, isalloc_hf));
-        AddOtherDefinition(fieldDeclaration, new Boogie.Axiom(c.Origin, ax, $"{c}.{f}: Allocation axiom"));
+        AddOtherDefinition(fieldDeclaration, new Microsoft.Boogie.Axiom(c.Origin, ax, $"{c}.{f}: Allocation axiom"));
       }
     }
 
@@ -443,7 +443,7 @@ namespace Microsoft.Dafny {
     ///         (h[o, alloc] ==> $IsAlloc(h[o, f], TT(TClassA_Inv_i(dtype(o)),..), h)) &&
     ///         $Is(h[o, f], TT(TClassA_Inv_i(dtype(o)),..), h);
     /// </summary>
-    private void AddStaticConstFieldAllocationAxiom(Boogie.Declaration fieldDeclaration, Field f, TopLevelDeclWithMembers c) {
+    private void AddStaticConstFieldAllocationAxiom(Microsoft.Boogie.Declaration fieldDeclaration, Field f, TopLevelDeclWithMembers c) {
 
       var bvsTypeAxiom = new List<Bpl.Variable>();
       var bvsAllocationAxiom = new List<Bpl.Variable>();
@@ -452,10 +452,10 @@ namespace Microsoft.Dafny {
       bvsTypeAxiom.AddRange(tyvars);
       bvsAllocationAxiom.AddRange(tyvars);
 
-      var oDotF = new Boogie.NAryExpr(c.Origin, new Boogie.FunctionCall(GetReadonlyField(f)), tyexprs);
+      var oDotF = new Microsoft.Boogie.NAryExpr(c.Origin, new Microsoft.Boogie.FunctionCall(GetReadonlyField(f)), tyexprs);
       var is_hf = MkIs(oDotF, f.Type); // $Is(h[o, f], ..)
-      Boogie.Expr ax = bvsTypeAxiom.Count == 0 ? is_hf : BplForall(bvsTypeAxiom, BplTrigger(oDotF), is_hf);
-      var isAxiom = new Boogie.Axiom(c.Origin, ax, $"{c}.{f}: Type axiom");
+      Microsoft.Boogie.Expr ax = bvsTypeAxiom.Count == 0 ? is_hf : BplForall(bvsTypeAxiom, BplTrigger(oDotF), is_hf);
+      var isAxiom = new Microsoft.Boogie.Axiom(c.Origin, ax, $"{c}.{f}: Type axiom");
       AddOtherDefinition(fieldDeclaration, isAxiom);
 
       {
@@ -464,7 +464,7 @@ namespace Microsoft.Dafny {
         var isGoodHeap = FunctionCall(c.Origin, BuiltinFunction.IsGoodHeap, null, h);
         var isalloc_hf = MkIsAlloc(oDotF, f.Type, h); // $IsAlloc(h[o, f], ..)
         ax = BplForall(bvsAllocationAxiom, BplTrigger(isalloc_hf), BplImp(isGoodHeap, isalloc_hf));
-        var isAllocAxiom = new Boogie.Axiom(c.Origin, ax, $"{c}.{f}: Allocation axiom");
+        var isAllocAxiom = new Microsoft.Boogie.Axiom(c.Origin, ax, $"{c}.{f}: Allocation axiom");
         sink.AddTopLevelDeclaration(isAllocAxiom);
       }
     }
@@ -541,8 +541,8 @@ namespace Microsoft.Dafny {
       codeContext = m;
       IsAllocContext = new IsAllocContext(options, m.IsGhost);
 
-      List<Variable> inParams = Boogie.Formal.StripWhereClauses(proc.InParams);
-      List<Variable> outParams = Boogie.Formal.StripWhereClauses(proc.OutParams);
+      List<Variable> inParams = Microsoft.Boogie.Formal.StripWhereClauses(proc.InParams);
+      List<Variable> outParams = Microsoft.Boogie.Formal.StripWhereClauses(proc.OutParams);
 
       var builder = new BoogieStmtListBuilder(this, options, new BodyTranslationContext(m.ContainsHide));
       builder.Add(new CommentCmd("AddMethodImpl: " + m + ", " + proc));
@@ -599,11 +599,11 @@ namespace Microsoft.Dafny {
         foreach (var formal in m.Ins.Where(formal => formal.DefaultValue != null)) {
           var e = formal.DefaultValue;
           CheckWellformed(e, wfo, localVariables, builder, etran.WithReadsFrame(etran.readsFrame, null)); // No scope for default parameters
-          builder.Add(new Boogie.AssumeCmd(e.Origin, etran.CanCallAssumption(e)));
+          builder.Add(new Microsoft.Boogie.AssumeCmd(e.Origin, etran.CanCallAssumption(e)));
           CheckSubrange(e.Origin, etran.TrExpr(e), e.Type, formal.Type, e, builder);
 
           if (formal.IsOld) {
-            Boogie.Expr wh = GetWhereClause(e.Origin, etran.TrExpr(e), e.Type, etran.Old, ISALLOC, true);
+            Microsoft.Boogie.Expr wh = GetWhereClause(e.Origin, etran.TrExpr(e), e.Type, etran.Old, ISALLOC, true);
             if (wh != null) {
               var desc = new IsAllocated("default value", "in the two-state lemma's previous state", e);
               builder.Add(Assert(e.Origin, wh, desc, builder.Context));
@@ -664,12 +664,12 @@ namespace Microsoft.Dafny {
 
       // also play havoc with the out parameters
       if (outParams.Count != 0) {  // don't create an empty havoc statement
-        List<Boogie.IdentifierExpr> outH = [];
-        foreach (Boogie.Variable b in outParams) {
+        List<Microsoft.Boogie.IdentifierExpr> outH = [];
+        foreach (Microsoft.Boogie.Variable b in outParams) {
           Contract.Assert(b != null);
-          outH.Add(new Boogie.IdentifierExpr(b.tok, b));
+          outH.Add(new Microsoft.Boogie.IdentifierExpr(b.tok, b));
         }
-        builder.Add(new Boogie.HavocCmd(m.Origin, outH));
+        builder.Add(new Microsoft.Boogie.HavocCmd(m.Origin, outH));
         if (m is Constructor) {
           var receiverType = ModuleResolver.GetReceiverType(m.Origin, m);
           var receiver = new Bpl.IdentifierExpr(m.Origin, "this", TrType(receiverType));
@@ -700,7 +700,7 @@ namespace Microsoft.Dafny {
       ExpressionTranslator etran, BoogieStmtListBuilder builder,
       Specification<FrameExpression> modifies, bool allowsAllocation, bool isGhostContext) {
       // play havoc with the heap according to the modifies clause
-      builder.Add(new Boogie.HavocCmd(node.Origin, [etran.HeapCastToIdentifierExpr]));
+      builder.Add(new Microsoft.Boogie.HavocCmd(node.Origin, [etran.HeapCastToIdentifierExpr]));
       // assume the usual two-state boilerplate information
       foreach (BoilerplateTriple tri in GetTwoStateBoilerplate(node.Origin, modifies.Expressions, isGhostContext,
                  allowsAllocation, beforeBlockExpressionTranslator, etran, beforeBlockExpressionTranslator)) {
@@ -727,9 +727,9 @@ namespace Microsoft.Dafny {
         foreach (var inFormal in m.Ins) {
           var dt = inFormal.Type.AsDatatype;
           if (dt != null) {
-            var funcID = new Boogie.FunctionCall(new Boogie.IdentifierExpr(inFormal.Origin, "$IsA#" + dt.FullSanitizedName, Boogie.Type.Bool));
-            var f = new Boogie.IdentifierExpr(inFormal.Origin, inFormal.AssignUniqueName(m.IdGenerator), TrType(inFormal.Type));
-            builder.Add(TrAssumeCmd(inFormal.Origin, new Boogie.NAryExpr(inFormal.Origin, funcID, new List<Boogie.Expr> { f })));
+            var funcID = new Microsoft.Boogie.FunctionCall(new Microsoft.Boogie.IdentifierExpr(inFormal.Origin, "$IsA#" + dt.FullSanitizedName, Microsoft.Boogie.Type.Bool));
+            var f = new Microsoft.Boogie.IdentifierExpr(inFormal.Origin, inFormal.AssignUniqueName(m.IdGenerator), TrType(inFormal.Type));
+            builder.Add(TrAssumeCmd(inFormal.Origin, new Microsoft.Boogie.NAryExpr(inFormal.Origin, funcID, new List<Microsoft.Boogie.Expr> { f })));
           }
         }
 
@@ -820,7 +820,7 @@ namespace Microsoft.Dafny {
       Contract.Assert(m.Body != null);  // follows from method precondition and the if guard
 
       // $_reverifyPost := false;
-      builder.Add(Boogie.Cmd.SimpleAssign(m.Origin, new Boogie.IdentifierExpr(m.Origin, "$_reverifyPost", Boogie.Type.Bool), Boogie.Expr.False));
+      builder.Add(Microsoft.Boogie.Cmd.SimpleAssign(m.Origin, new Microsoft.Boogie.IdentifierExpr(m.Origin, "$_reverifyPost", Microsoft.Boogie.Type.Bool), Microsoft.Boogie.Expr.False));
       // register output parameters with definite-assignment trackers
 
       var beforeOutTrackers = DefiniteAssignmentTrackers;
@@ -836,7 +836,7 @@ namespace Microsoft.Dafny {
       return stmts;
     }
 
-    private void AddMethodOverrideCheckImpl(MethodOrConstructor m, Boogie.Procedure proc) {
+    private void AddMethodOverrideCheckImpl(MethodOrConstructor m, Microsoft.Boogie.Procedure proc) {
       Contract.Requires(m != null);
       Contract.Requires(proc != null);
       Contract.Requires(sink != null && Predef != null);
@@ -852,8 +852,8 @@ namespace Microsoft.Dafny {
       codeContext = m;
       IsAllocContext = new IsAllocContext(options, m.IsGhost);
 
-      List<Variable> inParams = Boogie.Formal.StripWhereClauses(proc.InParams);
-      List<Variable> outParams = Boogie.Formal.StripWhereClauses(proc.OutParams);
+      List<Variable> inParams = Microsoft.Boogie.Formal.StripWhereClauses(proc.InParams);
+      List<Variable> outParams = Microsoft.Boogie.Formal.StripWhereClauses(proc.OutParams);
 
       var builder = new BoogieStmtListBuilder(this, options, new BodyTranslationContext(false));
       var etran = new ExpressionTranslator(this, Predef, m.Origin, m);
@@ -866,7 +866,7 @@ namespace Microsoft.Dafny {
       if (m is TwoStateLemma) {
         // $Heap := current$Heap;
         var heap = ExpressionTranslator.HeapIdentifierExpr(Predef, m.Origin);
-        builder.Add(Boogie.Cmd.SimpleAssign(m.Origin, heap, new Boogie.IdentifierExpr(m.Origin, "current$Heap", Predef.HeapType)));
+        builder.Add(Microsoft.Boogie.Cmd.SimpleAssign(m.Origin, heap, new Microsoft.Boogie.IdentifierExpr(m.Origin, "current$Heap", Predef.HeapType)));
       }
 
 
@@ -886,7 +886,7 @@ namespace Microsoft.Dafny {
 
       var typeMap = GetTypeArgumentSubstitutionMap(m.OverriddenMethod, m);
 
-      Boogie.StmtList stmts;
+      Microsoft.Boogie.StmtList stmts;
       //adding assume Pre’; assert P; // this checks that Pre’ implies P
       AddMethodOverrideReqsChk(m, builder, etran, substMap, typeMap);
 
@@ -911,7 +911,7 @@ namespace Microsoft.Dafny {
         // emit the impl only when there are proof obligations.
         QKeyValue kv = etran.TrAttributes(m.Attributes, null);
 
-        Boogie.Implementation impl = AddImplementationWithAttributes(GetToken(m), proc, inParams, outParams, localVariables, stmts, kv);
+        Microsoft.Boogie.Implementation impl = AddImplementationWithAttributes(GetToken(m), proc, inParams, outParams, localVariables, stmts, kv);
 
         if (InsertChecksums) {
           InsertChecksum(m, impl);
@@ -952,19 +952,19 @@ namespace Microsoft.Dafny {
       currentModule = f.EnclosingClass.EnclosingModuleDefinition;
       codeContext = f;
 
-      Boogie.Expr prevHeap = null;
-      Boogie.Expr currHeap = null;
+      Microsoft.Boogie.Expr prevHeap = null;
+      Microsoft.Boogie.Expr currHeap = null;
       var ordinaryEtran = new ExpressionTranslator(this, Predef, f.Origin, f);
       ExpressionTranslator etran;
-      var inParams_Heap = new List<Boogie.Variable>();
+      var inParams_Heap = new List<Microsoft.Boogie.Variable>();
       if (f is TwoStateFunction) {
-        var prevHeapVar = new Boogie.Formal(f.Origin, new Boogie.TypedIdent(f.Origin, "previous$Heap", Predef.HeapType), true);
+        var prevHeapVar = new Microsoft.Boogie.Formal(f.Origin, new Microsoft.Boogie.TypedIdent(f.Origin, "previous$Heap", Predef.HeapType), true);
         inParams_Heap.Add(prevHeapVar);
-        prevHeap = new Boogie.IdentifierExpr(f.Origin, prevHeapVar);
+        prevHeap = new Microsoft.Boogie.IdentifierExpr(f.Origin, prevHeapVar);
         if (f.ReadsHeap) {
-          var currHeapVar = new Boogie.Formal(f.Origin, new Boogie.TypedIdent(f.Origin, "current$Heap", Predef.HeapType), true);
+          var currHeapVar = new Microsoft.Boogie.Formal(f.Origin, new Microsoft.Boogie.TypedIdent(f.Origin, "current$Heap", Predef.HeapType), true);
           inParams_Heap.Add(currHeapVar);
-          currHeap = new Boogie.IdentifierExpr(f.Origin, currHeapVar);
+          currHeap = new Microsoft.Boogie.IdentifierExpr(f.Origin, currHeapVar);
         }
         etran = new ExpressionTranslator(this, Predef, currHeap, prevHeap, f);
       } else {
@@ -974,19 +974,19 @@ namespace Microsoft.Dafny {
       // parameters of the procedure
       var typeInParams = MkTyParamFormals(GetTypeParams(f), true);
       var inParams = new List<Variable>();
-      var outParams = new List<Boogie.Variable>();
+      var outParams = new List<Microsoft.Boogie.Variable>();
       if (!f.IsStatic) {
-        var th = new Boogie.IdentifierExpr(f.Origin, "this", TrReceiverType(f));
-        Boogie.Expr wh = BplAnd(
+        var th = new Microsoft.Boogie.IdentifierExpr(f.Origin, "this", TrReceiverType(f));
+        Microsoft.Boogie.Expr wh = BplAnd(
           ReceiverNotNull(th),
           etran.GoodRef(f.Origin, th, ModuleResolver.GetReceiverType(f.Origin, f)));
-        Boogie.Formal thVar = new Boogie.Formal(f.Origin, new Boogie.TypedIdent(f.Origin, "this", TrReceiverType(f), wh), true);
+        Microsoft.Boogie.Formal thVar = new Microsoft.Boogie.Formal(f.Origin, new Microsoft.Boogie.TypedIdent(f.Origin, "this", TrReceiverType(f), wh), true);
         inParams.Add(thVar);
       }
       foreach (Formal p in f.Ins) {
-        Boogie.Type varType = TrType(p.Type);
-        Boogie.Expr wh = GetWhereClause(p.Origin, new Boogie.IdentifierExpr(p.Origin, p.AssignUniqueName(f.IdGenerator), varType), p.Type, etran, NOALLOC);
-        inParams.Add(new Boogie.Formal(p.Origin, new Boogie.TypedIdent(p.Origin, p.AssignUniqueName(f.IdGenerator), varType, wh), true));
+        Microsoft.Boogie.Type varType = TrType(p.Type);
+        Microsoft.Boogie.Expr wh = GetWhereClause(p.Origin, new Microsoft.Boogie.IdentifierExpr(p.Origin, p.AssignUniqueName(f.IdGenerator), varType), p.Type, etran, NOALLOC);
+        inParams.Add(new Microsoft.Boogie.Formal(p.Origin, new Microsoft.Boogie.TypedIdent(p.Origin, p.AssignUniqueName(f.IdGenerator), varType, wh), true));
       }
 
       Formal pOut = null;
@@ -1000,14 +1000,14 @@ namespace Microsoft.Dafny {
           pOut = new Formal(pp.Origin, pp.NameNode, f.ResultType, false, pp.IsGhost, null);
         }
         var varType = TrType(pOut.Type);
-        var wh = GetWhereClause(pOut.Origin, new Boogie.IdentifierExpr(pOut.Origin, pOut.AssignUniqueName(f.IdGenerator), varType), pOut.Type, etran, NOALLOC);
-        outParams.Add(new Boogie.Formal(pOut.Origin, new Boogie.TypedIdent(pOut.Origin, pOut.AssignUniqueName(f.IdGenerator), varType, wh), true));
+        var wh = GetWhereClause(pOut.Origin, new Microsoft.Boogie.IdentifierExpr(pOut.Origin, pOut.AssignUniqueName(f.IdGenerator), varType), pOut.Type, etran, NOALLOC);
+        outParams.Add(new Microsoft.Boogie.Formal(pOut.Origin, new Microsoft.Boogie.TypedIdent(pOut.Origin, pOut.AssignUniqueName(f.IdGenerator), varType, wh), true));
       }
       // the procedure itself
-      var req = new List<Boogie.Requires>();
+      var req = new List<Microsoft.Boogie.Requires>();
       if (f is TwoStateFunction) {
         // free requires prevHeap == Heap && HeapSucc(prevHeap, currHeap) && IsHeap(currHeap)
-        var a0 = Boogie.Expr.Eq(prevHeap, ordinaryEtran.HeapExpr);
+        var a0 = Microsoft.Boogie.Expr.Eq(prevHeap, ordinaryEtran.HeapExpr);
         var a1 = HeapSucc(prevHeap, currHeap);
         var a2 = FunctionCall(f.Origin, BuiltinFunction.IsGoodHeap, null, currHeap);
         req.Add(FreeRequires(f.Origin, BplAnd(a0, BplAnd(a1, a2)), null));
@@ -1017,21 +1017,21 @@ namespace Microsoft.Dafny {
       }
 
       // modifies $Heap
-      var mod = new List<Boogie.IdentifierExpr> {
+      var mod = new List<Microsoft.Boogie.IdentifierExpr> {
         ordinaryEtran.HeapCastToIdentifierExpr,
       };
-      var ens = new List<Boogie.Ensures>();
+      var ens = new List<Microsoft.Boogie.Ensures>();
 
       var name = MethodName(f, MethodTranslationKind.OverrideCheck);
       var implicitParameters = Util.Concat(typeInParams, inParams_Heap);
-      var proc = new Boogie.Procedure(f.Origin, name, [],
+      var proc = new Microsoft.Boogie.Procedure(f.Origin, name, [],
         Util.Concat(implicitParameters, inParams), outParams,
         false, req, preserves: [], ens, measureCmds: [], mod, etran.TrAttributes(f.Attributes, null));
       AddVerboseNameAttribute(proc, f.FullDafnyName, MethodTranslationKind.OverrideCheck);
       sink.AddTopLevelDeclaration(proc);
-      var implImplicitParams = Boogie.Formal.StripWhereClauses(implicitParameters);
-      var implInParams = Boogie.Formal.StripWhereClauses(inParams);
-      var implOutParams = Boogie.Formal.StripWhereClauses(outParams);
+      var implImplicitParams = Microsoft.Boogie.Formal.StripWhereClauses(implicitParameters);
+      var implInParams = Microsoft.Boogie.Formal.StripWhereClauses(inParams);
+      var implOutParams = Microsoft.Boogie.Formal.StripWhereClauses(outParams);
 
       #endregion
 
@@ -1046,7 +1046,7 @@ namespace Microsoft.Dafny {
       if (f is TwoStateFunction) {
         // $Heap := current$Heap;
         var heap = ordinaryEtran.HeapCastToIdentifierExpr;
-        builder.Add(Boogie.Cmd.SimpleAssign(f.Origin, heap, etran.HeapExpr));
+        builder.Add(Microsoft.Boogie.Cmd.SimpleAssign(f.Origin, heap, etran.HeapExpr));
         etran = ordinaryEtran;  // we no longer need the special heap names
       }
 
@@ -1181,7 +1181,7 @@ namespace Microsoft.Dafny {
       foreach (var tp in Util.Concat(overriddenMember.EnclosingClass.TypeArgs, overriddenTypeParameters)) {
         localVariables.GetOrAdd(BplLocalVar(NameTypeParam(tp), Predef.Ty, out var lhs));
         var rhs = TypeToTy(typeMap[tp]);
-        builder.Add(new Boogie.AssumeCmd(tp.Origin, Boogie.Expr.Eq(lhs, rhs)));
+        builder.Add(new Microsoft.Boogie.AssumeCmd(tp.Origin, Microsoft.Boogie.Expr.Eq(lhs, rhs)));
       }
     }
 
@@ -1273,39 +1273,39 @@ namespace Microsoft.Dafny {
     /// parameter to FunctionAxiom, which will add 'dtype(this) == class.C' as an additional antecedent) for a
     /// body of 'C.F(this, x#0)'.
     /// </summary>
-    private Boogie.Axiom FunctionOverrideAxiom(Function f, Function overridingFunction) {
+    private Microsoft.Boogie.Axiom FunctionOverrideAxiom(Function f, Function overridingFunction) {
       Contract.Requires(f != null);
       Contract.Requires(overridingFunction != null);
       Contract.Requires(Predef != null);
       Contract.Requires(f.EnclosingClass != null);
       Contract.Requires(!f.IsStatic);
       Contract.Requires(overridingFunction.EnclosingClass is TopLevelDeclWithMembers);
-      Contract.Ensures(Contract.Result<Boogie.Axiom>() != null);
+      Contract.Ensures(Contract.Result<Microsoft.Boogie.Axiom>() != null);
 
       bool readsHeap = f.ReadsHeap || overridingFunction.ReadsHeap;
 
       ExpressionTranslator etran;
-      Boogie.BoundVariable bvPrevHeap = null;
+      Microsoft.Boogie.BoundVariable bvPrevHeap = null;
       if (f is TwoStateFunction) {
-        bvPrevHeap = new Boogie.BoundVariable(f.Origin, new Boogie.TypedIdent(f.Origin, "$prevHeap", Predef.HeapType));
+        bvPrevHeap = new Microsoft.Boogie.BoundVariable(f.Origin, new Microsoft.Boogie.TypedIdent(f.Origin, "$prevHeap", Predef.HeapType));
         etran = new ExpressionTranslator(this, Predef,
-          f.ReadsHeap ? new Boogie.IdentifierExpr(f.Origin, Predef.HeapVarName, Predef.HeapType) : null,
-          new Boogie.IdentifierExpr(f.Origin, bvPrevHeap),
+          f.ReadsHeap ? new Microsoft.Boogie.IdentifierExpr(f.Origin, Predef.HeapVarName, Predef.HeapType) : null,
+          new Microsoft.Boogie.IdentifierExpr(f.Origin, bvPrevHeap),
           f);
       } else if (readsHeap) {
         etran = new ExpressionTranslator(this, Predef, f.Origin, f);
       } else {
-        etran = new ExpressionTranslator(this, Predef, (Boogie.Expr)null, f);
+        etran = new ExpressionTranslator(this, Predef, (Microsoft.Boogie.Expr)null, f);
       }
 
       // "forallFormals" is built to hold the bound variables of the quantification
       // argsJF are the arguments to J.F (the function in the trait)
       // argsCF are the arguments to C.F (the overriding function)
-      var forallFormals = new List<Boogie.Variable>();
-      var argsJF = new List<Boogie.Expr>();
-      var argsJFCanCall = new List<Boogie.Expr>();
-      var argsCF = new List<Boogie.Expr>();
-      var argsCFCanCall = new List<Boogie.Expr>();
+      var forallFormals = new List<Microsoft.Boogie.Variable>();
+      var argsJF = new List<Microsoft.Boogie.Expr>();
+      var argsJFCanCall = new List<Microsoft.Boogie.Expr>();
+      var argsCF = new List<Microsoft.Boogie.Expr>();
+      var argsCFCanCall = new List<Microsoft.Boogie.Expr>();
 
       // Add type arguments
       forallFormals.AddRange(MkTyParamBinders(GetTypeParams(overridingFunction), out _));
@@ -1318,29 +1318,29 @@ namespace Microsoft.Dafny {
         argsCFCanCall.AddRange(typeArguments);
       }
 
-      var moreArgsJF = new List<Boogie.Expr>(); // non-type-parameters, non-fuel, non-reveal arguments
-      var moreArgsCF = new List<Boogie.Expr>(); // non-type-parameters, non-fuel, non-reveal arguments
+      var moreArgsJF = new List<Microsoft.Boogie.Expr>(); // non-type-parameters, non-fuel, non-reveal arguments
+      var moreArgsCF = new List<Microsoft.Boogie.Expr>(); // non-type-parameters, non-fuel, non-reveal arguments
       Expr layer = null;
       Expr reveal = null;
 
       // Add the fuel argument
       if (f.IsFuelAware()) {
         Contract.Assert(overridingFunction.IsFuelAware());  // f.IsFuelAware() ==> overridingFunction.IsFuelAware()
-        var fuel = new Boogie.BoundVariable(f.Origin, new Boogie.TypedIdent(f.Origin, "$fuel", Predef.LayerType));
+        var fuel = new Microsoft.Boogie.BoundVariable(f.Origin, new Microsoft.Boogie.TypedIdent(f.Origin, "$fuel", Predef.LayerType));
         forallFormals.Add(fuel);
-        layer = new Boogie.IdentifierExpr(f.Origin, fuel);
+        layer = new Microsoft.Boogie.IdentifierExpr(f.Origin, fuel);
         argsJF.Add(layer);
       } else if (overridingFunction.IsFuelAware()) {
         // We can't use a bound variable $fuel, because then one of the triggers won't be mentioning this $fuel.
         // Instead, we do the next best thing: use the literal $LZ.
-        layer = new Boogie.IdentifierExpr(f.Origin, "$LZ", Predef.LayerType); // $LZ
+        layer = new Microsoft.Boogie.IdentifierExpr(f.Origin, "$LZ", Predef.LayerType); // $LZ
       }
 
       if (f.IsOpaque || f.IsMadeImplicitlyOpaque(options)) {
         Contract.Assert(overridingFunction.IsOpaque || options.Get(CommonOptionBag.DefaultFunctionOpacity) == CommonOptionBag.DefaultFunctionOpacityOptions.Opaque || options.Get(CommonOptionBag.DefaultFunctionOpacity) == CommonOptionBag.DefaultFunctionOpacityOptions.AutoRevealDependencies);
-        var revealVar = new Boogie.BoundVariable(f.Origin, new Boogie.TypedIdent(f.Origin, "reveal", Boogie.Type.Bool));
+        var revealVar = new Microsoft.Boogie.BoundVariable(f.Origin, new Microsoft.Boogie.TypedIdent(f.Origin, "reveal", Microsoft.Boogie.Type.Bool));
         forallFormals.Add(revealVar);
-        reveal = new Boogie.IdentifierExpr(f.Origin, revealVar);
+        reveal = new Microsoft.Boogie.IdentifierExpr(f.Origin, revealVar);
         argsJF.Add(reveal);
       } else if (overridingFunction.IsOpaque || overridingFunction.IsMadeImplicitlyOpaque(options)) {
         reveal = GetRevealConstant(overridingFunction);
@@ -1354,21 +1354,21 @@ namespace Microsoft.Dafny {
         moreArgsCF.Add(etran.Old.HeapExpr);
       }
       if (f.ReadsHeap || overridingFunction.ReadsHeap) {
-        var heap = new Boogie.BoundVariable(f.Origin, new Boogie.TypedIdent(f.Origin, Predef.HeapVarName, Predef.HeapType));
+        var heap = new Microsoft.Boogie.BoundVariable(f.Origin, new Microsoft.Boogie.TypedIdent(f.Origin, Predef.HeapVarName, Predef.HeapType));
         forallFormals.Add(heap);
         if (f.ReadsHeap) {
-          moreArgsJF.Add(new Boogie.IdentifierExpr(f.Origin, heap));
+          moreArgsJF.Add(new Microsoft.Boogie.IdentifierExpr(f.Origin, heap));
         }
         if (overridingFunction.ReadsHeap) {
-          moreArgsCF.Add(new Boogie.IdentifierExpr(overridingFunction.Origin, heap));
+          moreArgsCF.Add(new Microsoft.Boogie.IdentifierExpr(overridingFunction.Origin, heap));
         }
       }
 
       // Add receiver parameter
       Type thisType = ModuleResolver.GetReceiverType(f.Origin, overridingFunction);
-      var bvThis = new Boogie.BoundVariable(f.Origin, new Boogie.TypedIdent(f.Origin, etran.This, TrType(thisType)));
+      var bvThis = new Microsoft.Boogie.BoundVariable(f.Origin, new Microsoft.Boogie.TypedIdent(f.Origin, etran.This, TrType(thisType)));
       forallFormals.Add(bvThis);
-      var bvThisExpr = new Boogie.IdentifierExpr(f.Origin, bvThis);
+      var bvThisExpr = new Microsoft.Boogie.IdentifierExpr(f.Origin, bvThis);
       moreArgsJF.Add(BoxifyForTraitParent(f.Origin, bvThisExpr, f, thisType));
       moreArgsCF.Add(bvThisExpr);
       // $Is(this, C)
@@ -1379,11 +1379,11 @@ namespace Microsoft.Dafny {
       var typeMap = GetTypeArgumentSubstitutionMap(f, overridingFunction);
       foreach (Formal p in f.Ins) {
         var pType = p.Type.Subst(typeMap);
-        var bv = new Boogie.BoundVariable(p.Origin, new Boogie.TypedIdent(p.Origin, p.AssignUniqueName(CurrentDeclaration.IdGenerator), TrType(pType)));
+        var bv = new Microsoft.Boogie.BoundVariable(p.Origin, new Microsoft.Boogie.TypedIdent(p.Origin, p.AssignUniqueName(CurrentDeclaration.IdGenerator), TrType(pType)));
         forallFormals.Add(bv);
-        var jfArg = new Boogie.IdentifierExpr(p.Origin, bv);
+        var jfArg = new Microsoft.Boogie.IdentifierExpr(p.Origin, bv);
         moreArgsJF.Add(ModeledAsBoxType(p.Type) ? BoxIfNotNormallyBoxed(p.Origin, jfArg, pType) : jfArg);
-        moreArgsCF.Add(new Boogie.IdentifierExpr(p.Origin, bv));
+        moreArgsCF.Add(new Microsoft.Boogie.IdentifierExpr(p.Origin, bv));
       }
 
       if (layer != null) {
@@ -1413,41 +1413,41 @@ namespace Microsoft.Dafny {
       // ante := C.F#canCall(args) || (J.F#canCall(args) && $Is(this, C))
       var ante = BplOr(canCallOverridingFunc, BplAnd(canCallFunc, isOfSubtype));
 
-      Boogie.Expr funcAppl;
+      Microsoft.Boogie.Expr funcAppl;
       {
-        var funcID = new Boogie.IdentifierExpr(f.Origin, f.FullSanitizedName, TrType(f.ResultType));
-        funcAppl = new Boogie.NAryExpr(f.Origin, new Boogie.FunctionCall(funcID), argsJF);
+        var funcID = new Microsoft.Boogie.IdentifierExpr(f.Origin, f.FullSanitizedName, TrType(f.ResultType));
+        funcAppl = new Microsoft.Boogie.NAryExpr(f.Origin, new Microsoft.Boogie.FunctionCall(funcID), argsJF);
       }
-      Boogie.Expr overridingFuncAppl;
+      Microsoft.Boogie.Expr overridingFuncAppl;
       {
-        var funcID = new Boogie.IdentifierExpr(overridingFunction.Origin, overridingFunction.FullSanitizedName, TrType(overridingFunction.ResultType));
-        overridingFuncAppl = new Boogie.NAryExpr(overridingFunction.Origin, new Boogie.FunctionCall(funcID), argsCF);
+        var funcID = new Microsoft.Boogie.IdentifierExpr(overridingFunction.Origin, overridingFunction.FullSanitizedName, TrType(overridingFunction.ResultType));
+        overridingFuncAppl = new Microsoft.Boogie.NAryExpr(overridingFunction.Origin, new Microsoft.Boogie.FunctionCall(funcID), argsCF);
       }
 
       // Build the triggers
       // { f'(Succ(s), args') }
-      Boogie.Trigger tr = BplTriggerHeap(this, overridingFunction.Origin,
+      Microsoft.Boogie.Trigger tr = BplTriggerHeap(this, overridingFunction.Origin,
         overridingFuncAppl,
         readsHeap ? etran.HeapExpr : null);
       // { f(Succ(s), args), $Is(this, T') }
-      var exprs = new List<Boogie.Expr>() { funcAppl, isOfSubtype };
+      var exprs = new List<Microsoft.Boogie.Expr>() { funcAppl, isOfSubtype };
       if (readsHeap) {
         exprs.Add(FunctionCall(overridingFunction.Origin, BuiltinFunction.IsGoodHeap, null, etran.HeapExpr));
       }
-      tr = new Boogie.Trigger(overridingFunction.Origin, true, exprs, tr);
+      tr = new Microsoft.Boogie.Trigger(overridingFunction.Origin, true, exprs, tr);
 
       // The equality that is what it's all about
-      var synonyms = Boogie.Expr.Eq(
+      var synonyms = Microsoft.Boogie.Expr.Eq(
         funcAppl,
         ModeledAsBoxType(f.ResultType) ? BoxIfNotNormallyBoxed(overridingFunction.Origin, overridingFuncAppl, overridingFunction.ResultType) : overridingFuncAppl);
       // add overridingFunction#canCall ==> f#canCall to the axiom
       var canCallImp = BplImp(canCallFunc, canCallOverridingFunc);
 
       // The axiom
-      Boogie.Expr ax = BplForall(f.Origin, [], forallFormals, null, tr,
+      Microsoft.Boogie.Expr ax = BplForall(f.Origin, [], forallFormals, null, tr,
         BplImp(ante, BplAnd(canCallImp, synonyms)));
       var comment = $"override axiom for {f.FullSanitizedName} in {overridingFunction.EnclosingClass.WhatKind} {overridingFunction.EnclosingClass.FullSanitizedName}";
-      return new Boogie.Axiom(f.Origin, ax, comment);
+      return new Microsoft.Boogie.Axiom(f.Origin, ax, comment);
     }
 
     /// <summary>
@@ -1664,16 +1664,16 @@ namespace Microsoft.Dafny {
         .Aggregate((Bpl.Expr)Bpl.Expr.True, BplAnd);
       builder.Add(TrAssumeCmd(tok, canCalls));
 
-      var oVar = new Boogie.BoundVariable(tok, new Boogie.TypedIdent(tok, "$o", Predef.RefType));
-      var o = new Boogie.IdentifierExpr(tok, oVar);
-      var fVar = new Boogie.BoundVariable(tok, new Boogie.TypedIdent(tok, "$f", Predef.FieldName(tok)));
-      var f = new Boogie.IdentifierExpr(tok, fVar);
-      var ante = BplAnd(Boogie.Expr.Neq(o, Predef.Null), etran.IsAlloced(tok, o));
+      var oVar = new Microsoft.Boogie.BoundVariable(tok, new Microsoft.Boogie.TypedIdent(tok, "$o", Predef.RefType));
+      var o = new Microsoft.Boogie.IdentifierExpr(tok, oVar);
+      var fVar = new Microsoft.Boogie.BoundVariable(tok, new Microsoft.Boogie.TypedIdent(tok, "$f", Predef.FieldName(tok)));
+      var f = new Microsoft.Boogie.IdentifierExpr(tok, fVar);
+      var ante = BplAnd(Microsoft.Boogie.Expr.Neq(o, Predef.Null), etran.IsAlloced(tok, o));
 
       // emit: assert (forall o: ref, f: Field :: o != null && $Heap[o,alloc] && (o,f) in subFrame ==> $_Frame[o,f]);
       var oInCallee = InRWClause(tok, o, f, classFrameExps, etran, null, null);
       var consequent2 = InRWClause(tok, o, f, traitFrameExps, etran, null, null);
-      var q = new Boogie.ForallExpr(tok, [], [oVar, fVar],
+      var q = new Microsoft.Boogie.ForallExpr(tok, [], [oVar, fVar],
         BplImp(BplAnd(ante, oInCallee), consequent2));
       var description = new TraitFrame(m.WhatKind, isModifies, classFrameExps, traitFrameExps);
       var kv = etran.TrAttributes(m.Attributes, null);
@@ -1725,36 +1725,36 @@ namespace Microsoft.Dafny {
     /// This method is expected to be called at most once for each parameter combination, and in particular
     /// at most once for each value of "kind".
     /// </summary>
-    private Boogie.Procedure AddMethod(MethodOrConstructor m, MethodTranslationKind kind) {
+    private Microsoft.Boogie.Procedure AddMethod(MethodOrConstructor m, MethodTranslationKind kind) {
       Contract.Requires(m != null);
       Contract.Requires(m.EnclosingClass != null);
       Contract.Requires(Predef != null);
       Contract.Requires(currentModule == null && codeContext == null && IsAllocContext == null);
       Contract.Ensures(currentModule == null && codeContext == null && IsAllocContext == null);
-      Contract.Ensures(Contract.Result<Boogie.Procedure>() != null);
+      Contract.Ensures(Contract.Result<Microsoft.Boogie.Procedure>() != null);
       Contract.Assert(VisibleInScope(m));
 
       proofDependencies.SetCurrentDefinition(MethodVerboseName(m.FullDafnyName, kind), m);
       currentModule = m.EnclosingClass.EnclosingModuleDefinition;
       codeContext = m;
       IsAllocContext = new IsAllocContext(options, m.IsGhost);
-      Boogie.Expr prevHeap = null;
-      Boogie.Expr currHeap = null;
+      Microsoft.Boogie.Expr prevHeap = null;
+      Microsoft.Boogie.Expr currHeap = null;
       var ordinaryEtran = new ExpressionTranslator(this, Predef, m.Origin, m);
       ExpressionTranslator etran;
-      var inParams = new List<Boogie.Variable>();
+      var inParams = new List<Microsoft.Boogie.Variable>();
       if (Options.Get(CommonOptionBag.Referrers) && m is not Lemma) {
-        inParams.Add(new Boogie.Formal(Token.NoToken, new TypedIdent(m.Origin, "depth", Bpl.Type.Int), true));
+        inParams.Add(new Microsoft.Boogie.Formal(Token.NoToken, new TypedIdent(m.Origin, "depth", Bpl.Type.Int), true));
       }
 
       var bodyKind = kind == MethodTranslationKind.SpecWellformedness || kind == MethodTranslationKind.Implementation;
       if (m is TwoStateLemma) {
-        var prevHeapVar = new Boogie.Formal(m.Origin, new Boogie.TypedIdent(m.Origin, "previous$Heap", Predef.HeapType), true);
-        var currHeapVar = new Boogie.Formal(m.Origin, new Boogie.TypedIdent(m.Origin, "current$Heap", Predef.HeapType), true);
+        var prevHeapVar = new Microsoft.Boogie.Formal(m.Origin, new Microsoft.Boogie.TypedIdent(m.Origin, "previous$Heap", Predef.HeapType), true);
+        var currHeapVar = new Microsoft.Boogie.Formal(m.Origin, new Microsoft.Boogie.TypedIdent(m.Origin, "current$Heap", Predef.HeapType), true);
         inParams.Add(prevHeapVar);
         inParams.Add(currHeapVar);
-        prevHeap = new Boogie.IdentifierExpr(m.Origin, prevHeapVar);
-        currHeap = new Boogie.IdentifierExpr(m.Origin, currHeapVar);
+        prevHeap = new Microsoft.Boogie.IdentifierExpr(m.Origin, prevHeapVar);
+        currHeap = new Microsoft.Boogie.IdentifierExpr(m.Origin, currHeapVar);
         etran = new ExpressionTranslator(this, Predef, currHeap, prevHeap, m);
       } else {
         etran = ordinaryEtran;
@@ -1781,13 +1781,13 @@ namespace Microsoft.Dafny {
 
       return proc;
 
-      List<Boogie.Requires> GetRequires() {
-        var req = new List<Boogie.Requires>();
+      List<Microsoft.Boogie.Requires> GetRequires() {
+        var req = new List<Microsoft.Boogie.Requires>();
         // FREE PRECONDITIONS
         if (kind == MethodTranslationKind.SpecWellformedness || kind == MethodTranslationKind.Implementation || kind == MethodTranslationKind.OverrideCheck) {  // the other cases have no need for a free precondition
           if (m is TwoStateLemma) {
             // free requires prevHeap == Heap && HeapSucc(prevHeap, currHeap) && IsHeap(currHeap)
-            var a0 = Boogie.Expr.Eq(prevHeap, ordinaryEtran.HeapExpr);
+            var a0 = Microsoft.Boogie.Expr.Eq(prevHeap, ordinaryEtran.HeapExpr);
             var a1 = HeapSucc(prevHeap, currHeap);
             var a2 = FunctionCall(m.Origin, BuiltinFunction.IsGoodHeap, null, currHeap);
             req.Add(FreeRequires(m.Origin, BplAnd(a0, BplAnd(a1, a2)), null));
@@ -1871,7 +1871,7 @@ namespace Microsoft.Dafny {
             var post = split.E;
             if (kind == MethodTranslationKind.Implementation && split.Tok.IsInherited(currentModule)) {
               // this postcondition was inherited into this module, so make it into the form "$_reverifyPost ==> s.E"
-              post = BplImp(new Boogie.IdentifierExpr(split.E.tok, "$_reverifyPost", Boogie.Type.Bool), post);
+              post = BplImp(new Microsoft.Boogie.IdentifierExpr(split.E.tok, "$_reverifyPost", Microsoft.Boogie.Type.Bool), post);
             }
             if (split.IsOnlyFree && bodyKind) {
               // don't include in split -- it would be ignored, anyhow
@@ -1886,7 +1886,7 @@ namespace Microsoft.Dafny {
           var dafnyFresh = new OldExpr(Token.NoToken,
             new UnaryOpExpr(Token.NoToken, UnaryOpExpr.Opcode.Not,
               new UnaryOpExpr(Token.NoToken, UnaryOpExpr.Opcode.Allocated, new IdentifierExpr(Token.NoToken, "this"))));
-          var fresh = Boogie.Expr.Not(etran.Old.IsAlloced(m.Origin, new Boogie.IdentifierExpr(m.Origin, "this", TrReceiverType(m))));
+          var fresh = Microsoft.Boogie.Expr.Not(etran.Old.IsAlloced(m.Origin, new Microsoft.Boogie.IdentifierExpr(m.Origin, "this", TrReceiverType(m))));
           AddEnsures(ens, Ensures(m.Origin, false || this.assertionOnlyFilter != null, dafnyFresh, fresh, null, null, "constructor allocates the object"));
         }
         foreach (BoilerplateTriple tri in GetTwoStateBoilerplate(m.Origin, m.Mod.Expressions, m.IsGhost, m.AllowsAllocation, ordinaryEtran.Old, ordinaryEtran, ordinaryEtran.Old)) {
@@ -1911,7 +1911,7 @@ namespace Microsoft.Dafny {
       return modifiesClause.Expressions.All(e => e.E is SetDisplayExpr setDisplayExpr && !setDisplayExpr.Elements.Any());
     }
 
-    private void InsertChecksum(MethodOrConstructor m, Boogie.Declaration decl, bool specificationOnly = false) {
+    private void InsertChecksum(MethodOrConstructor m, Microsoft.Boogie.Declaration decl, bool specificationOnly = false) {
       Contract.Requires(VisibleInScope(m));
       byte[] data;
       using (var writer = new System.IO.StringWriter()) {

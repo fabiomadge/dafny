@@ -10,14 +10,14 @@ using System.Reactive.Subjects;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Boogie;
-using Microsoft.Dafny.Compilers;
+using DafnyLang.Compilers;
 using Microsoft.Extensions.Logging;
 using OmniSharp.Extensions.LanguageServer.Protocol.Models;
 using VC;
 using VCGeneration;
 using Range = OmniSharp.Extensions.LanguageServer.Protocol.Models.Range;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public delegate Compilation CreateCompilation(
   ExecutionEngine boogieEngine,
@@ -678,7 +678,7 @@ public class Compilation : IDisposable {
 
   private static void AddAssertedExprToCounterExampleErrorInfo(
     DafnyOptions options, Counterexample counterExample, ErrorInformation errorInformation) {
-    Boogie.ProofObligationDescription? boogieProofObligationDesc = null;
+    Microsoft.Boogie.ProofObligationDescription? boogieProofObligationDesc = null;
     switch (errorInformation.Kind) {
       case ErrorKind.Assertion:
         boogieProofObligationDesc = ((AssertCounterexample)counterExample).FailingAssert.Description;

@@ -1,4 +1,4 @@
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public class ConsoleErrorReporter(DafnyOptions options) : BatchErrorReporter(options) {
 

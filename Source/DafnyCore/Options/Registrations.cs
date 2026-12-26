@@ -1,9 +1,9 @@
 #nullable disable
 using System.Diagnostics;
-using Microsoft.Dafny.Compilers;
-using Microsoft.Dafny.Plugins;
+using DafnyLang.Compilers;
+using DafnyLang.Plugins;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 /// <summary>
 /// Every reader of a registry that DafnyCore fills calls Ensure first. Ensure runs the static constructor, which calls

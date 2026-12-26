@@ -4,12 +4,12 @@ using System.CommandLine;
 using System.Linq;
 using System.Threading;
 using Microsoft.Boogie;
-using Microsoft.Dafny.LanguageServer.Workspace.Notifications;
+using DafnyLang.LanguageServer.Workspace.Notifications;
 using Microsoft.Extensions.Logging;
 using OmniSharp.Extensions.LanguageServer.Protocol.Models;
 using VC;
 
-namespace Microsoft.Dafny.LanguageServer.Workspace;
+namespace DafnyLang.LanguageServer.Workspace;
 
 public class GutterIconAndHoverVerificationDetailsManager {
 

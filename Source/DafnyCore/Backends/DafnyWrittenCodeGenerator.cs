@@ -2,7 +2,7 @@
 
 using Dafny;
 
-namespace Microsoft.Dafny.Compilers {
+namespace DafnyLang.Compilers {
 
   public abstract class DafnyWrittenCodeGenerator {
 

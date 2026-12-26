@@ -9,9 +9,9 @@ using Bpl = Microsoft.Boogie;
 using BplParser = Microsoft.Boogie.Parser;
 using System.Text;
 using Microsoft.Boogie;
-using static Microsoft.Dafny.Util;
+using static DafnyLang.Util;
 
-namespace Microsoft.Dafny {
+namespace DafnyLang {
   partial class BoogieGenerator {
     void AddDatatype(DatatypeDecl dt) {
       Contract.Requires(dt != null);

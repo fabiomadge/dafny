@@ -1,12 +1,12 @@
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using Microsoft.Dafny.LanguageServer.IntegrationTest.Util;
+using DafnyLang.LanguageServer.IntegrationTest.Util;
 using Microsoft.Extensions.Logging;
 using Moq;
 using Xunit;
 
-namespace Microsoft.Dafny.LanguageServer.IntegrationTest.ProjectFiles;
+namespace DafnyLang.LanguageServer.IntegrationTest.ProjectFiles;
 
 public class SolverOptionsTest : ClientBasedLanguageServerTest {
 

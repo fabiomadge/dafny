@@ -9,7 +9,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Diagnostics.Contracts;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 /// <summary>
 /// This class contains the logic to figure out if a subset types and newtypes have compilable constraints.

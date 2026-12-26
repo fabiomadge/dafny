@@ -8,7 +8,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using DafnyCore.Test;
-using Microsoft.Dafny;
+using DafnyLang;
 using Xunit;
 
 namespace DafnyTestGeneration.Test {

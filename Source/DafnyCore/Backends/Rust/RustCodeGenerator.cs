@@ -7,7 +7,7 @@ using System.Linq;
 using Dafny;
 using DCOMP;
 
-namespace Microsoft.Dafny.Compilers {
+namespace DafnyLang.Compilers {
 
   class RustCodeGenerator : DafnyWrittenCodeGenerator {
     public DafnyOptions Options { get; set; }

@@ -4,7 +4,7 @@ using System.Diagnostics.Contracts;
 using System.Linq;
 using System.Numerics;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public abstract class Expression : NodeWithOrigin {
   [System.Diagnostics.Contracts.Pure]
@@ -411,7 +411,7 @@ public abstract class Expression : NodeWithOrigin {
   /// <summary>
   /// Create a resolved expression of the form "x"
   /// </summary>
-  public static Expression CreateRealLiteral(IOrigin tok, BaseTypes.BigDec x) {
+  public static Expression CreateRealLiteral(IOrigin tok, Microsoft.BaseTypes.BigDec x) {
     return new LiteralExpr(tok, x) {
       Type = Type.Real
     };

@@ -2,7 +2,7 @@
 using System;
 using OmniSharp.Extensions.LanguageServer.Server;
 
-namespace Microsoft.Dafny.LanguageServer.Plugins;
+namespace DafnyLang.LanguageServer.Plugins;
 
 /// <summary>
 /// Plugins should define a class that extends PluginConfiguration,
@@ -14,7 +14,7 @@ namespace Microsoft.Dafny.LanguageServer.Plugins;
 /// of Rewriter and Compiler from the plugin (providing rewriters with an ErrorReporter in the constructor
 /// as the first and only argument, and compilers with no arguments).
 /// </summary>
-public abstract class PluginConfiguration : Dafny.Plugins.PluginConfiguration {
+public abstract class PluginConfiguration : DafnyLang.Plugins.PluginConfiguration {
   /// <summary>
   /// Override this method to provide quick fixers
   /// </summary>

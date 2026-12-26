@@ -16,10 +16,10 @@ using DafnyCore.Verifier.Statements;
 using Bpl = Microsoft.Boogie;
 using Microsoft.Boogie;
 using Std.Wrappers;
-using static Microsoft.Dafny.Util;
-using PODesc = Microsoft.Dafny.ProofObligationDescription;
+using static DafnyLang.Util;
+using PODesc = DafnyLang.ProofObligationDescription;
 
-namespace Microsoft.Dafny {
+namespace DafnyLang {
 
   /// <summary>
   /// Instances of WFOptions are used as an argument to CheckWellformed, supplying options for the
@@ -310,7 +310,7 @@ namespace Microsoft.Dafny {
             var ancestorSeqType = (SeqType)expr.Type.NormalizeToAncestorType();
             var elementType = ancestorSeqType.Arg;
             foreach (var ch in Util.UnescapedCharacters(options, (string)stringLiteralExpr.Value, stringLiteralExpr.IsVerbatim)) {
-              var rawElement = FunctionCall(GetToken(stringLiteralExpr), BuiltinFunction.CharFromInt, null, Boogie.Expr.Literal(ch));
+              var rawElement = FunctionCall(GetToken(stringLiteralExpr), BuiltinFunction.CharFromInt, null, Microsoft.Boogie.Expr.Literal(ch));
               CheckSubrange(expr.Origin, rawElement, Type.Char, elementType, expr, builder);
             }
           }
@@ -1099,13 +1099,13 @@ namespace Microsoft.Dafny {
               case BinaryExpr.ResolvedOpcode.Mod: {
                   Bpl.Expr zero;
                   if (e.E1.Type.NormalizeToAncestorType() is BitvectorType bitvectorType) {
-                    zero = BplBvLiteralExpr(e.Origin, BaseTypes.BigNum.ZERO, bitvectorType);
+                    zero = BplBvLiteralExpr(e.Origin, Microsoft.BaseTypes.BigNum.ZERO, bitvectorType);
                   } else if (e.E1.Type.IsFp32Type) {
-                    zero = Bpl.Expr.Literal(BaseTypes.BigFloat.CreateZero(false, 24, 8));
+                    zero = Bpl.Expr.Literal(Microsoft.BaseTypes.BigFloat.CreateZero(false, 24, 8));
                   } else if (e.E1.Type.IsFp64Type) {
-                    zero = Bpl.Expr.Literal(BaseTypes.BigFloat.CreateZero(false, 53, 11));
+                    zero = Bpl.Expr.Literal(Microsoft.BaseTypes.BigFloat.CreateZero(false, 53, 11));
                   } else if (e.E1.Type.IsNumericBased(Type.NumericPersuasion.Real)) {
-                    zero = Bpl.Expr.Literal(BaseTypes.BigDec.ZERO);
+                    zero = Bpl.Expr.Literal(Microsoft.BaseTypes.BigDec.ZERO);
                   } else {
                     zero = Bpl.Expr.Literal(0);
                   }
@@ -1143,7 +1143,7 @@ namespace Microsoft.Dafny {
                     var e1Width = bitvectorType.Width;
                     if (w < (BigInteger.One << e1Width)) {
                       // w is a number that can be represented in the e.E1.Type, so do the comparison in that bitvector type.
-                      var bound = BplBvLiteralExpr(e.Origin, BaseTypes.BigNum.FromInt(w), e1Width);
+                      var bound = BplBvLiteralExpr(e.Origin, Microsoft.BaseTypes.BigNum.FromInt(w), e1Width);
                       var cmp = etran.TrToFunctionCall(binaryExpr.Origin, "le_bv" + e1Width, Bpl.Type.Bool, etran.TrExpr(e.E1), bound, false);
                       builder.Add(Assert(GetToken(expr), cmp, upperDesc, builder.Context, wfOptions.AssertKv));
                     } else {

@@ -4,11 +4,11 @@ using System.Diagnostics.Contracts;
 using System.Linq;
 using DafnyCore.Verifier;
 using Microsoft.Boogie;
-using static Microsoft.Dafny.Util;
+using static DafnyLang.Util;
 using Bpl = Microsoft.Boogie;
-using PODesc = Microsoft.Dafny.ProofObligationDescription;
+using PODesc = DafnyLang.ProofObligationDescription;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public partial class BoogieGenerator {
   class FunctionWellformednessChecker {

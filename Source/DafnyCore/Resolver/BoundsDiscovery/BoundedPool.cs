@@ -10,7 +10,7 @@ using System.Collections.Generic;
 using System.Diagnostics.Contracts;
 using System.Numerics;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public abstract class BoundedPool : ICloneable<BoundedPool> {
   [Flags]

@@ -2,7 +2,7 @@
 using System;
 using System.Diagnostics.Contracts;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public class NestedOrigin : OriginWrapper {
   public NestedOrigin(IOrigin outer, IOrigin inner) : this(outer, inner, null) {

@@ -1,7 +1,7 @@
 ﻿#nullable disable
 using System.Text.RegularExpressions;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public static class TriviaFormatterHelper {
   // A regex that checks if a particular string ends with a newline and some spaces.

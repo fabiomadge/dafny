@@ -2,13 +2,13 @@ using System;
 using System.IO;
 using Microsoft.Boogie;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 class WithRange(IOrigin wrappedOrigin, TokenRange entireRange) : OriginWrapper(wrappedOrigin) {
   public override TokenRange EntireRange { get; } = entireRange;
 }
 
-public interface IOrigin : Boogie.IToken {
+public interface IOrigin : Microsoft.Boogie.IToken {
 
   bool IsInherited(ModuleDefinition m);
   bool IncludesRange { get; }
@@ -20,7 +20,7 @@ public interface IOrigin : Boogie.IToken {
   string val { get; set; }
   bool IsValid { get; }*/
 
-  string? Boogie.IToken.filename {
+  string? Microsoft.Boogie.IToken.filename {
     get => Uri == null ? null : Path.GetFileName(Uri.LocalPath);
     set => throw new NotSupportedException();
   }

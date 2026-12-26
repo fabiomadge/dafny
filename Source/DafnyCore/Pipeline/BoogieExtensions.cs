@@ -1,9 +1,9 @@
-﻿using Microsoft.Dafny.LanguageServer.Workspace;
+﻿using DafnyLang.LanguageServer.Workspace;
 using OmniSharp.Extensions.LanguageServer.Protocol;
 using OmniSharp.Extensions.LanguageServer.Protocol.Models;
 using Range = OmniSharp.Extensions.LanguageServer.Protocol.Models.Range;
 
-namespace Microsoft.Dafny {
+namespace DafnyLang {
   /// <summary>
   /// Extension methods for the use with boogie data.
   /// </summary>
@@ -48,7 +48,7 @@ namespace Microsoft.Dafny {
       return GetLspRangeGeneric(startToken, endToken);
     }
 
-    private static Range GetLspRangeGeneric(this Boogie.IToken startToken, Boogie.IToken endToken) {
+    private static Range GetLspRangeGeneric(this Microsoft.Boogie.IToken startToken, Microsoft.Boogie.IToken endToken) {
       return new Range(
         GetLspPosition(startToken),
         ToLspPosition(endToken.line, endToken.col + endToken.val.Length)
@@ -61,7 +61,7 @@ namespace Microsoft.Dafny {
     /// <param name="token">The token to get the range of.</param>
     /// <param name="endToken">An optional other token to get the end of the range of.</param>
     /// <returns>The LSP range of the token.</returns>
-    public static Range GetLspRange(this Boogie.IToken token, bool nameRange = false) {
+    public static Range GetLspRange(this Microsoft.Boogie.IToken token, bool nameRange = false) {
       if (token is NestedOrigin nestedToken) {
         return GetLspRange(nestedToken.Outer, nameRange);
       }
@@ -86,7 +86,7 @@ namespace Microsoft.Dafny {
     /// <param name="token">The token to get the position of.</param>
     /// <param name="end">Whether to take the ending position of the token instead.</param>
     /// <returns>The LSP position of the token.</returns>
-    public static Position GetLspPosition(this Boogie.IToken token, bool end = false) {
+    public static Position GetLspPosition(this Microsoft.Boogie.IToken token, bool end = false) {
       return ToLspPosition(token.line, token.col + (end ? token.val.Length : 0));
     }
 

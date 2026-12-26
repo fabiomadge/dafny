@@ -1,8 +1,8 @@
 using System;
-using Microsoft.Dafny.LanguageServer.Language;
+using DafnyLang.LanguageServer.Language;
 using Xunit;
 
-namespace Microsoft.Dafny.LanguageServer.IntegrationTest.Unit;
+namespace DafnyLang.LanguageServer.IntegrationTest.Unit;
 
 public class ByteArrayEqualityTest {
   [Fact]

@@ -2,9 +2,9 @@
 using System.Collections.Generic;
 using System.Diagnostics.Contracts;
 using System.Linq;
-using static Microsoft.Dafny.RewriterErrors;
+using static DafnyLang.RewriterErrors;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 /// <summary>
 /// This class implements a rewriter that will insert dynamic checks of

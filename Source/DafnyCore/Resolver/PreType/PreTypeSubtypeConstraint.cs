@@ -12,7 +12,7 @@ using System.Linq;
 using System.Diagnostics.Contracts;
 using JetBrains.Annotations;
 
-namespace Microsoft.Dafny {
+namespace DafnyLang {
   class SubtypeConstraint : OptionalErrorPreTypeConstraint {
     public readonly PreType Super;
     public readonly PreType Sub;

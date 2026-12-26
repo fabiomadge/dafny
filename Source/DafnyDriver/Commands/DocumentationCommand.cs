@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.CommandLine;
 using System.CommandLine.Invocation;
 using System.IO;
-using Microsoft.Dafny;
-using Microsoft.Dafny.Compilers;
+using DafnyLang;
+using DafnyLang.Compilers;
 
 namespace DafnyDriver.Commands;
 

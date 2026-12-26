@@ -3,10 +3,10 @@ using System.Collections.Immutable;
 using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
-using Microsoft.Dafny.LanguageServer.Workspace;
+using DafnyLang.LanguageServer.Workspace;
 using Microsoft.Extensions.Logging;
 
-namespace Microsoft.Dafny.LanguageServer.Language;
+namespace DafnyLang.LanguageServer.Language;
 
 static class CacheExtensions {
   public static async Task<T> ProfileAndPruneCache<T, TKey, TValue>(this PruneIfNotUsedSinceLastPruneCache<TKey, TValue> cache,

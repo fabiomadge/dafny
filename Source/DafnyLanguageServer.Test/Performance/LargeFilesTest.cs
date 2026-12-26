@@ -3,16 +3,16 @@ using System.Collections.Generic;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using Microsoft.Dafny.LanguageServer.IntegrationTest.Extensions;
-using Microsoft.Dafny.LanguageServer.IntegrationTest.Util;
-using Microsoft.Dafny.LanguageServer.Language.Symbols;
-using Microsoft.Dafny.LanguageServer.Workspace;
+using DafnyLang.LanguageServer.IntegrationTest.Extensions;
+using DafnyLang.LanguageServer.IntegrationTest.Util;
+using DafnyLang.LanguageServer.Language.Symbols;
+using DafnyLang.LanguageServer.Workspace;
 using Microsoft.Extensions.Logging;
 using Xunit;
 using Xunit.Sdk;
 using Range = OmniSharp.Extensions.LanguageServer.Protocol.Models.Range;
 
-namespace Microsoft.Dafny.LanguageServer.IntegrationTest.Performance;
+namespace DafnyLang.LanguageServer.IntegrationTest.Performance;
 
 public class LargeFilesTest : ClientBasedLanguageServerTest {
   protected override Task SetUp(Action<DafnyOptions>? modifyOptions) {

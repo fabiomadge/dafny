@@ -18,7 +18,7 @@ using System.Text;
 using System.Threading.Tasks;
 using JetBrains.Annotations;
 
-namespace Microsoft.Dafny.Compilers {
+namespace DafnyLang.Compilers {
   class JavaScriptCodeGenerator : SinglePassCodeGenerator {
     public JavaScriptCodeGenerator(DafnyOptions options, ErrorReporter reporter) : base(options, reporter) {
     }
@@ -1421,8 +1421,8 @@ namespace Microsoft.Dafny.Compilers {
       } else if (e.Value is BigInteger) {
         var i = (BigInteger)e.Value;
         wr.Write(IntegerLiteral(i));
-      } else if (e.Value is BaseTypes.BigDec) {
-        var n = (BaseTypes.BigDec)e.Value;
+      } else if (e.Value is Microsoft.BaseTypes.BigDec) {
+        var n = (Microsoft.BaseTypes.BigDec)e.Value;
         if (0 <= n.Exponent) {
           wr.Write("new _dafny.BigRational(new BigNumber(\"{0}", n.Mantissa);
           for (int i = 0; i < n.Exponent; i++) {

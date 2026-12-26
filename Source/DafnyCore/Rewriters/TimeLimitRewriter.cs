@@ -1,9 +1,9 @@
 #nullable disable
 using System.Collections.Generic;
 using System.Diagnostics.Contracts;
-using static Microsoft.Dafny.RewriterErrors;
+using static DafnyLang.RewriterErrors;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 /// <summary>
 /// Replace all occurrences of attribute {:timeLimitMultiplier X} with {:timeLimit Y}

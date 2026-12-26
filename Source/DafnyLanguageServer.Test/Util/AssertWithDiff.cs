@@ -3,7 +3,7 @@ using DiffPlex.DiffBuilder;
 using DiffPlex.DiffBuilder.Model;
 using Xunit;
 
-namespace Microsoft.Dafny.LanguageServer.IntegrationTest.Util;
+namespace DafnyLang.LanguageServer.IntegrationTest.Util;
 
 public class AssertWithDiff {
   public static void Equal(string expected, string actual, string contextMessage) {

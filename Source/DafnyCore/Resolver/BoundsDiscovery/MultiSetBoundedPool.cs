@@ -5,7 +5,7 @@
 //
 //-----------------------------------------------------------------------------
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public class MultiSetBoundedPool : CollectionBoundedPool {
   public readonly Expression MultiSet;

@@ -2,10 +2,10 @@
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.Boogie;
-using DafnyIdentifierExpr = Microsoft.Dafny.IdentifierExpr;
+using DafnyIdentifierExpr = DafnyLang.IdentifierExpr;
 using BoogieIdentifierExpr = Microsoft.Boogie.IdentifierExpr;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public static class OpaqueBlockVerifier {
   public static void EmitBoogie(BoogieGenerator generator, OpaqueBlock block, BoogieStmtListBuilder builder,
@@ -58,9 +58,9 @@ public static class OpaqueBlockVerifier {
       }
 
       var uniqueId = generator.CurrentIdGenerator.FreshId("$Heap_before_opaque");
-      var heapAtVariable = locals.GetOrAdd(new Boogie.LocalVariable(block.Origin,
+      var heapAtVariable = locals.GetOrAdd(new Microsoft.Boogie.LocalVariable(block.Origin,
         new TypedIdent(block.Origin, uniqueId, generator.Predef.HeapType)));
-      builder.Add(Cmd.SimpleAssign(block.Origin, new Boogie.IdentifierExpr(block.Origin, heapAtVariable), etran.HeapExpr));
+      builder.Add(Cmd.SimpleAssign(block.Origin, new Microsoft.Boogie.IdentifierExpr(block.Origin, heapAtVariable), etran.HeapExpr));
 
       beforeBlockExpressionTranslator = etran.WithHeapVariable(uniqueId);
     } else {

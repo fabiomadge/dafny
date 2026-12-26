@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using DafnyCore;
 
-namespace Microsoft.Dafny.Auditor;
+namespace DafnyLang.Auditor;
 
 /// <summary>
 /// A rewriter pass that produces an AuditReport and writes it to either

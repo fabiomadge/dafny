@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public class AlternativeStmt : LabeledStatement, ICloneable<AlternativeStmt>, ICanFormat {
   public bool UsesOptionalBraces;

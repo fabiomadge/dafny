@@ -5,7 +5,7 @@
 //
 //-----------------------------------------------------------------------------
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public class BoolBoundedPool : BoundedPool {
   public override PoolVirtues Virtues =>

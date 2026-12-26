@@ -3,7 +3,7 @@ using System;
 using System.Text;
 using Microsoft.BaseTypes;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 /// <summary>
 /// A textual serialization format can be used to make it easier to debug serialization issues

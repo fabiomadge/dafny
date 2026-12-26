@@ -2,7 +2,7 @@ using System;
 using System.Diagnostics.Contracts;
 using System.IO;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public static class TokenExtensions {
 

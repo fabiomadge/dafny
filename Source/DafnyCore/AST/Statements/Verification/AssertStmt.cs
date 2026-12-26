@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Diagnostics.Contracts;
-using Microsoft.Dafny.Auditor;
+using DafnyLang.Auditor;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public class AssertStmt : PredicateStmt, ICloneable<AssertStmt>, ICanFormat {
   public AssertLabel? Label;

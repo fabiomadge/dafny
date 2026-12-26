@@ -1,7 +1,7 @@
 #nullable disable
-using Microsoft.Dafny;
+using DafnyLang;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public class BlockByProofStmtVerifier {
   public static void EmitBoogie(BoogieGenerator generator, BlockByProofStmt block, BoogieStmtListBuilder builder,

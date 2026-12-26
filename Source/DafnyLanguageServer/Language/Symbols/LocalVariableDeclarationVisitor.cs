@@ -1,7 +1,7 @@
-using Microsoft.Dafny.LanguageServer.Util;
+using DafnyLang.LanguageServer.Util;
 using Microsoft.Extensions.Logging;
 
-namespace Microsoft.Dafny.LanguageServer.Language.Symbols;
+namespace DafnyLang.LanguageServer.Language.Symbols;
 
 internal class LocalVariableDeclarationVisitor : SyntaxTreeVisitor {
   private readonly ILogger logger;

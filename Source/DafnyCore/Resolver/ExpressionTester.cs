@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Diagnostics.Contracts;
 using System.Linq;
 using JetBrains.Annotations;
-using static Microsoft.Dafny.ResolutionErrors;
+using static DafnyLang.ResolutionErrors;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public class ExpressionTester {
   private readonly DafnyOptions options;

@@ -1,9 +1,9 @@
-﻿using Microsoft.Dafny.LanguageServer.Handlers.Custom;
-using Microsoft.Dafny.LanguageServer.Plugins;
+﻿using DafnyLang.LanguageServer.Handlers.Custom;
+using DafnyLang.LanguageServer.Plugins;
 using OmniSharp.Extensions.LanguageServer.Server;
 using Microsoft.Boogie;
 
-namespace Microsoft.Dafny.LanguageServer.Handlers {
+namespace DafnyLang.LanguageServer.Handlers {
   /// <summary>
   /// Extension methods to register the dafny related handlers to interact with the language server.
   /// </summary>

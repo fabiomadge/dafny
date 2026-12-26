@@ -5,7 +5,7 @@
 //
 //-----------------------------------------------------------------------------
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public class SubSetBoundedPool : BoundedPool {
   public readonly Expression UpperBound;

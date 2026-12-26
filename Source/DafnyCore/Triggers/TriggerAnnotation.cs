@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 
-namespace Microsoft.Dafny.Triggers;
+namespace DafnyLang.Triggers;
 
 internal class TriggerAnnotation {
   public readonly bool IsTriggerKiller;

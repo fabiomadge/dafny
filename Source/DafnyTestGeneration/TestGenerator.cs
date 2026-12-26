@@ -5,8 +5,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.RegularExpressions;
-using Microsoft.Dafny;
-using Program = Microsoft.Dafny.Program;
+using DafnyLang;
+using Program = DafnyLang.Program;
 
 namespace DafnyTestGeneration {
 

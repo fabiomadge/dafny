@@ -5,9 +5,9 @@ using System.Diagnostics.Contracts;
 using System.Linq;
 using System.Text.RegularExpressions;
 using DafnyCore;
-using static Microsoft.Dafny.RewriterErrors;
+using static DafnyLang.RewriterErrors;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public class RunAllTestsMainMethod : IRewriter {
 

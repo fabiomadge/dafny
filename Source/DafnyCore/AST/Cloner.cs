@@ -8,7 +8,7 @@ using System.Collections.Generic;
 using System.Diagnostics.Contracts;
 using System.Linq;
 
-namespace Microsoft.Dafny {
+namespace DafnyLang {
   interface ICloneable<out T> {
     T Clone(Cloner cloner);
   }

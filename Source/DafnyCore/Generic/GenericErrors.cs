@@ -1,9 +1,9 @@
 // Copyright by the contributors to the Dafny Project
 // SPDX-License-Identifier: MIT
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
-using static Microsoft.Dafny.ErrorRegistry;
+using static DafnyLang.ErrorRegistry;
 
 public class GenericErrors {
 

@@ -1,6 +1,6 @@
 using System.Linq;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public abstract class NodeWithOrigin : Node {
   private IOrigin origin;

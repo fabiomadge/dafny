@@ -5,7 +5,7 @@
 //
 //-----------------------------------------------------------------------------
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public class DatatypeBoundedPool : BoundedPool {
   public readonly DatatypeDecl Decl;

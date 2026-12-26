@@ -5,15 +5,15 @@ using System.Reactive.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Boogie;
-using Microsoft.Dafny.LanguageServer.IntegrationTest.Util;
-using Microsoft.Dafny.LanguageServer.Language;
+using DafnyLang.LanguageServer.IntegrationTest.Util;
+using DafnyLang.LanguageServer.Language;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using OmniSharp.Extensions.LanguageServer.Server;
 using VC;
 using Xunit;
 
-namespace Microsoft.Dafny.LanguageServer.IntegrationTest.Lookup;
+namespace DafnyLang.LanguageServer.IntegrationTest.Lookup;
 
 public class ResourceCountOverflowTest(ITestOutputHelper output) : ClientBasedLanguageServerTest(output) {
 
@@ -45,9 +45,9 @@ public class ResourceCountOverflowTest(ITestOutputHelper output) : ClientBasedLa
     public IVerificationTask FromSeed(int newSeed) => new ExpensiveTask(task.FromSeed(newSeed));
     public IVerificationStatus CacheStatus => task.CacheStatus;
     public ManualSplit Split => task.Split;
-    public Boogie.IToken ScopeToken => task.ScopeToken;
+    public Microsoft.Boogie.IToken ScopeToken => task.ScopeToken;
     public string ScopeId => task.ScopeId;
-    public Boogie.IToken Token => task.Token;
+    public Microsoft.Boogie.IToken Token => task.Token;
     public bool IsIdle => task.IsIdle;
     public void Cancel() => task.Cancel();
 

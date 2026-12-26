@@ -4,7 +4,7 @@ using System.CommandLine;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public static class CommandLineOptionExtensions {
   /// <summary>

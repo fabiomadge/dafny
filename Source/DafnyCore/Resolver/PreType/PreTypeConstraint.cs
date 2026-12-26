@@ -9,7 +9,7 @@
 using System;
 using System.Diagnostics.Contracts;
 
-namespace Microsoft.Dafny {
+namespace DafnyLang {
   public abstract class PreTypeConstraint {
     public readonly IOrigin tok;
 

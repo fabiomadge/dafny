@@ -5,7 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using OmniSharp.Extensions.LanguageServer.Protocol;
 
-namespace Microsoft.Dafny.LanguageServer.Workspace {
+namespace DafnyLang.LanguageServer.Workspace {
   /// <summary>
   /// Stores and manages the provided documents.
   /// </summary>

@@ -7,7 +7,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using DafnyCore;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public static class FormatCommand {
 

@@ -1,6 +1,6 @@
 ﻿using System;
-using Microsoft.Dafny.LanguageServer.Language.Symbols;
-using Microsoft.Dafny.LanguageServer.Util;
+using DafnyLang.LanguageServer.Language.Symbols;
+using DafnyLang.LanguageServer.Util;
 using Microsoft.Extensions.Logging;
 using OmniSharp.Extensions.LanguageServer.Protocol.Models;
 using System.Collections.Generic;
@@ -9,7 +9,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 
-namespace Microsoft.Dafny.LanguageServer.Workspace {
+namespace DafnyLang.LanguageServer.Workspace {
   public class SymbolGuesser : ISymbolGuesser {
     private readonly ILogger logger;
 

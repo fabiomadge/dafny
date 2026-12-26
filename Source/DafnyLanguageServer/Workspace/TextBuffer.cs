@@ -5,7 +5,7 @@ using IntervalTree;
 using OmniSharp.Extensions.LanguageServer.Protocol.Models;
 using Range = OmniSharp.Extensions.LanguageServer.Protocol.Models.Range;
 
-namespace Microsoft.Dafny.LanguageServer.Workspace;
+namespace DafnyLang.LanguageServer.Workspace;
 
 public class TextBuffer {
   public string Text { get; }

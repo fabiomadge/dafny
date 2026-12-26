@@ -1,5 +1,5 @@
 #nullable disable
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 class TypeInferenceCheckingContext : IASTVisitorContext {
   private readonly IASTVisitorContext astVisitorContext;

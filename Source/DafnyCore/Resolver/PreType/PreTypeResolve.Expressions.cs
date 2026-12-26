@@ -14,9 +14,9 @@ using System.Diagnostics.Contracts;
 using DafnyCore;
 using JetBrains.Annotations;
 using Microsoft.BaseTypes;
-using ResolutionContext = Microsoft.Dafny.ResolutionContext;
+using ResolutionContext = DafnyLang.ResolutionContext;
 
-namespace Microsoft.Dafny {
+namespace DafnyLang {
   public partial class PreTypeResolver {
     // ---------------------------------------- Expressions ----------------------------------------
 
@@ -82,7 +82,7 @@ namespace Microsoft.Dafny {
                 e.PreType = CreatePreTypeProxy($"integer literal '{e.Value}'");
                 Constraints.AddDefaultAdvice(e.PreType, CommonAdvice.Target.Int);
                 AddConfirmation(PreTypeConstraints.CommonConfirmationBag.IntOrBitvectorOrORDINAL, e.PreType, e.Origin, "integer literal used as if it had type {0}");
-              } else if (e.Value is BaseTypes.BigDec) {
+              } else if (e.Value is Microsoft.BaseTypes.BigDec) {
                 e.PreType = CreatePreTypeProxy($"decimal literal '{e.Value}'");
                 // Add Real advice as default, but it can be overridden by equality constraints from fp64 contexts
                 Constraints.AddDefaultAdvice(e.PreType, CommonAdvice.Target.Real);

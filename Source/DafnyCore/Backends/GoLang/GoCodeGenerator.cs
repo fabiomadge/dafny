@@ -16,9 +16,9 @@ using DafnyCore;
 using DafnyCore.Options;
 using JetBrains.Annotations;
 using Tomlyn.Model;
-using static Microsoft.Dafny.ConcreteSyntaxTreeUtils;
+using static DafnyLang.ConcreteSyntaxTreeUtils;
 
-namespace Microsoft.Dafny.Compilers {
+namespace DafnyLang.Compilers {
   class GoCodeGenerator : SinglePassCodeGenerator {
     protected override void EmitStaticExternMethodQualifier(string qual, ConcreteSyntaxTree wr) {
       if (qual != null) {
@@ -2336,7 +2336,7 @@ namespace Microsoft.Dafny.Compilers {
         wr.Write("{0}({1})", GetNativeTypeName(nt), (BigInteger)e.Value);
       } else if (e.Value is BigInteger i) {
         EmitIntegerLiteral(i, wr);
-      } else if (e.Value is BaseTypes.BigDec n) {
+      } else if (e.Value is Microsoft.BaseTypes.BigDec n) {
         var zeros = Repeat("0", Math.Abs(n.Exponent));
         string str;
         if (n.Exponent >= 0) {

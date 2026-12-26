@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.CommandLine;
-using Microsoft.Dafny.LanguageServer.Workspace;
+using DafnyLang.LanguageServer.Workspace;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using OmniSharp.Extensions.JsonRpc.Testing;
@@ -17,15 +17,15 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using DafnyCore.Test;
-using Microsoft.Dafny.LanguageServer.IntegrationTest.Util;
-using Microsoft.Dafny.LanguageServer.IntegrationTest.Various;
-using Microsoft.Dafny.LanguageServer.Language;
+using DafnyLang.LanguageServer.IntegrationTest.Util;
+using DafnyLang.LanguageServer.IntegrationTest.Various;
+using DafnyLang.LanguageServer.Language;
 using OmniSharp.Extensions.LanguageServer.Client;
 using Xunit;
 
 [assembly: TestCollectionOrderer(typeof(XUnitExtensions.TestCollectionShardFilter))]
 
-namespace Microsoft.Dafny.LanguageServer.IntegrationTest {
+namespace DafnyLang.LanguageServer.IntegrationTest {
   public class DafnyLanguageServerTestBase : LanguageProtocolTestBase, IAsyncLifetime {
 
     protected readonly string SlowToVerify = @"
@@ -72,7 +72,7 @@ lemma {:neverVerify} HasNeverVerifyAttribute(p: nat, q: nat)
         builder => {
           builder.AddFilter("OmniSharp.Extensions.JsonRpc", LogLevel.None);
           builder.AddFilter("OmniSharp", LogLevel.Warning);
-          builder.AddFilter("Microsoft.Dafny", dafnyLogLevel);
+          builder.AddFilter("DafnyLang", dafnyLogLevel);
           builder.AddConsole();
         });
     }

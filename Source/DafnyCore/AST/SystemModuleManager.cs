@@ -8,7 +8,7 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Security.Policy;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public class SystemModuleManager {
   public DafnyOptions Options { get; }
@@ -17,7 +17,7 @@ public class SystemModuleManager {
   public readonly Dictionary<int, ArrowTypeDecl> ArrowTypeDecls = new();
   public readonly Dictionary<int, SubsetTypeDecl> PartialArrowTypeDecls = new();  // same keys as arrowTypeDecl
   public readonly Dictionary<int, SubsetTypeDecl> TotalArrowTypeDecls = new();  // same keys as arrowTypeDecl
-  readonly Dictionary<List<bool>, TupleTypeDecl> tupleTypeDecls = new(new Dafny.IEnumerableComparer<bool>());
+  readonly Dictionary<List<bool>, TupleTypeDecl> tupleTypeDecls = new(new DafnyLang.IEnumerableComparer<bool>());
 
   internal readonly ValuetypeDecl[] valuetypeDecls;
 

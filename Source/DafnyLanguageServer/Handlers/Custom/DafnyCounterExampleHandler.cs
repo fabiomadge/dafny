@@ -1,6 +1,6 @@
 ﻿using System;
 using Microsoft.Boogie;
-using Microsoft.Dafny.LanguageServer.Workspace;
+using DafnyLang.LanguageServer.Workspace;
 using Microsoft.Extensions.Logging;
 using OmniSharp.Extensions.LanguageServer.Protocol.Models;
 using System.Collections.Generic;
@@ -9,9 +9,9 @@ using System.Reactive.Linq;
 using System.Reactive.Threading.Tasks;
 using System.Threading;
 using System.Threading.Tasks;
-using Microsoft.Dafny.LanguageServer.Workspace.Notifications;
+using DafnyLang.LanguageServer.Workspace.Notifications;
 
-namespace Microsoft.Dafny.LanguageServer.Handlers.Custom {
+namespace DafnyLang.LanguageServer.Handlers.Custom {
   public class DafnyCounterExampleHandler : ICounterExampleHandler {
     private readonly DafnyOptions options;
     private readonly ILogger logger;

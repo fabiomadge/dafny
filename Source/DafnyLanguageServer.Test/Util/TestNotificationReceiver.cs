@@ -7,7 +7,7 @@ using Microsoft.Boogie;
 using Microsoft.Extensions.Logging;
 using Xunit;
 
-namespace Microsoft.Dafny.LanguageServer.IntegrationTest.Util {
+namespace DafnyLang.LanguageServer.IntegrationTest.Util {
 
   /// <summary>
   /// Test-class to receive and handle notifications sent by the language server.

@@ -1,7 +1,7 @@
 using System.Linq;
 using System.Runtime.InteropServices;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public static class DafnyCliTests {
 

@@ -4,7 +4,7 @@ using System.IO;
 using System.Threading.Tasks;
 using DafnyCore;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public class HumanReadableOutputWriter(DafnyOptions options) : IDafnyOutputWriter {
 

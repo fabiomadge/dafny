@@ -8,7 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Boogie;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public interface ILegacyParseArguments { }
 

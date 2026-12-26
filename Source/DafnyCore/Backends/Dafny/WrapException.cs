@@ -1,5 +1,5 @@
 #nullable disable
-namespace Microsoft.Dafny.Compilers;
+namespace DafnyLang.Compilers;
 
 public class WrapException {
 

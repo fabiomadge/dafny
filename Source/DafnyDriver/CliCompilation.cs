@@ -8,15 +8,15 @@ using System.Threading;
 using System.Threading.Tasks;
 using IntervalTree;
 using Microsoft.Boogie;
-using Microsoft.Dafny;
-using Microsoft.Dafny.Compilers;
-using Microsoft.Dafny.LanguageServer.Language;
-using Microsoft.Dafny.LanguageServer.Language.Symbols;
-using Microsoft.Dafny.LanguageServer.Workspace;
+using DafnyLang;
+using DafnyLang.Compilers;
+using DafnyLang.LanguageServer.Language;
+using DafnyLang.LanguageServer.Language.Symbols;
+using DafnyLang.LanguageServer.Workspace;
 using Microsoft.Extensions.Logging;
 using VC;
 using VCGeneration;
-using Token = Microsoft.Dafny.Token;
+using Token = DafnyLang.Token;
 
 namespace DafnyDriver.Commands;
 

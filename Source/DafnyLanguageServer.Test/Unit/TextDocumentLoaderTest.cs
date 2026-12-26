@@ -1,4 +1,4 @@
-﻿using Microsoft.Dafny.LanguageServer.Workspace;
+﻿using DafnyLang.LanguageServer.Workspace;
 using Moq;
 using OmniSharp.Extensions.LanguageServer.Protocol.Models;
 using System;
@@ -13,7 +13,7 @@ using Microsoft.Extensions.Logging;
 using OmniSharp.Extensions.LanguageServer.Protocol;
 using Xunit;
 
-namespace Microsoft.Dafny.LanguageServer.IntegrationTest.Unit {
+namespace DafnyLang.LanguageServer.IntegrationTest.Unit {
   public class TextDocumentLoaderTest {
     private readonly TextWriter output;
 

@@ -12,9 +12,9 @@ using System.Linq;
 using System.Diagnostics.Contracts;
 using Bpl = Microsoft.Boogie;
 using Microsoft.Boogie;
-using static Microsoft.Dafny.Util;
+using static DafnyLang.Util;
 
-namespace Microsoft.Dafny {
+namespace DafnyLang {
   public partial class BoogieGenerator {
     public partial class ExpressionTranslator {
 
@@ -44,7 +44,7 @@ namespace Microsoft.Dafny {
           // CanCall[[ var b := RHS(g); Body(b,g,h) ]] =
           //   CanCall[[ RHS(g) ]] &&
           //   (var lhs0,lhs1,... := rhs0,rhs1,...;  CanCall[[ Body ]])
-          Boogie.Expr canCallRHS = Boogie.Expr.True;
+          Microsoft.Boogie.Expr canCallRHS = Microsoft.Boogie.Expr.True;
           foreach (var rhs in expr.RHSs) {
             canCallRHS = BplAnd(canCallRHS, CanCallAssumption(rhs, cco));
           }
@@ -57,14 +57,14 @@ namespace Microsoft.Dafny {
           var vis = new VariableNameVisitor();
           vis.Visit(bodyCanCall);
 
-          List<Boogie.Variable> lhssAll;
-          List<Boogie.Expr> rhssAll;
+          List<Microsoft.Boogie.Variable> lhssAll;
+          List<Microsoft.Boogie.Expr> rhssAll;
           TrLetExprPieces(expr, out lhssAll, out rhssAll);
           Contract.Assert(lhssAll.Count == rhssAll.Count);
 
           // prune lhss,rhss to contain only those pairs where the LHS is used in the body
-          var lhssPruned = new List<Boogie.Variable>();
-          var rhssPruned = new List<Boogie.Expr>();
+          var lhssPruned = new List<Microsoft.Boogie.Variable>();
+          var rhssPruned = new List<Microsoft.Boogie.Expr>();
           for (var i = 0; i < lhssAll.Count; i++) {
             var bv = lhssAll[i];
             if (vis.Names.Contains(bv.Name)) {
@@ -72,7 +72,7 @@ namespace Microsoft.Dafny {
               rhssPruned.Add(rhssAll[i]);
             }
           }
-          Boogie.Expr let = lhssPruned.Count == 0 ? bodyCanCall : new Boogie.LetExpr(expr.Origin, lhssPruned, rhssPruned, null, bodyCanCall);
+          Microsoft.Boogie.Expr let = lhssPruned.Count == 0 ? bodyCanCall : new Microsoft.Boogie.LetExpr(expr.Origin, lhssPruned, rhssPruned, null, bodyCanCall);
           return BplAnd(canCallRHS, let);
         }
       }
@@ -101,11 +101,11 @@ namespace Microsoft.Dafny {
 
           Contract.Assert(previousCount == BoogieGenerator.letBoundVariablesWithLitRHS.Count);
           // in the following, use the token for Body instead of the token for the whole let expression; this gives better error locations
-          return new Boogie.LetExpr(GetToken(letExpr.Body), lhss, rhss, null, body);
+          return new Microsoft.Boogie.LetExpr(GetToken(letExpr.Body), lhss, rhss, null, body);
         }
       }
 
-      public void TrLetExprPieces(LetExpr let, out List<Boogie.Variable> lhss, out List<Boogie.Expr> rhss) {
+      public void TrLetExprPieces(LetExpr let, out List<Microsoft.Boogie.Variable> lhss, out List<Microsoft.Boogie.Expr> rhss) {
         Contract.Requires(let != null);
         var substMap = new Dictionary<IVariable, Expression>();
         for (int i = 0; i < let.LHSs.Count; i++) {

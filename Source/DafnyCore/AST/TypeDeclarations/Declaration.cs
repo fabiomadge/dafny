@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Diagnostics.Contracts;
-using Microsoft.Dafny.Auditor;
+using DafnyLang.Auditor;
 using OmniSharp.Extensions.LanguageServer.Protocol.Models;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public abstract class Declaration : NodeWithOrigin, IAttributeBearingDeclaration, ISymbol {
   [ContractInvariantMethod]

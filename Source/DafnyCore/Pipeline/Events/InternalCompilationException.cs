@@ -1,6 +1,6 @@
 using System;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public record InternalCompilationException(MessageSource Source, Exception Exception) : ICompilationEvent {
 }

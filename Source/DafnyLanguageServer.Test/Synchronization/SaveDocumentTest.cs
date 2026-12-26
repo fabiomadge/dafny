@@ -1,13 +1,13 @@
-using Microsoft.Dafny.LanguageServer.IntegrationTest.Extensions;
-using Microsoft.Dafny.LanguageServer.Workspace;
+using DafnyLang.LanguageServer.IntegrationTest.Extensions;
+using DafnyLang.LanguageServer.Workspace;
 using System;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using Microsoft.Dafny.LanguageServer.IntegrationTest.Util;
+using DafnyLang.LanguageServer.IntegrationTest.Util;
 using Xunit;
 
-namespace Microsoft.Dafny.LanguageServer.IntegrationTest.Synchronization {
+namespace DafnyLang.LanguageServer.IntegrationTest.Synchronization {
   public class SaveDocumentTest : ClientBasedLanguageServerTest {
 
     [Fact]

@@ -7,9 +7,9 @@ using System.Linq;
 using DafnyCore;
 using DafnyCore.Options;
 using Serilog.Events;
-using Microsoft.Dafny.Compilers;
+using DafnyLang.Compilers;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public class CommonOptionBag {
 
@@ -188,8 +188,8 @@ The value may be a comma-separated list of files and folders.".TrimStart(),
   public static readonly Option<IList<string>> PluginOption = new("--plugin") {
     Description = @"
 (experimental) One path to an assembly that contains at least one
-instantiatable class extending Microsoft.Dafny.Plugin.Rewriter. It
-can also extend Microsoft.Dafny.Plugins.PluginConfiguration to
+instantiatable class extending DafnyLang.Plugin.Rewriter. It
+can also extend DafnyLang.Plugins.PluginConfiguration to
 receive arguments. More information about what plugins do and how
 to define them:
 
@@ -600,7 +600,7 @@ NoGhost - disable printing of functions, ghost methods, and proof
     DafnyOptions.RegisterLegacyUi(WarnRedundantAssumptions, DafnyOptions.ParseImplicitEnable, "Verification options", "warnRedundantAssumptions");
     DafnyOptions.RegisterLegacyUi(SuggestProofRefactoring, DafnyOptions.ParseImplicitEnable, "Verification options", "suggestProofRefactoring");
 
-    void ParsePrintMode(Option<PrintModes> option, Boogie.CommandLineParseState ps, DafnyOptions options) {
+    void ParsePrintMode(Option<PrintModes> option, Microsoft.Boogie.CommandLineParseState ps, DafnyOptions options) {
       if (ps.ConfirmArgumentCount(1)) {
         if (ps.args[ps.i].Equals("Everything")) {
           options.Set(option, PrintModes.Everything);

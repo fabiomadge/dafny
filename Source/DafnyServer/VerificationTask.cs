@@ -9,7 +9,7 @@ using System.Text;
 using System.Threading.Tasks;
 using Microsoft.Boogie;
 
-namespace Microsoft.Dafny {
+namespace DafnyLang {
   [Serializable]
   class VerificationTask {
 

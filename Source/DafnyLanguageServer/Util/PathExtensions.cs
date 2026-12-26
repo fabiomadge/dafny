@@ -1,10 +1,10 @@
 ﻿using System;
-using Microsoft.Dafny.LanguageServer.Workspace;
+using DafnyLang.LanguageServer.Workspace;
 using OmniSharp.Extensions.LanguageServer.Protocol;
 using OmniSharp.Extensions.LanguageServer.Protocol.Models;
 using System.IO;
 
-namespace Microsoft.Dafny.LanguageServer.Util {
+namespace DafnyLang.LanguageServer.Util {
   /// <summary>
   /// Collection of methods related to path operations to ensure that all path operations
   /// are compatible with each other.
@@ -42,7 +42,7 @@ namespace Microsoft.Dafny.LanguageServer.Util {
     /// <param name="program">The dafny program to check the token against.</param>
     /// <param name="documentUri">The URI to check.</param>
     /// <returns><c>true</c> if the given URI is the entrypoint document of the given program.</returns>
-    public static bool IsEntryDocument(this Dafny.Program program, DocumentUri documentUri) {
+    public static bool IsEntryDocument(this DafnyLang.Program program, DocumentUri documentUri) {
       return documentUri.ToString() == program.FullName;
     }
 
@@ -51,7 +51,7 @@ namespace Microsoft.Dafny.LanguageServer.Util {
     /// </summary>
     /// <param name="token">The token to get the boogie token from.</param>
     /// <returns>The uri of the document where the token is located.</returns>
-    public static DocumentUri GetDocumentUri(this Boogie.IToken token) {
+    public static DocumentUri GetDocumentUri(this Microsoft.Boogie.IToken token) {
       while (token is RefinementOrigin refinementToken) {
         token = refinementToken.WrappedOrigin;
       }
@@ -64,7 +64,7 @@ namespace Microsoft.Dafny.LanguageServer.Util {
     /// </summary>
     /// <param name="token">The token to get the document filename from.</param>
     /// <returns>The filename (without path) of the document containing the given token.</returns>
-    public static string? GetDocumentFileName(this Boogie.IToken token) {
+    public static string? GetDocumentFileName(this Microsoft.Boogie.IToken token) {
       if (token.filename == null) {
         return null;
       }

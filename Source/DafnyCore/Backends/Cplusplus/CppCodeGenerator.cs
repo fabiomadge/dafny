@@ -15,7 +15,7 @@ using System.Collections.ObjectModel;
 using System.IO;
 using JetBrains.Annotations;
 
-namespace Microsoft.Dafny.Compilers {
+namespace DafnyLang.Compilers {
   class CppCodeGenerator : SinglePassCodeGenerator {
 
     private readonly ReadOnlyCollection<string> headers;
@@ -1508,7 +1508,7 @@ namespace Microsoft.Dafny.Compilers {
         }
       } else if (e.Value is BigInteger i) {
         EmitIntegerLiteral(i, wr);
-      } else if (e.Value is BaseTypes.BigDec) {
+      } else if (e.Value is Microsoft.BaseTypes.BigDec) {
         throw new UnsupportedFeatureException(e.Origin, Feature.RealNumbers);
       } else {
         Contract.Assert(false); throw new Cce.UnreachableException();  // unexpected literal

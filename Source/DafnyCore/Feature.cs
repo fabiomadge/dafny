@@ -3,7 +3,7 @@ using System;
 using System.Diagnostics.Contracts;
 using System.Linq;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public class FeatureDescriptionAttribute : Attribute {
   public readonly string Description;

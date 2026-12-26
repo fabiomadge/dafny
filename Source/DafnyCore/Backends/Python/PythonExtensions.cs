@@ -1,5 +1,5 @@
 #nullable disable
-using Microsoft.Dafny;
+using DafnyLang;
 
 namespace DafnyCore.Backends.Python;
 

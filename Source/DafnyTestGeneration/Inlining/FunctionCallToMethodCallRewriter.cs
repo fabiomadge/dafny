@@ -5,9 +5,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.Boogie;
-using Microsoft.Dafny;
-using Function = Microsoft.Dafny.Function;
-using Program = Microsoft.Dafny.Program;
+using DafnyLang;
+using Function = DafnyLang.Function;
+using Program = DafnyLang.Program;
 
 
 namespace DafnyTestGeneration.Inlining;

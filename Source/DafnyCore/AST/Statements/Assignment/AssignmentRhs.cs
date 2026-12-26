@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public abstract class AssignmentRhs : NodeWithOrigin, IAttributeBearingDeclaration {
   public Attributes? Attributes { get; set; }

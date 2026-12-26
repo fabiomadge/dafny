@@ -18,16 +18,16 @@ using System.Text;
 using System.Threading;
 using DafnyCore;
 using Microsoft.Boogie;
-using static Microsoft.Dafny.Util;
+using static DafnyLang.Util;
 using DafnyCore.Verifier;
 using JetBrains.Annotations;
-using Microsoft.Dafny;
-using Microsoft.Dafny.Triggers;
+using DafnyLang;
+using DafnyLang.Triggers;
 using Serilog.Events;
-using PODesc = Microsoft.Dafny.ProofObligationDescription;
-using static Microsoft.Dafny.GenericErrors;
+using PODesc = DafnyLang.ProofObligationDescription;
+using static DafnyLang.GenericErrors;
 
-namespace Microsoft.Dafny {
+namespace DafnyLang {
 
   /// <summary>
   /// Used as an origin for Boogie implementations, to track which Dafny ICanVerify the implementation originated from
@@ -72,10 +72,10 @@ namespace Microsoft.Dafny {
       switch (declaration) {
         case null:
           break;
-        case Boogie.Function boogieFunction:
+        case Microsoft.Boogie.Function boogieFunction:
           boogieFunction.OtherDefinitionAxioms.Add(axiom);
           break;
-        case Boogie.Constant boogieConstant:
+        case Microsoft.Boogie.Constant boogieConstant:
           boogieConstant.DefinitionAxioms.Add(axiom);
           break;
         default: throw new ArgumentException("Declaration must be a function or constant");
@@ -697,12 +697,12 @@ namespace Microsoft.Dafny {
       } else if (objectTypeConstructor == null) {
         options.OutputWriter.Exception("Dafny prelude is missing declaration of objectTypeConstructor");
       } else {
-        var fp32NaN = new Bpl.LiteralExpr(Token.NoToken, BaseTypes.BigFloat.FromString("0NaN24e8"));
-        var fp32PositiveInfinity = new Bpl.LiteralExpr(Token.NoToken, BaseTypes.BigFloat.FromString("0+oo24e8"));
-        var fp32NegativeInfinity = new Bpl.LiteralExpr(Token.NoToken, BaseTypes.BigFloat.FromString("0-oo24e8"));
-        var fp64NaN = new Bpl.LiteralExpr(Token.NoToken, BaseTypes.BigFloat.FromString("0NaN53e11"));
-        var fp64PositiveInfinity = new Bpl.LiteralExpr(Token.NoToken, BaseTypes.BigFloat.FromString("0+oo53e11"));
-        var fp64NegativeInfinity = new Bpl.LiteralExpr(Token.NoToken, BaseTypes.BigFloat.FromString("0-oo53e11"));
+        var fp32NaN = new Bpl.LiteralExpr(Token.NoToken, Microsoft.BaseTypes.BigFloat.FromString("0NaN24e8"));
+        var fp32PositiveInfinity = new Bpl.LiteralExpr(Token.NoToken, Microsoft.BaseTypes.BigFloat.FromString("0+oo24e8"));
+        var fp32NegativeInfinity = new Bpl.LiteralExpr(Token.NoToken, Microsoft.BaseTypes.BigFloat.FromString("0-oo24e8"));
+        var fp64NaN = new Bpl.LiteralExpr(Token.NoToken, Microsoft.BaseTypes.BigFloat.FromString("0NaN53e11"));
+        var fp64PositiveInfinity = new Bpl.LiteralExpr(Token.NoToken, Microsoft.BaseTypes.BigFloat.FromString("0+oo53e11"));
+        var fp64NegativeInfinity = new Bpl.LiteralExpr(Token.NoToken, Microsoft.BaseTypes.BigFloat.FromString("0-oo53e11"));
 
         return new PredefinedDecls(charType, refType, boxType,
                                    setTypeCtor, isetTypeCtor, multiSetTypeCtor,
@@ -999,7 +999,7 @@ namespace Microsoft.Dafny {
         if (resultType != null) {
           func.Body = Bpl.Expr.Literal(bodyForBv0);
         } else {
-          func.Body = BplBvLiteralExpr(tok, BaseTypes.BigNum.ZERO, w);
+          func.Body = BplBvLiteralExpr(tok, Microsoft.BaseTypes.BigNum.ZERO, w);
         }
       }
       sink.AddTopLevelDeclaration(func);
@@ -1024,7 +1024,7 @@ namespace Microsoft.Dafny {
       }
       var func = new Bpl.Function(tok, namePrefix + w, [], args, r, null, attr);
       if (w == 0) {
-        func.Body = BplBvLiteralExpr(tok, BaseTypes.BigNum.ZERO, w);
+        func.Body = BplBvLiteralExpr(tok, Microsoft.BaseTypes.BigNum.ZERO, w);
       }
       sink.AddTopLevelDeclaration(func);
     }
@@ -1049,7 +1049,7 @@ namespace Microsoft.Dafny {
         [BplFormalVar(null, Bpl.Type.Int, true)], BplFormalVar(null, bv, false),
         null, attr);
       if (w == 0) {
-        func.Body = BplBvLiteralExpr(tok, BaseTypes.BigNum.ZERO, w);
+        func.Body = BplBvLiteralExpr(tok, Microsoft.BaseTypes.BigNum.ZERO, w);
       }
       sink.AddTopLevelDeclaration(func);
 
@@ -1082,7 +1082,7 @@ namespace Microsoft.Dafny {
         var smt_bv2nat = FunctionCall(tok, "smt_nat_from_bv" + w, Bpl.Type.Int, b);
         var body = BplAnd(BplAnd(
           Bpl.Expr.Le(Bpl.Expr.Literal(0), bv2nat),
-          Bpl.Expr.Lt(bv2nat, Bpl.Expr.Literal(BaseTypes.BigNum.FromBigInt(BigInteger.One << w)))),
+          Bpl.Expr.Lt(bv2nat, Bpl.Expr.Literal(Microsoft.BaseTypes.BigNum.FromBigInt(BigInteger.One << w)))),
           Bpl.Expr.Eq(bv2nat, smt_bv2nat));
         var ax = new Bpl.ForallExpr(tok, [bVar], BplTrigger(bv2nat), body);
         sink.AddTopLevelDeclaration(new Bpl.Axiom(tok, ax));
@@ -1096,8 +1096,8 @@ namespace Microsoft.Dafny {
           var intB = new Bpl.IdentifierExpr(tok, intBVar);
           var intFromBv = FunctionCall(tok, "int_from_bv64", Bpl.Type.Int, intB);
           var natFromBv = FunctionCall(tok, "nat_from_bv64", Bpl.Type.Int, intB);
-          var signBit = Bpl.Expr.Literal(BaseTypes.BigNum.FromBigInt(BigInteger.One << 63));
-          var pow64 = Bpl.Expr.Literal(BaseTypes.BigNum.FromBigInt(BigInteger.One << 64));
+          var signBit = Bpl.Expr.Literal(Microsoft.BaseTypes.BigNum.FromBigInt(BigInteger.One << 63));
+          var pow64 = Bpl.Expr.Literal(Microsoft.BaseTypes.BigNum.FromBigInt(BigInteger.One << 64));
 
           sink.AddTopLevelDeclaration(new Bpl.Axiom(tok,
             new Bpl.ForallExpr(tok, [intBVar], BplTrigger(intFromBv),
@@ -1351,8 +1351,8 @@ namespace Microsoft.Dafny {
       var intB32 = new Bpl.IdentifierExpr(tok, intBVar32);
       var intFromBv32 = FunctionCall(tok, "int_from_bv32", Bpl.Type.Int, intB32);
       var natFromBv32 = FunctionCall(tok, "nat_from_bv32", Bpl.Type.Int, intB32);
-      var signBit32 = Bpl.Expr.Literal(BaseTypes.BigNum.FromBigInt(BigInteger.One << 31));
-      var pow32 = Bpl.Expr.Literal(BaseTypes.BigNum.FromBigInt(BigInteger.One << 32));
+      var signBit32 = Bpl.Expr.Literal(Microsoft.BaseTypes.BigNum.FromBigInt(BigInteger.One << 31));
+      var pow32 = Bpl.Expr.Literal(Microsoft.BaseTypes.BigNum.FromBigInt(BigInteger.One << 32));
 
       sink.AddTopLevelDeclaration(new Bpl.Axiom(tok,
         new Bpl.ForallExpr(tok, [intBVar32], BplTrigger(intFromBv32),
@@ -1505,7 +1505,7 @@ namespace Microsoft.Dafny {
     /// Construct an expression denoting the equality of e0 and e1, taking advantage of
     /// any available extensional equality based on the given Dafny type.
     /// </summary>
-    public Expr TypeSpecificEqual(IOrigin tok, Dafny.Type type, Expr e0, Expr e1) {
+    public Expr TypeSpecificEqual(IOrigin tok, DafnyLang.Type type, Expr e0, Expr e1) {
       Contract.Requires(tok != null);
       Contract.Requires(type != null);
       Contract.Requires(e0 != null);
@@ -1706,18 +1706,18 @@ namespace Microsoft.Dafny {
     /// <summary>
     /// Returns update(h: Heap, r: ref, f: Field, v: Box) : Heap.
     /// </summary>
-    public Boogie.NAryExpr UpdateHeap(IOrigin tok, Expr heap, Expr r, Expr f, Expr v) {
+    public Microsoft.Boogie.NAryExpr UpdateHeap(IOrigin tok, Expr heap, Expr r, Expr f, Expr v) {
       Contract.Requires(tok != null);
       Contract.Requires(heap != null);
       Contract.Requires(r != null);
       Contract.Requires(f != null);
       Contract.Requires(v != null);
-      Contract.Ensures(Contract.Result<Boogie.NAryExpr>() != null);
+      Contract.Ensures(Contract.Result<Microsoft.Boogie.NAryExpr>() != null);
 
 
-      return new Boogie.NAryExpr(tok,
-        new Boogie.FunctionCall(new Boogie.IdentifierExpr(tok, "update", heap.Type)),
-        new List<Boogie.Expr> { heap, r, f, ApplyBox(tok, v) });
+      return new Microsoft.Boogie.NAryExpr(tok,
+        new Microsoft.Boogie.FunctionCall(new Microsoft.Boogie.IdentifierExpr(tok, "update", heap.Type)),
+        new List<Microsoft.Boogie.Expr> { heap, r, f, ApplyBox(tok, v) });
     }
 
     public Bpl.Expr DType(Bpl.Expr e, Bpl.Expr type) {
@@ -1964,7 +1964,7 @@ namespace Microsoft.Dafny {
       args1.Add(FunctionCall(f.Origin, BuiltinFunction.LayerSucc, null, s));
       args0.Add(s);
       if (f.IsOpaque || f.IsMadeImplicitlyOpaque(options)) {
-        var bvReveal = new Bpl.BoundVariable(f.Origin, new Bpl.TypedIdent(f.Origin, "$reveal", Boogie.Type.Bool));
+        var bvReveal = new Bpl.BoundVariable(f.Origin, new Bpl.TypedIdent(f.Origin, "$reveal", Microsoft.Boogie.Type.Bool));
         formals.Add(bvReveal);
         var sReveal = new Bpl.IdentifierExpr(f.Origin, bvReveal);
         args1.Add(sReveal);
@@ -2035,7 +2035,7 @@ namespace Microsoft.Dafny {
       args1.Add(s);
       args0.Add(new Bpl.IdentifierExpr(f.Origin, "$LZ", Predef.LayerType)); // $LZ
       if (f.IsOpaque || f.IsMadeImplicitlyOpaque(options)) {
-        var bvReveal = new Bpl.BoundVariable(f.Origin, new Bpl.TypedIdent(f.Origin, "$reveal", Boogie.Type.Bool));
+        var bvReveal = new Bpl.BoundVariable(f.Origin, new Bpl.TypedIdent(f.Origin, "$reveal", Microsoft.Boogie.Type.Bool));
         formals.Add(bvReveal);
         var sReveal = new Bpl.IdentifierExpr(f.Origin, bvReveal);
         args2.Add(sReveal);
@@ -2411,7 +2411,7 @@ namespace Microsoft.Dafny {
       }
     }
 
-    public void DefineFrame(IOrigin/*!*/ tok, Boogie.IdentifierExpr frameIdentifier, List<FrameExpression/*!*/>/*!*/ frameClause,
+    public void DefineFrame(IOrigin/*!*/ tok, Microsoft.Boogie.IdentifierExpr frameIdentifier, List<FrameExpression/*!*/>/*!*/ frameClause,
       BoogieStmtListBuilder/*!*/ builder, Variables localVariables, string name, ExpressionTranslator/*?*/ etran = null) {
       Contract.Requires(tok != null);
       Contract.Requires(frameIdentifier != null);
@@ -2447,7 +2447,7 @@ namespace Microsoft.Dafny {
 
     public void CheckFrameSubset(IOrigin tok, List<FrameExpression> calleeFrame,
                           Expression receiverReplacement, Dictionary<IVariable, Expression /*!*/> substMap,
-                          ExpressionTranslator /*!*/ etran, Boogie.IdentifierExpr /*!*/ enclosingFrame,
+                          ExpressionTranslator /*!*/ etran, Microsoft.Boogie.IdentifierExpr /*!*/ enclosingFrame,
                           BoogieStmtListBuilder /*!*/ builder,
                           ProofObligationDescription desc,
                           Bpl.QKeyValue kv) {
@@ -2459,7 +2459,7 @@ namespace Microsoft.Dafny {
 
     void CheckFrameSubset(IOrigin tok, List<FrameExpression> calleeFrame,
                           Expression receiverReplacement, Dictionary<IVariable, Expression/*!*/> substMap,
-                          ExpressionTranslator/*!*/ etran, Boogie.IdentifierExpr /*!*/ enclosingFrame,
+                          ExpressionTranslator/*!*/ etran, Microsoft.Boogie.IdentifierExpr /*!*/ enclosingFrame,
                           Action<IOrigin, Bpl.Expr, ProofObligationDescription, Bpl.QKeyValue> makeAssert,
                           Action<IOrigin, Bpl.Expr> makeAssume,
                           ProofObligationDescription desc,
@@ -2499,7 +2499,7 @@ namespace Microsoft.Dafny {
     }
 
     void CheckFrameEmpty(IOrigin tok,
-                         ExpressionTranslator/*!*/ etran, Boogie.IdentifierExpr /*!*/ frame,
+                         ExpressionTranslator/*!*/ etran, Microsoft.Boogie.IdentifierExpr /*!*/ frame,
                          BoogieStmtListBuilder/*!*/ builder, ProofObligationDescription desc,
                          Bpl.QKeyValue kv) {
       Contract.Requires(tok != null);
@@ -2970,7 +2970,7 @@ namespace Microsoft.Dafny {
       } else if (isMultisetType) {
         description = "multiset element";
         obj = x;
-        antecedent = Boogie.Expr.Gt(MultisetMultiplicity(e.Origin, s, BoxIfNecessary(e.Origin, x, type)), Boogie.Expr.Literal(0));
+        antecedent = Microsoft.Boogie.Expr.Gt(MultisetMultiplicity(e.Origin, s, BoxIfNecessary(e.Origin, x, type)), Microsoft.Boogie.Expr.Literal(0));
       } else {
         description = "sequence element";
         obj = UnboxUnlessInherentlyBoxed(FunctionCall(e.Origin, BuiltinFunction.SeqIndex, Predef.BoxType, s, x), type);
@@ -3102,7 +3102,7 @@ namespace Microsoft.Dafny {
         }
 
         if (f.IsOpaque || f.IsMadeImplicitlyOpaque(options)) {
-          formals.Add(new Bpl.Formal(f.Origin, new Bpl.TypedIdent(f.Origin, "$reveal", Boogie.Type.Bool), true));
+          formals.Add(new Bpl.Formal(f.Origin, new Bpl.TypedIdent(f.Origin, "$reveal", Microsoft.Boogie.Type.Bool), true));
         }
         if (f is TwoStateFunction) {
           formals.Add(new Bpl.Formal(f.Origin, new Bpl.TypedIdent(f.Origin, "$prevHeap", Predef.HeapType), true));
@@ -3463,7 +3463,7 @@ namespace Microsoft.Dafny {
       return new Bpl.ForallExpr(tok, typeVars, quantifiedVars, null, tr, BplImp(ante, consequent));
     }
 
-    Bpl.Expr/*!*/ FrameConditionUsingDefinedFrame(IOrigin/*!*/ tok, ExpressionTranslator/*!*/ etranPre, ExpressionTranslator/*!*/ etran, ExpressionTranslator/*!*/ etranMod, Boogie.IdentifierExpr frameExpr) {
+    Bpl.Expr/*!*/ FrameConditionUsingDefinedFrame(IOrigin/*!*/ tok, ExpressionTranslator/*!*/ etranPre, ExpressionTranslator/*!*/ etran, ExpressionTranslator/*!*/ etranMod, Microsoft.Boogie.IdentifierExpr frameExpr) {
       Contract.Requires(tok != null);
       Contract.Requires(etran != null);
       Contract.Requires(etranPre != null);
@@ -3668,11 +3668,11 @@ namespace Microsoft.Dafny {
       return FunctionCall(tok, BuiltinFunction.Unbox, ty, e);
     }
 
-    public Boogie.Expr BoxifyForTraitParent(Bpl.IToken tok, Boogie.Expr obj, MemberDecl member, Type fromType) {
+    public Microsoft.Boogie.Expr BoxifyForTraitParent(Bpl.IToken tok, Microsoft.Boogie.Expr obj, MemberDecl member, Type fromType) {
       return BoxifyForTraitParent(tok, obj, member.EnclosingClass, fromType);
     }
 
-    public Boogie.Expr BoxifyForTraitParent(Bpl.IToken tok, Boogie.Expr obj, TopLevelDecl topLevelDecl, Type fromType) {
+    public Microsoft.Boogie.Expr BoxifyForTraitParent(Bpl.IToken tok, Microsoft.Boogie.Expr obj, TopLevelDecl topLevelDecl, Type fromType) {
       if (topLevelDecl is TraitDecl { IsReferenceTypeDecl: false }) {
         return BoxIfNecessary(tok, obj, fromType);
       }
@@ -3694,8 +3694,8 @@ namespace Microsoft.Dafny {
     /// <summary>
     /// This method returns "expr" after stripping off any type coercions and box/unbox functions.
     /// </summary>
-    public static Boogie.Expr StripBoxAdjustments(Boogie.Expr expr) {
-      while (expr is Boogie.NAryExpr { Fun: Boogie.FunctionCall { FunctionName: BoxFunctionName or UnboxFunctionName } or Boogie.TypeCoercion } nAryExpr) {
+    public static Microsoft.Boogie.Expr StripBoxAdjustments(Microsoft.Boogie.Expr expr) {
+      while (expr is Microsoft.Boogie.NAryExpr { Fun: Microsoft.Boogie.FunctionCall { FunctionName: BoxFunctionName or UnboxFunctionName } or Microsoft.Boogie.TypeCoercion } nAryExpr) {
         Contract.Assert(nAryExpr.Args.Count == 1);
         expr = nAryExpr.Args[0];
       }
@@ -4258,7 +4258,7 @@ namespace Microsoft.Dafny {
         var t = (BitvectorType)normType;
         if (t.Width == 0) {
           // type bv0 has only one value
-          return Bpl.Expr.Eq(BplBvLiteralExpr(tok, BaseTypes.BigNum.ZERO, t), x);
+          return Bpl.Expr.Eq(BplBvLiteralExpr(tok, Microsoft.BaseTypes.BigNum.ZERO, t), x);
         }
       } else if ((normType.AsTypeSynonym != null || normType.AsNewtype != null) &&
         (verificationType.IsNumericBased() || verificationType.IsBitVectorType || verificationType.IsBoolType)) {
@@ -5210,7 +5210,7 @@ namespace Microsoft.Dafny {
         return new Bpl.ForallExpr(body.tok, args, trg, BplImp(typeAntecedent, body));
       }
     }
-    class VariableNameVisitor : Boogie.StandardVisitor {
+    class VariableNameVisitor : Microsoft.Boogie.StandardVisitor {
       public readonly HashSet<string> Names = [];
       public override Expr VisitIdentifierExpr(Bpl.IdentifierExpr node) {
         Names.Add(node.Name);

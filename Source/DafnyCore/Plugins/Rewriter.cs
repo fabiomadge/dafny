@@ -2,7 +2,7 @@
 #nullable disable
 using System.Diagnostics.Contracts;
 
-namespace Microsoft.Dafny.Plugins {
+namespace DafnyLang.Plugins {
   /// <summary>
   /// A class that plugins should extend, in order to provide an extra Rewriter to the pipeline.
   ///

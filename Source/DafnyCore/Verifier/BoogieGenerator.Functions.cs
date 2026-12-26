@@ -5,12 +5,12 @@ using System.Diagnostics.Contracts;
 using System.Linq;
 using DafnyCore.Verifier;
 using Microsoft.Boogie;
-using static Microsoft.Dafny.Util;
+using static DafnyLang.Util;
 using Bpl = Microsoft.Boogie;
-using PODesc = Microsoft.Dafny.ProofObligationDescription;
-using static Microsoft.Dafny.GenericErrors;
+using PODesc = DafnyLang.ProofObligationDescription;
+using static DafnyLang.GenericErrors;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public partial class BoogieGenerator {
 
@@ -60,7 +60,7 @@ public partial class BoogieGenerator {
     }
   }
 
-  void AddFunctionConsequenceAxiom(Boogie.Function boogieFunction, Function f, List<AttributedExpression> ens) {
+  void AddFunctionConsequenceAxiom(Microsoft.Boogie.Function boogieFunction, Function f, List<AttributedExpression> ens) {
     Contract.Requires(f != null);
     Contract.Requires(Predef != null);
     Contract.Requires(f.EnclosingClass != null);
@@ -122,7 +122,7 @@ public partial class BoogieGenerator {
 
     Bpl.BoundVariable reveal;
     if (f.IsOpaque || f.IsMadeImplicitlyOpaque(options)) {
-      reveal = new Bpl.BoundVariable(f.Origin, new Bpl.TypedIdent(f.Origin, "$reveal", Boogie.Type.Bool));
+      reveal = new Bpl.BoundVariable(f.Origin, new Bpl.TypedIdent(f.Origin, "$reveal", Microsoft.Boogie.Type.Bool));
       formals.Add(reveal);
     } else {
       reveal = null;
@@ -326,7 +326,7 @@ public partial class BoogieGenerator {
     }
 
     if (f.IsOpaque || f.IsMadeImplicitlyOpaque(options)) {
-      reveal = new Bpl.BoundVariable(f.Origin, new Bpl.TypedIdent(f.Origin, "$reveal", Boogie.Type.Bool));
+      reveal = new Bpl.BoundVariable(f.Origin, new Bpl.TypedIdent(f.Origin, "$reveal", Microsoft.Boogie.Type.Bool));
       //funcFormals.Add(reveal);
       //reqFuncArguments.Add(new Bpl.IdentifierExpr(f.Tok, reveal));
       // Note, "reveal" is not added to "args" here; rather, that's done below, as needed
@@ -606,9 +606,9 @@ public partial class BoogieGenerator {
         AddFuelSuccSynonymAxiom(f, true);
       }
       if (f.IsOpaque || f.IsMadeImplicitlyOpaque(options)) {
-        vars.Add(BplBoundVar("$reveal", Boogie.Type.Bool, out var reveal));
+        vars.Add(BplBoundVar("$reveal", Microsoft.Boogie.Type.Bool, out var reveal));
         args.Add(reveal);
-        formals.Add(BplFormalVar("$reveal", Boogie.Type.Bool, true));
+        formals.Add(BplFormalVar("$reveal", Microsoft.Boogie.Type.Bool, true));
       }
 
       Func<List<Bpl.Expr>, List<Bpl.Expr>> SnocSelf = x => x;

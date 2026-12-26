@@ -2,10 +2,10 @@
 using System;
 using System.Collections.Generic;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 using System.Diagnostics.Contracts;
-using Boogie;
+using Microsoft.Boogie;
 
 public partial class BoogieGenerator {
   public partial class ExpressionTranslator {
@@ -28,7 +28,7 @@ public partial class BoogieGenerator {
       }
       Expr e1 = TrExpr(binaryExpr.E1);
       BinaryOperator.Opcode bOpcode;
-      Boogie.Type typ;
+      Microsoft.Boogie.Type typ;
       var oe0 = e0;
       var oe1 = e1;
       var lit0 = GetLit(e0);
@@ -45,16 +45,16 @@ public partial class BoogieGenerator {
       }
       switch (binaryExpr.ResolvedOp) {
         case BinaryExpr.ResolvedOpcode.Iff:
-          typ = Boogie.Type.Bool;
+          typ = Microsoft.Boogie.Type.Bool;
           bOpcode = BinaryOperator.Opcode.Iff; break;
         case BinaryExpr.ResolvedOpcode.Imp:
-          typ = Boogie.Type.Bool;
+          typ = Microsoft.Boogie.Type.Bool;
           bOpcode = BinaryOperator.Opcode.Imp; break;
         case BinaryExpr.ResolvedOpcode.And:
-          typ = Boogie.Type.Bool;
+          typ = Microsoft.Boogie.Type.Bool;
           bOpcode = BinaryOperator.Opcode.And; break;
         case BinaryExpr.ResolvedOpcode.Or:
-          typ = Boogie.Type.Bool;
+          typ = Microsoft.Boogie.Type.Bool;
           bOpcode = BinaryOperator.Opcode.Or; break;
 
         case BinaryExpr.ResolvedOpcode.EqCommon:
@@ -75,7 +75,7 @@ public partial class BoogieGenerator {
           if (binaryExpr.E0.Type.IsIndDatatype && binaryExpr.E1.Type.IsIndDatatype) {
             return BoogieGenerator.TypeSpecificEqual(GetToken(binaryExpr), binaryExpr.E0.Type, e0, e1);
           }
-          typ = Boogie.Type.Bool;
+          typ = Microsoft.Boogie.Type.Bool;
           bOpcode = BinaryOperator.Opcode.Eq;
           break;
         case BinaryExpr.ResolvedOpcode.NeqCommon:
@@ -97,64 +97,64 @@ public partial class BoogieGenerator {
             var eq = BoogieGenerator.TypeSpecificEqual(GetToken(binaryExpr), binaryExpr.E0.Type, e0, e1);
             return Expr.Unary(GetToken(binaryExpr), UnaryOperator.Opcode.Not, eq);
           }
-          typ = Boogie.Type.Bool;
+          typ = Microsoft.Boogie.Type.Bool;
           bOpcode = BinaryOperator.Opcode.Neq;
           break;
         case BinaryExpr.ResolvedOpcode.Lt:
           if (0 <= bvWidth) {
-            return TrToFunctionCall(GetToken(binaryExpr), "lt_bv" + bvWidth, Boogie.Type.Bool, e0, e1, liftLit);
+            return TrToFunctionCall(GetToken(binaryExpr), "lt_bv" + bvWidth, Microsoft.Boogie.Type.Bool, e0, e1, liftLit);
           } else if (e0Type.IsBigOrdinalType) {
-            return FunctionCall(GetToken(binaryExpr), "ORD#Less", Boogie.Type.Bool, e0, e1);
+            return FunctionCall(GetToken(binaryExpr), "ORD#Less", Microsoft.Boogie.Type.Bool, e0, e1);
           } else if (isReal || !BoogieGenerator.DisableNonLinearArithmetic) {
-            typ = Boogie.Type.Bool;
+            typ = Microsoft.Boogie.Type.Bool;
             bOpcode = BinaryOperator.Opcode.Lt;
             break;
           } else {
-            return TrToFunctionCall(GetToken(binaryExpr), "INTERNAL_lt_boogie", Boogie.Type.Bool, e0, e1, liftLit);
+            return TrToFunctionCall(GetToken(binaryExpr), "INTERNAL_lt_boogie", Microsoft.Boogie.Type.Bool, e0, e1, liftLit);
           }
         case BinaryExpr.ResolvedOpcode.LessThanLimit:
-          return FunctionCall(GetToken(binaryExpr), "ORD#LessThanLimit", Boogie.Type.Bool, e0, e1);
+          return FunctionCall(GetToken(binaryExpr), "ORD#LessThanLimit", Microsoft.Boogie.Type.Bool, e0, e1);
         case BinaryExpr.ResolvedOpcode.Le:
           keepLits = true;
           if (0 <= bvWidth) {
-            return TrToFunctionCall(GetToken(binaryExpr), "le_bv" + bvWidth, Boogie.Type.Bool, e0, e1, false);
+            return TrToFunctionCall(GetToken(binaryExpr), "le_bv" + bvWidth, Microsoft.Boogie.Type.Bool, e0, e1, false);
           } else if (e0Type.IsBigOrdinalType) {
-            var less = FunctionCall(GetToken(binaryExpr), "ORD#Less", Boogie.Type.Bool, e0, e1);
+            var less = FunctionCall(GetToken(binaryExpr), "ORD#Less", Microsoft.Boogie.Type.Bool, e0, e1);
             var eq = Expr.Eq(e0, e1);
             return BplOr(eq, less);
           } else if (isReal || !BoogieGenerator.DisableNonLinearArithmetic) {
-            typ = Boogie.Type.Bool;
+            typ = Microsoft.Boogie.Type.Bool;
             bOpcode = BinaryOperator.Opcode.Le;
             break;
           } else {
-            return TrToFunctionCall(GetToken(binaryExpr), "INTERNAL_le_boogie", Boogie.Type.Bool, e0, e1, false);
+            return TrToFunctionCall(GetToken(binaryExpr), "INTERNAL_le_boogie", Microsoft.Boogie.Type.Bool, e0, e1, false);
           }
         case BinaryExpr.ResolvedOpcode.Ge:
           keepLits = true;
           if (0 <= bvWidth) {
-            return TrToFunctionCall(GetToken(binaryExpr), "ge_bv" + bvWidth, Boogie.Type.Bool, e0, e1, false);
+            return TrToFunctionCall(GetToken(binaryExpr), "ge_bv" + bvWidth, Microsoft.Boogie.Type.Bool, e0, e1, false);
           } else if (e0Type.IsBigOrdinalType) {
-            var less = FunctionCall(GetToken(binaryExpr), "ORD#Less", Boogie.Type.Bool, e1, e0);
+            var less = FunctionCall(GetToken(binaryExpr), "ORD#Less", Microsoft.Boogie.Type.Bool, e1, e0);
             var eq = Expr.Eq(e1, e0);
             return BplOr(eq, less);
           } else if (isReal || !BoogieGenerator.DisableNonLinearArithmetic) {
-            typ = Boogie.Type.Bool;
+            typ = Microsoft.Boogie.Type.Bool;
             bOpcode = BinaryOperator.Opcode.Ge;
             break;
           } else {
-            return TrToFunctionCall(GetToken(binaryExpr), "INTERNAL_ge_boogie", Boogie.Type.Bool, e0, e1, false);
+            return TrToFunctionCall(GetToken(binaryExpr), "INTERNAL_ge_boogie", Microsoft.Boogie.Type.Bool, e0, e1, false);
           }
         case BinaryExpr.ResolvedOpcode.Gt:
           if (0 <= bvWidth) {
-            return TrToFunctionCall(GetToken(binaryExpr), "gt_bv" + bvWidth, Boogie.Type.Bool, e0, e1, liftLit);
+            return TrToFunctionCall(GetToken(binaryExpr), "gt_bv" + bvWidth, Microsoft.Boogie.Type.Bool, e0, e1, liftLit);
           } else if (e0Type.IsBigOrdinalType) {
-            return FunctionCall(GetToken(binaryExpr), "ORD#Less", Boogie.Type.Bool, e1, e0);
+            return FunctionCall(GetToken(binaryExpr), "ORD#Less", Microsoft.Boogie.Type.Bool, e1, e0);
           } else if (isReal || !BoogieGenerator.DisableNonLinearArithmetic) {
-            typ = Boogie.Type.Bool;
+            typ = Microsoft.Boogie.Type.Bool;
             bOpcode = BinaryOperator.Opcode.Gt;
             break;
           } else {
-            return TrToFunctionCall(GetToken(binaryExpr), "INTERNAL_gt_boogie", Boogie.Type.Bool, e0, e1, liftLit);
+            return TrToFunctionCall(GetToken(binaryExpr), "INTERNAL_gt_boogie", Microsoft.Boogie.Type.Bool, e0, e1, liftLit);
           }
 
         case BinaryExpr.ResolvedOpcode.Add:
@@ -165,11 +165,11 @@ public partial class BoogieGenerator {
           } else if (e0Type.IsCharType) {
             return TrToFunctionCall(GetToken(binaryExpr), "char#Plus", Predef.CharType, e0, e1, liftLit);
           } else if (!isReal && BoogieGenerator.DisableNonLinearArithmetic) {
-            return TrToFunctionCall(GetToken(binaryExpr), "INTERNAL_add_boogie", Boogie.Type.Int, e0, e1, liftLit);
+            return TrToFunctionCall(GetToken(binaryExpr), "INTERNAL_add_boogie", Microsoft.Boogie.Type.Int, e0, e1, liftLit);
           } else if (!isReal && (options.ArithMode == 2 || 5 <= options.ArithMode)) {
-            return TrToFunctionCall(GetToken(binaryExpr), "Add", Boogie.Type.Int, oe0, oe1, liftLit);
+            return TrToFunctionCall(GetToken(binaryExpr), "Add", Microsoft.Boogie.Type.Int, oe0, oe1, liftLit);
           } else {
-            typ = binaryExpr.Type.IsFloatingPointType ? BoogieGenerator.BplFloatType(binaryExpr.Type) : (isReal ? Boogie.Type.Real : Boogie.Type.Int);
+            typ = binaryExpr.Type.IsFloatingPointType ? BoogieGenerator.BplFloatType(binaryExpr.Type) : (isReal ? Microsoft.Boogie.Type.Real : Microsoft.Boogie.Type.Int);
             bOpcode = BinaryOperator.Opcode.Add;
             break;
           }
@@ -181,11 +181,11 @@ public partial class BoogieGenerator {
           } else if (e0Type.IsCharType) {
             return TrToFunctionCall(GetToken(binaryExpr), "char#Minus", Predef.CharType, e0, e1, liftLit);
           } else if (!isReal && BoogieGenerator.DisableNonLinearArithmetic) {
-            return TrToFunctionCall(GetToken(binaryExpr), "INTERNAL_sub_boogie", Boogie.Type.Int, e0, e1, liftLit);
+            return TrToFunctionCall(GetToken(binaryExpr), "INTERNAL_sub_boogie", Microsoft.Boogie.Type.Int, e0, e1, liftLit);
           } else if (!isReal && (options.ArithMode == 2 || 5 <= options.ArithMode)) {
-            return TrToFunctionCall(GetToken(binaryExpr), "Sub", Boogie.Type.Int, oe0, oe1, liftLit);
+            return TrToFunctionCall(GetToken(binaryExpr), "Sub", Microsoft.Boogie.Type.Int, oe0, oe1, liftLit);
           } else {
-            typ = binaryExpr.Type.IsFloatingPointType ? BoogieGenerator.BplFloatType(binaryExpr.Type) : (isReal ? Boogie.Type.Real : Boogie.Type.Int);
+            typ = binaryExpr.Type.IsFloatingPointType ? BoogieGenerator.BplFloatType(binaryExpr.Type) : (isReal ? Microsoft.Boogie.Type.Real : Microsoft.Boogie.Type.Int);
             bOpcode = BinaryOperator.Opcode.Sub;
             break;
           }
@@ -193,11 +193,11 @@ public partial class BoogieGenerator {
           if (0 <= bvWidth) {
             return TrToFunctionCall(GetToken(binaryExpr), "mul_bv" + bvWidth, BoogieGenerator.BplBvType(bvWidth), e0, e1, liftLit);
           } else if (!isReal && BoogieGenerator.DisableNonLinearArithmetic) {
-            return TrToFunctionCall(GetToken(binaryExpr), "INTERNAL_mul_boogie", Boogie.Type.Int, e0, e1, liftLit);
+            return TrToFunctionCall(GetToken(binaryExpr), "INTERNAL_mul_boogie", Microsoft.Boogie.Type.Int, e0, e1, liftLit);
           } else if (!isReal && options.ArithMode != 0 && options.ArithMode != 3) {
-            return TrToFunctionCall(GetToken(binaryExpr), "Mul", Boogie.Type.Int, oe0, oe1, liftLit);
+            return TrToFunctionCall(GetToken(binaryExpr), "Mul", Microsoft.Boogie.Type.Int, oe0, oe1, liftLit);
           } else {
-            typ = binaryExpr.Type.IsFloatingPointType ? BoogieGenerator.BplFloatType(binaryExpr.Type) : (isReal ? Boogie.Type.Real : Boogie.Type.Int);
+            typ = binaryExpr.Type.IsFloatingPointType ? BoogieGenerator.BplFloatType(binaryExpr.Type) : (isReal ? Microsoft.Boogie.Type.Real : Microsoft.Boogie.Type.Int);
             bOpcode = BinaryOperator.Opcode.Mul;
             break;
           }
@@ -205,15 +205,15 @@ public partial class BoogieGenerator {
           if (0 <= bvWidth) {
             return TrToFunctionCall(GetToken(binaryExpr), "div_bv" + bvWidth, BoogieGenerator.BplBvType(bvWidth), e0, e1, liftLit);
           } else if (!isReal && BoogieGenerator.DisableNonLinearArithmetic && !isReal) {
-            return TrToFunctionCall(GetToken(binaryExpr), "INTERNAL_div_boogie", Boogie.Type.Int, e0, e1, liftLit);
+            return TrToFunctionCall(GetToken(binaryExpr), "INTERNAL_div_boogie", Microsoft.Boogie.Type.Int, e0, e1, liftLit);
           } else if (!isReal && options.ArithMode != 0 && options.ArithMode != 3) {
-            return TrToFunctionCall(GetToken(binaryExpr), "Div", Boogie.Type.Int, e0, oe1, liftLit);
+            return TrToFunctionCall(GetToken(binaryExpr), "Div", Microsoft.Boogie.Type.Int, e0, oe1, liftLit);
           } else if (isReal) {
-            typ = binaryExpr.Type.IsFloatingPointType ? BoogieGenerator.BplFloatType(binaryExpr.Type) : Boogie.Type.Real;
+            typ = binaryExpr.Type.IsFloatingPointType ? BoogieGenerator.BplFloatType(binaryExpr.Type) : Microsoft.Boogie.Type.Real;
             bOpcode = BinaryOperator.Opcode.RealDiv;
             break;
           } else {
-            typ = Boogie.Type.Int;
+            typ = Microsoft.Boogie.Type.Int;
             bOpcode = BinaryOperator.Opcode.Div;
             break;
           }
@@ -221,11 +221,11 @@ public partial class BoogieGenerator {
           if (0 <= bvWidth) {
             return TrToFunctionCall(GetToken(binaryExpr), "mod_bv" + bvWidth, BoogieGenerator.BplBvType(bvWidth), e0, e1, liftLit);
           } else if (BoogieGenerator.DisableNonLinearArithmetic && !isReal) {
-            return TrToFunctionCall(GetToken(binaryExpr), "INTERNAL_mod_boogie", Boogie.Type.Int, e0, e1, liftLit);
+            return TrToFunctionCall(GetToken(binaryExpr), "INTERNAL_mod_boogie", Microsoft.Boogie.Type.Int, e0, e1, liftLit);
           } else if (!isReal && options.ArithMode != 0 && options.ArithMode != 3) {
-            return TrToFunctionCall(GetToken(binaryExpr), "Mod", Boogie.Type.Int, e0, oe1, liftLit);
+            return TrToFunctionCall(GetToken(binaryExpr), "Mod", Microsoft.Boogie.Type.Int, e0, oe1, liftLit);
           } else {
-            typ = binaryExpr.Type.IsFloatingPointType ? BoogieGenerator.BplFloatType(binaryExpr.Type) : (isReal ? Boogie.Type.Real : Boogie.Type.Int);
+            typ = binaryExpr.Type.IsFloatingPointType ? BoogieGenerator.BplFloatType(binaryExpr.Type) : (isReal ? Microsoft.Boogie.Type.Real : Microsoft.Boogie.Type.Int);
             bOpcode = BinaryOperator.Opcode.Mod;
             break;
           }
@@ -564,7 +564,7 @@ public partial class BoogieGenerator {
           var eq = Expr.Eq(elmtBox, BoxIfNecessary(GetToken(compr), extractObjectFromMemoryLocation != null ? extractObjectFromMemoryLocation(TrExpr(compr.Term)) : TrExpr(compr.Term), compr.Term.Type));
           var ebody = BplAnd(BplAnd(typeAntecedent, TrExpr(compr.Range)), eq);
           var triggers = BoogieGenerator.TrTrigger(this, compr.Attributes, GetToken(compr));
-          return new Boogie.ExistsExpr(GetToken(compr), bvars, triggers, ebody);
+          return new Microsoft.Boogie.ExistsExpr(GetToken(compr), bvars, triggers, ebody);
         }
       }
 
@@ -572,14 +572,14 @@ public partial class BoogieGenerator {
         // Translate "elmt in s" into "exists xs :: xs in s && elmt == xs.0"
         // with extractObjectFromMemoryLocation = (xs) => xs.0
         var xs = new BoundVariable(GetToken(s), new TypedIdent(tok, "xs", BoogieGenerator.TrType(s.Type.AsSetType.Arg)));
-        var xsExpr = new Boogie.IdentifierExpr(xs.tok, xs);
+        var xsExpr = new Microsoft.Boogie.IdentifierExpr(xs.tok, xs);
         var xsExprBoxExtract = extractObjectFromMemoryLocation(xsExpr);
         // Create the trigger Set#IsMember(xs, s)
         var trigger = new Trigger(tok, false, [
-          BoogieGenerator.FunctionCall(tok, BuiltinFunction.SetIsMember, Boogie.Type.Bool, xsExpr, TrExpr(s))
+          BoogieGenerator.FunctionCall(tok, BuiltinFunction.SetIsMember, Microsoft.Boogie.Type.Bool, xsExpr, TrExpr(s))
         ]);
         var ebody = Expr.Eq(elmt, xsExprBoxExtract);
-        return new Boogie.ExistsExpr(GetToken(s), new List<Variable>() { xs }, trigger, ebody);
+        return new Microsoft.Boogie.ExistsExpr(GetToken(s), new List<Variable>() { xs }, trigger, ebody);
       }
       performedRewrite = false;
 
@@ -639,11 +639,11 @@ public partial class BoogieGenerator {
             Expr r = Expr.True;
             if (cco is not { SkipIsA: true }) {
               if (expr.E0 is { Type: { AsDatatype: { } dt0 }, Resolved: not DatatypeValue }) {
-                var funcId = new FunctionCall(new Boogie.IdentifierExpr(expr.Origin, "$IsA#" + dt0.FullSanitizedName, Boogie.Type.Bool));
+                var funcId = new FunctionCall(new Microsoft.Boogie.IdentifierExpr(expr.Origin, "$IsA#" + dt0.FullSanitizedName, Microsoft.Boogie.Type.Bool));
                 r = BplAnd(r, new NAryExpr(expr.Origin, funcId, new List<Expr> { TrExpr(expr.E0) }));
               }
               if (expr.E1 is { Type: { AsDatatype: { } dt1 }, Resolved: not DatatypeValue }) {
-                var funcId = new FunctionCall(new Boogie.IdentifierExpr(expr.Origin, "$IsA#" + dt1.FullSanitizedName, Boogie.Type.Bool));
+                var funcId = new FunctionCall(new Microsoft.Boogie.IdentifierExpr(expr.Origin, "$IsA#" + dt1.FullSanitizedName, Microsoft.Boogie.Type.Bool));
                 r = BplAnd(r, new NAryExpr(expr.Origin, funcId, new List<Expr> { TrExpr(expr.E1) }));
               }
             }

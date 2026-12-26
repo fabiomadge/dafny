@@ -11,10 +11,10 @@ using System.Reactive.Linq;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Microsoft.Boogie;
-using static Microsoft.Dafny.GenericErrors;
+using static DafnyLang.GenericErrors;
 
 
-namespace Microsoft.Dafny {
+namespace DafnyLang {
   public static class Sets {
     public static ISet<T> Empty<T>() {
       return new HashSet<T>();
@@ -466,7 +466,7 @@ namespace Microsoft.Dafny {
       }
     }
 
-    static Graph<Function> BuildFunctionCallGraph(Dafny.Program program) {
+    static Graph<Function> BuildFunctionCallGraph(DafnyLang.Program program) {
       Graph<Function> functionCallGraph = new Graph<Function>();
       FunctionCallFinder callFinder = new FunctionCallFinder();
 
@@ -498,7 +498,7 @@ namespace Microsoft.Dafny {
     /// <summary>
     /// Prints the program's function call graph in a format suitable for consumption in other tools
     /// </summary>
-    public static async Task PrintFunctionCallGraph(Dafny.Program program) {
+    public static async Task PrintFunctionCallGraph(DafnyLang.Program program) {
       var functionCallGraph = BuildFunctionCallGraph(program);
 
       var sb = new StringBuilder();
@@ -577,7 +577,7 @@ namespace Microsoft.Dafny {
     /// <summary>
     /// Compute various interesting statistics about the Dafny program
     /// </summary>
-    public static async Task PrintStats(Dafny.Program program) {
+    public static async Task PrintStats(DafnyLang.Program program) {
       SortedDictionary<string, ulong> stats = new SortedDictionary<string, ulong>();
 
       foreach (var module in program.Modules()) {

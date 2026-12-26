@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Diagnostics.Contracts;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public class MapComprehension : ComprehensionExpr, ICloneable<MapComprehension> {
   public override string WhatKind => "map comprehension";
@@ -10,7 +10,7 @@ public class MapComprehension : ComprehensionExpr, ICloneable<MapComprehension> 
   public Expression? TermLeft;
 
   [FilledInDuringTranslation]
-  public List<Boogie.Function>? ProjectionFunctions;  // filled in during translation (and only for general map comprehensions where "TermLeft != null")
+  public List<Microsoft.Boogie.Function>? ProjectionFunctions;  // filled in during translation (and only for general map comprehensions where "TermLeft != null")
 
   public MapComprehension Clone(Cloner cloner) {
     return new MapComprehension(cloner, this);

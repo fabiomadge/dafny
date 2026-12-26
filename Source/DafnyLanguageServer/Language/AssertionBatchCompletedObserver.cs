@@ -4,7 +4,7 @@ using Microsoft.Boogie;
 using Microsoft.Extensions.Logging;
 using VCGeneration;
 
-namespace Microsoft.Dafny.LanguageServer.Language;
+namespace DafnyLang.LanguageServer.Language;
 
 public class OutputLogger : OutputPrinter {
   private readonly ILogger logger;
@@ -33,7 +33,7 @@ public class OutputLogger : OutputPrinter {
     logger.LogDebug(s);
   }
 
-  public void ReportBplError(Boogie.IToken tok, string message, bool error, TextWriter tw, [AllowNull] string category) {
+  public void ReportBplError(Microsoft.Boogie.IToken tok, string message, bool error, TextWriter tw, [AllowNull] string category) {
     logger.LogError(message);
   }
 

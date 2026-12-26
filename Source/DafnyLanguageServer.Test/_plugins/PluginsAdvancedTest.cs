@@ -1,5 +1,5 @@
-using Microsoft.Dafny;
-using Microsoft.Dafny.Plugins;
+using DafnyLang;
+using DafnyLang.Plugins;
 using System.Collections;
 
 namespace PluginsAdvancedTest {

@@ -16,8 +16,8 @@ using Microsoft.VisualStudio.TestPlatform.ObjectModel;
 using Microsoft.VisualStudio.TestPlatform.ObjectModel.Client;
 using Microsoft.VisualStudio.TestPlatform.ObjectModel.Logging;
 
-namespace Microsoft.Dafny {
-  public record VerificationScope(string Name, Boogie.IToken Token);
+namespace DafnyLang {
+  public record VerificationScope(string Name, Microsoft.Boogie.IToken Token);
 
   public record VerificationScopeResult(VerificationScope Scope, IReadOnlyList<VerificationTaskResult> Results);
 

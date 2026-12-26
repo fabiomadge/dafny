@@ -5,7 +5,7 @@ using System.Text.Json;
 using DafnyCore;
 using VCGeneration;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public class JsonConsoleErrorReporter(DafnyOptions options) : BatchErrorReporter(options) {
   public override bool MessageCore(DafnyDiagnostic dafnyDiagnostic) {
@@ -23,7 +23,7 @@ public class JsonConsoleErrorReporter(DafnyOptions options) : BatchErrorReporter
 }
 
 public class DafnyJsonConsolePrinter(DafnyOptions options) : DafnyConsolePrinter(options) {
-  public override void ReportBplError(Boogie.IToken tok, string message, bool error, TextWriter tw, string? category = null) {
+  public override void ReportBplError(Microsoft.Boogie.IToken tok, string message, bool error, TextWriter tw, string? category = null) {
     var level = error ? ErrorLevel.Error : ErrorLevel.Warning;
     var dafnyToken = BoogieGenerator.ToDafnyToken(tok);
     var relatedInformation = new List<DafnyRelatedInformation>();

@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Diagnostics.Contracts;
 using System.Linq;
 using JetBrains.Annotations;
-using static Microsoft.Dafny.RewriterErrors;
+using static DafnyLang.RewriterErrors;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public class InductionRewriter : IRewriter {
   internal InductionRewriter(ErrorReporter reporter) : base(reporter) {

@@ -7,11 +7,11 @@ using DAST;
 using DAST.Format;
 using JetBrains.Annotations;
 using Microsoft.CodeAnalysis;
-using Microsoft.Dafny.Compilers;
+using DafnyLang.Compilers;
 using Std.Wrappers;
 using Attribute = DAST.Attribute;
 
-namespace Microsoft.Dafny.Compilers {
+namespace DafnyLang.Compilers {
 
   interface Container {
     public void AddUnsupported(string why);

@@ -1,5 +1,5 @@
 using System.Globalization;
-using Microsoft.Dafny;
+using DafnyLang;
 
 namespace DafnyCore.Test;
 

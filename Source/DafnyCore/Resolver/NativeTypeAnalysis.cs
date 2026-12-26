@@ -10,7 +10,7 @@ using System.Numerics;
 using System.Diagnostics.Contracts;
 using JetBrains.Annotations;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 class NativeTypeAnalysis {
   private readonly ErrorReporter reporter;

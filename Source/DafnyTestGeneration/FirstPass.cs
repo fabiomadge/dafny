@@ -5,8 +5,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Microsoft.Dafny;
-using Type = Microsoft.Dafny.Type;
+using DafnyLang;
+using Type = DafnyLang.Type;
 
 namespace DafnyTestGeneration;
 

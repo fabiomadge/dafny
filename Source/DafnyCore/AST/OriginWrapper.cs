@@ -2,7 +2,7 @@
 using System;
 using System.Diagnostics.Contracts;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public abstract class OriginWrapper : IOrigin {
 
@@ -60,7 +60,7 @@ public abstract class OriginWrapper : IOrigin {
     return WrappedOrigin.CompareTo(other);
   }
 
-  public int CompareTo(Boogie.IToken other) {
+  public int CompareTo(Microsoft.Boogie.IToken other) {
     return WrappedOrigin.CompareTo(other);
   }
 }

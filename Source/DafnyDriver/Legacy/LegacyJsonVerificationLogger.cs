@@ -8,7 +8,7 @@ using DafnyCore.Verifier;
 using Microsoft.Boogie;
 using VC;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public class LegacyJsonVerificationLogger : IDisposable, IAsyncDisposable {
   private TextWriter tw = null!;
@@ -24,7 +24,7 @@ public class LegacyJsonVerificationLogger : IDisposable, IAsyncDisposable {
     tw = parameters.GetValueOrDefault("LogFileName") is { } filename ? new StreamWriter(filename) : outWriter.StatusWriter();
   }
 
-  class DummyProofObligationDescription : Boogie.ProofObligationDescription {
+  class DummyProofObligationDescription : Microsoft.Boogie.ProofObligationDescription {
     public DummyProofObligationDescription(string success) {
       SuccessDescription = success;
     }
@@ -44,7 +44,7 @@ public class LegacyJsonVerificationLogger : IDisposable, IAsyncDisposable {
     var mockNumber = 42;
     var mockAsserts = verificationRunResult.Asserts.Select(t => new AssertCmd(t.Tok, null, new DummyProofObligationDescription(t.Description)));
     var runResult = new VerificationRunResult(verificationRunResult.VCNum, mockNumber, verificationRunResult.StartTime, verificationRunResult.Outcome, verificationRunResult.RunTime, mockNumber, null!,
-      mockAsserts.ToList(), verificationRunResult.CoveredElements, verificationRunResult.ResourceCount, null, new List<Boogie.Declaration>());
+      mockAsserts.ToList(), verificationRunResult.CoveredElements, verificationRunResult.ResourceCount, null, new List<Microsoft.Boogie.Declaration>());
     return new VerificationTaskResult(null, runResult);
   }
 

@@ -5,11 +5,11 @@ using System.Reactive.Subjects;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Boogie;
-using Microsoft.Dafny.LanguageServer.Language;
+using DafnyLang.LanguageServer.Language;
 using Microsoft.Extensions.Logging;
 using VC;
 
-namespace Microsoft.Dafny.LanguageServer.IntegrationTest.Various;
+namespace DafnyLang.LanguageServer.IntegrationTest.Various;
 
 /// If any top-level declaration has an attribute `{:neverVerify}`,
 /// this verifier will return a task that only completes when cancelled
@@ -51,9 +51,9 @@ class SlowVerifier : IProgramVerifier {
 
     public IVerificationStatus CacheStatus => new Stale();
     public ManualSplit Split => original.Split;
-    public Boogie.IToken ScopeToken => original.ScopeToken;
+    public Microsoft.Boogie.IToken ScopeToken => original.ScopeToken;
     public string ScopeId => original.ScopeId;
-    public Boogie.IToken Token => original.Token;
+    public Microsoft.Boogie.IToken Token => original.Token;
 
     public IObservable<IVerificationStatus> TryRun() {
       return source;

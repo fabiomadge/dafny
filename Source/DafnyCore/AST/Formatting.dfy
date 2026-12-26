@@ -1,6 +1,6 @@
 /// To compile this program, execute Source/DafnyCore/DafnyGeneratedFromDafny.sh manually for now
 
-/// Microsoft.Dafny.Formatting.ReindentProgramFromFirstToken() takes
+/// DafnyLang.Formatting.ReindentProgramFromFirstToken() takes
 /// - A first token, from which an entire program is available
 /// - A IIndentationFormatter, that knows how to indent every token
 /// It then prints every token (proven) in order, reindenting its leading trivia and trailing trivia
@@ -8,7 +8,7 @@
 include "System.dfy"
 include "DafnyInterface.dfy"
 
-// Provided new Dafny code (trait Microsoft.Dafny.Formatting.IIndentationFormatter)
+// Provided new Dafny code (trait DafnyLang.Formatting.IIndentationFormatter)
 @Options("-functionSyntax:4")
 module {:extern "Microsoft"} Microsoft {
   module {:extern "Dafny"} Dafny {

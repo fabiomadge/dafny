@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Diagnostics.Contracts;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 class CheckLocalityVisitor : ResolverBottomUpVisitor {
   readonly ICodeContext codeContext;

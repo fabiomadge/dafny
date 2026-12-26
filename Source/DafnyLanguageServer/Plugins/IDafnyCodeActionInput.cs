@@ -1,9 +1,9 @@
 ﻿using System.Collections.Generic;
-using Microsoft.Dafny.LanguageServer.Workspace.Notifications;
+using DafnyLang.LanguageServer.Workspace.Notifications;
 using OmniSharp.Extensions.LanguageServer.Protocol;
 using OmniSharp.Extensions.LanguageServer.Protocol.Models;
 
-namespace Microsoft.Dafny.LanguageServer.Plugins;
+namespace DafnyLang.LanguageServer.Plugins;
 
 public interface IDafnyCodeActionInput {
   /// <summary>

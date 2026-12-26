@@ -10,7 +10,7 @@ using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using DafnyCore.Options;
 
-namespace Microsoft.Dafny.Compilers;
+namespace DafnyLang.Compilers;
 
 public class PythonBackend : ExecutableBackend {
 

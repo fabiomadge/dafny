@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 using DafnyServer;
 using Microsoft.Boogie;
 
-namespace Microsoft.Dafny {
+namespace DafnyLang {
   public class Server : IDisposable {
     private bool running;
     private readonly ExecutionEngine engine;

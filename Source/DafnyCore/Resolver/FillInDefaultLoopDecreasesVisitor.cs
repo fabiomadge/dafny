@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Diagnostics.Contracts;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 class FillInDefaultLoopDecreasesVisitor : ResolverBottomUpVisitor {
   readonly ICallable EnclosingMethod;
@@ -155,7 +155,7 @@ class FillInDefaultLoopDecreasesVisitor : ResolverBottomUpVisitor {
               Type = bin.E0.Type.NormalizeExpand()
             };
           } else if (bin.E0.Type.IsNumericBased(Type.NumericPersuasion.Real)) {
-            neutralValue = Expression.CreateRealLiteral(bin.Origin, BaseTypes.BigDec.FromInt(-1));
+            neutralValue = Expression.CreateRealLiteral(bin.Origin, Microsoft.BaseTypes.BigDec.FromInt(-1));
           }
         }
         if (guess != null) {

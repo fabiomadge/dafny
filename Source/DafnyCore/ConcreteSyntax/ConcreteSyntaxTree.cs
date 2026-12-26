@@ -6,7 +6,7 @@ using System.IO;
 using System.Linq;
 using JetBrains.Annotations;
 
-namespace Microsoft.Dafny {
+namespace DafnyLang {
   public enum BlockStyle {
     Nothing,
     Space,

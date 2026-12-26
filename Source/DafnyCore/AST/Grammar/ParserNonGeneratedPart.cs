@@ -5,9 +5,9 @@ using System.Linq;
 using System.CommandLine;
 using System.Diagnostics.Contracts;
 using System.Threading;
-using static Microsoft.Dafny.ParseErrors;
+using static DafnyLang.ParseErrors;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public partial class Parser {
 

@@ -11,7 +11,7 @@ using DafnyCore;
 using DafnyCore.Options;
 using Microsoft.Boogie;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public static class BoogieOptionBag {
   public static readonly Option<IEnumerable<string>> BoogieArguments = new("--boogie") {

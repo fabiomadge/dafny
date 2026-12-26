@@ -13,17 +13,17 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using Microsoft.Boogie;
-using static Microsoft.Dafny.Util;
+using static DafnyLang.Util;
 using Core;
 using DafnyCore.Verifier;
 using Microsoft.BaseTypes;
-using Microsoft.Dafny.Compilers;
-using Microsoft.Dafny.Triggers;
+using DafnyLang.Compilers;
+using DafnyLang.Triggers;
 using Action = System.Action;
-using PODesc = Microsoft.Dafny.ProofObligationDescription;
-using static Microsoft.Dafny.GenericErrors;
+using PODesc = DafnyLang.ProofObligationDescription;
+using static DafnyLang.GenericErrors;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public partial class BoogieGenerator {
 
@@ -945,9 +945,9 @@ public partial class BoogieGenerator {
     } else if (typ.IsNumericBased(Type.NumericPersuasion.Int)) {
       return Expression.CreateIntLiteral(tok, 0);
     } else if (typ.IsNumericBased(Type.NumericPersuasion.Real)) {
-      return Expression.CreateRealLiteral(tok, BaseTypes.BigDec.ZERO);
+      return Expression.CreateRealLiteral(tok, Microsoft.BaseTypes.BigDec.ZERO);
     } else if (typ.IsNumericBased(Type.NumericPersuasion.Float)) {
-      return new DecimalLiteralExpr(tok, BaseTypes.BigDec.ZERO) { Type = typ };
+      return new DecimalLiteralExpr(tok, Microsoft.BaseTypes.BigDec.ZERO) { Type = typ };
     } else if (typ.IsBigOrdinalType) {
       return Expression.CreateNatLiteral(tok, 0, Type.BigOrdinal);
     } else if (typ.IsBitVectorType) {
@@ -1212,7 +1212,7 @@ public partial class BoogieGenerator {
         // fp32 to real: use SMT-LIB fp.to_real (only defined for finite values)
         var isFinite = FunctionCall(tok, "fp32_is_finite", Bpl.Type.Bool, r);
         var finiteConversion = FunctionCall(tok, "fp32_to_real", Bpl.Type.Real, r);
-        var zero = Bpl.Expr.Literal(BaseTypes.BigDec.ZERO);
+        var zero = Bpl.Expr.Literal(Microsoft.BaseTypes.BigDec.ZERO);
         r = new NAryExpr(tok, new IfThenElse(tok), new List<Bpl.Expr> { isFinite, finiteConversion, zero });
       } else {
         Contract.Assert(false, $"No translation implemented from {fromType} to {toType}");
@@ -1233,7 +1233,7 @@ public partial class BoogieGenerator {
         // fp64 to real: use SMT-LIB fp.to_real (only defined for finite values)
         var isFinite = FunctionCall(tok, "fp64_is_finite", Bpl.Type.Bool, r);
         var finiteConversion = FunctionCall(tok, "fp64_to_real", Bpl.Type.Real, r);
-        var zero = Bpl.Expr.Literal(BaseTypes.BigDec.ZERO);
+        var zero = Bpl.Expr.Literal(Microsoft.BaseTypes.BigDec.ZERO);
         r = new NAryExpr(tok, new IfThenElse(tok), new List<Bpl.Expr> { isFinite, finiteConversion, zero });
       } else {
         Contract.Assert(false, $"No translation implemented from {fromType} to {toType}");
@@ -1247,7 +1247,7 @@ public partial class BoogieGenerator {
         if (fromWidth == toWidth) {
           // no conversion
         } else if (fromWidth < toWidth) {
-          var zeros = BplBvLiteralExpr(tok, BaseTypes.BigNum.ZERO, toWidth - fromWidth);
+          var zeros = BplBvLiteralExpr(tok, Microsoft.BaseTypes.BigNum.ZERO, toWidth - fromWidth);
           if (fromWidth == 0) {
             r = zeros;
           } else {
@@ -1258,7 +1258,7 @@ public partial class BoogieGenerator {
             r = Bpl.Expr.CoerceType(tok, concat, BplBvType(toWidth));
           }
         } else if (toWidth == 0) {
-          r = BplBvLiteralExpr(tok, BaseTypes.BigNum.ZERO, toWidth);
+          r = BplBvLiteralExpr(tok, Microsoft.BaseTypes.BigNum.ZERO, toWidth);
         } else {
           r = new Bpl.BvExtractExpr(tok, r, toWidth, 0);
         }
@@ -1349,7 +1349,7 @@ public partial class BoogieGenerator {
         // fp64 to real: use SMT-LIB fp.to_real (only defined for finite values)
         var isFinite = FunctionCall(tok, "fp64_is_finite", Bpl.Type.Bool, r);
         var finiteConversion = FunctionCall(tok, "fp64_to_real", Bpl.Type.Real, r);
-        var zero = Bpl.Expr.Literal(BaseTypes.BigDec.ZERO);
+        var zero = Bpl.Expr.Literal(Microsoft.BaseTypes.BigDec.ZERO);
         r = new NAryExpr(tok, new IfThenElse(tok), new List<Bpl.Expr> { isFinite, finiteConversion, zero });
       } else {
         Contract.Assert(false, $"No translation implemented from {fromType} to {toType}");
@@ -1388,7 +1388,7 @@ public partial class BoogieGenerator {
     if (RemoveLit(r) is Bpl.LiteralExpr) {
       Bpl.LiteralExpr e = (Bpl.LiteralExpr)RemoveLit(r);
       if (e.isBigNum) {
-        var toBound = BaseTypes.BigNum.FromBigInt(BigInteger.One << toWidth);  // 1 << toWidth
+        var toBound = Microsoft.BaseTypes.BigNum.FromBigInt(BigInteger.One << toWidth);  // 1 << toWidth
         if (e.asBigNum <= toBound) {
           return BplBvLiteralExpr(r.tok, e.asBigNum, toType.AsBitVectorType);
         }
@@ -1561,7 +1561,7 @@ public partial class BoogieGenerator {
 
     if (toTypeFamily.IsBitVectorType) {
       var toWidth = toTypeFamily.AsBitVectorType.Width;
-      var toBound = BaseTypes.BigNum.FromBigInt(BigInteger.One << toWidth);  // 1 << toWidth
+      var toBound = Microsoft.BaseTypes.BigNum.FromBigInt(BigInteger.One << toWidth);  // 1 << toWidth
       Bpl.Expr boundsCheck = null;
       var dafnyBound = new BinaryExpr(expr.Origin, BinaryExpr.Opcode.LeftShift, Expression.CreateIntLiteral(expr.Origin, 1), Expression.CreateIntLiteral(expr.Origin, toWidth));
       Expression dafnyBoundsCheck = null;
@@ -1651,7 +1651,7 @@ public partial class BoogieGenerator {
         if (toWidth < fromWidth) {
           // Check "expr < (1 << toWidth)" in type "fromType" (note that "1 << toWidth" is indeed a value in "fromType")
           PutSourceIntoLocal();
-          var toBound = BaseTypes.BigNum.FromBigInt(BigInteger.One << toWidth); // 1 << toWidth
+          var toBound = Microsoft.BaseTypes.BigNum.FromBigInt(BigInteger.One << toWidth); // 1 << toWidth
           var bound = BplBvLiteralExpr(tok, toBound, fromType.AsBitVectorType);
           var boundsCheck = FunctionCall(expr.Origin, "lt_bv" + fromWidth, Bpl.Type.Bool, o, bound);
           var dafnyBound = new BinaryExpr(expr.Origin, BinaryExpr.Opcode.LeftShift, Expression.CreateIntLiteral(expr.Origin, 1), Expression.CreateIntLiteral(expr.Origin, toWidth));
@@ -1662,7 +1662,7 @@ public partial class BoogieGenerator {
         PutSourceIntoLocal();
         var oi = FunctionCall(tok, "ORD#Offset", Bpl.Type.Int, o);
         int toWidth = 16;
-        var toBound = BaseTypes.BigNum.FromBigInt(BigInteger.One << toWidth); // 1 << toWidth
+        var toBound = Microsoft.BaseTypes.BigNum.FromBigInt(BigInteger.One << toWidth); // 1 << toWidth
         var bound = Bpl.Expr.Literal(toBound);
         var boundsCheck = Bpl.Expr.Lt(oi, bound);
         var dafnyBound = new BinaryExpr(expr.Origin, BinaryExpr.Opcode.LeftShift, Expression.CreateIntLiteral(expr.Origin, 1), Expression.CreateIntLiteral(expr.Origin, toWidth));
@@ -1704,10 +1704,10 @@ public partial class BoogieGenerator {
       if (fromType.IsNumericBased() || fromTypeFamily.IsBitVectorType) {
         be = ConvertExpression(expr.Origin, o, fromType, toType);
       } else if (fromType.IsCharType) {
-        be = ConvertExpression(expr.Origin, o, Dafny.Type.Int, toType);
+        be = ConvertExpression(expr.Origin, o, DafnyLang.Type.Int, toType);
       } else if (fromType.IsBigOrdinalType) {
         be = FunctionCall(expr.Origin, "ORD#Offset", Bpl.Type.Int, o);
-        be = ConvertExpression(expr.Origin, be, Dafny.Type.Int, toType);
+        be = ConvertExpression(expr.Origin, be, DafnyLang.Type.Int, toType);
       } else {
         be = ConvertExpression(expr.Origin, o, fromType, toTypeFamily);
       }

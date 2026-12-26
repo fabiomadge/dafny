@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks.Dataflow;
 
-namespace Microsoft.Dafny.LanguageServer.Language;
+namespace DafnyLang.LanguageServer.Language;
 
 public class TextReaderFromCharArrays : TextReader {
   private readonly IReadOnlyList<char[]> arrays;

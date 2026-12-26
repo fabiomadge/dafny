@@ -4,7 +4,7 @@ using System.CommandLine;
 using System.IO;
 using System.Linq;
 using DafnyCore.Generic;
-using Microsoft.Dafny;
+using DafnyLang;
 using Tomlyn;
 using Tomlyn.Serialization;
 

@@ -3,7 +3,7 @@ using System.Diagnostics.Contracts;
 using System.Linq;
 using OmniSharp.Extensions.LanguageServer.Protocol.Models;
 
-namespace Microsoft.Dafny;
+namespace DafnyLang;
 
 public abstract class NonglobalVariable : NodeWithOrigin, IVariable {
   public Name NameNode { get; }

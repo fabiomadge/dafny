@@ -9,9 +9,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Reactive;
-using static Microsoft.Dafny.RewriterErrors;
+using static DafnyLang.RewriterErrors;
 
-namespace Microsoft.Dafny {
+namespace DafnyLang {
 
   public class LocalLinter : IRewriter {
     internal override void PostResolveIntermediate(ModuleDefinition moduleDefinition) {
