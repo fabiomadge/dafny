@@ -1,0 +1,12 @@
+opaqueBlockWithoutBody.dfy(18,2): Error: assertion could not be proved
+opaqueBlockWithoutBody.dfy(45,2): Error: assertion could not be proved
+
+Dafny program verifier finished with 5 verified, 2 errors
+opaqueBlockWithoutBody.dfy(17,2): Error: opaque block without a body forbidden by the --enforce-determinism option
+opaqueBlockWithoutBody.dfy(26,2): Error: opaque block without a body forbidden by the --enforce-determinism option
+opaqueBlockWithoutBody.dfy(51,2): Error: opaque block without a body forbidden by the --enforce-determinism option
+opaqueBlockWithoutBody.dfy(59,2): Error: opaque block without a body forbidden by the --enforce-determinism option
+4 resolution/type errors detected in opaqueBlockWithoutBody.dfy
+
+Dafny program verifier did not attempt verification
+7

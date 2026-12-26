@@ -18,3 +18,25 @@ method M(c: C)
   assert c.x == 2 && c.y == 1;
   assert t == 5; // error: only the ensures clause is visible after the block
 }
+
+method N(c: C)
+  modifies c
+{
+  c.y := 1;
+  opaque modifies c`y
+  assert c.y == 1; // error: the block may have changed c.y
+}
+
+datatype T = A | B
+
+method O(t0: T, t1: T, c: C)
+  modifies c
+{
+  c.y := 1;
+  match t0 {
+    case A =>
+      opaque modifies (match t1 case A => {c} case B => {})
+    case B =>
+  }
+  assert c.y == 1; // error: the block may have changed c.y
+}

@@ -2185,17 +2185,24 @@ OpaqueBlock<out Statement s>
     List<FrameExpression/*!*/> modifies = new List<FrameExpression/*!*/>();
     Attributes modifiesAttributes = null;
     Token start;
+    var hasBody = false;
   .)
   "opaque" (. start = t; .)
   { ModifiesClause<ref modifies, ref modifiesAttributes, false, false>
   | EnsuresClause<ensures, false>
   }
-  "{"
-  { Stmt<body> }
-  "}"
-  (. 
-    s = new OpaqueBlock(new SourceOrigin(start, t), body, ensures, 
-      new Specification<FrameExpression>(modifies, modifiesAttributes), []);
+  [ IF(la.kind == _lbrace)  /* if the input continues like a block statement, take it to be the body of the opaque block */
+    "{"
+    { Stmt<body> }
+    "}"                      (. hasBody = true; .)
+  ]
+  (. if (!hasBody && ensures.Count != 0) {
+       SemErr(ErrorId.p_bodyless_opaque_block_with_ensures, start, "an opaque block with an ensures clause must have a body");
+     } else if (!hasBody && modifies.Count == 0) {
+       SemErr(ErrorId.p_bodyless_opaque_block_without_modifies, start, "an opaque block without a modifies clause must have a body");
+     }
+     s = new OpaqueBlock(new SourceOrigin(start, t), body, ensures,
+       new Specification<FrameExpression>(modifies, modifiesAttributes), [], null, hasBody);
   .)
   .
 
@@ -3797,7 +3804,7 @@ LiteralExpression<out Expression e>
   ( "false"                                    (. e = new LiteralExpr(t, false); .)
   | "true"                                     (. e = new LiteralExpr(t, true); .)
   | "null"                                     (. e = new LiteralExpr(t); .)
-  | IF(la.kind == _digits && scanner.Peek().kind == _dot) Dec<out d> (. e = new DecimalLiteralExpr(t, d); .)
+  | IF(IsDecimalLiteral()) Dec<out d>           (. e = new DecimalLiteralExpr(t, d); .)
   | Nat<out n>                                 (. e = new LiteralExpr(t, n); .)
   | Dec<out d>                                 (. e = new DecimalLiteralExpr(t, d); .)
   | charToken                                  (. string s = t.val.Substring(1, t.val.Length - 2);
