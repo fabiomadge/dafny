@@ -274,6 +274,7 @@ method {:isolate_assertions} SchorrWaite(root: Node, ghost S: set<Node>)
       assert {:focus} true;
       // just advance to next child
       t.childrenVisited := t.childrenVisited + 1;
+      assert forall j :: 0 <= j < t.childrenVisited ==> t.children[j] == null || t.children[j].marked;
 
     } else {
       assert {:focus} true;

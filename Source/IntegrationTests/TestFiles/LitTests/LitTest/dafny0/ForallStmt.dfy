@@ -130,7 +130,7 @@ method M5()
     assert Pred(34, 34);
 
   case true =>
-    forall x,y | 0 <= x < 100 && y == x+1 {
+    forall x,y {:trigger Pred(x, y)} | 0 <= x < 100 && y == x+1 {
       PowerLemma(x, y);
     }
     assert Pred(34, 35);
