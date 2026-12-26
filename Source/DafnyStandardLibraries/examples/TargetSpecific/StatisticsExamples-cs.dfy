@@ -123,7 +123,7 @@ module TestStatistics {
   }
 
   // Testcase for range with sorted sequence in descending order
-  method {:test}  {:rlimit 50000} Test_Range_Descending_Sequence() {
+  method {:test} {:isolate_assertions} {:rlimit 50000} Test_Range_Descending_Sequence() {
     AssertAndExpect(Range([9.0, 7.0, 5.0, 3.0]) == 6.0);
   }
 }
