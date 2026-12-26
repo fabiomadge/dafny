@@ -68,7 +68,8 @@ class TailRecursion {
     Contract.Requires(stmts != null);
     var status = TailRecursionStatus.CanBeFollowedByAnything;
     foreach (var s in stmts) {
-      if (!s.IsGhost) {
+      // An opaque block that compiles to nothing is skipped, like a ghost statement
+      if (!s.IsGhost && s is not OpaqueBlock { CompilesToNothing: true }) {
         if (s is ReturnStmt && ((ReturnStmt)s).HiddenUpdate == null) {
           return status;
         }

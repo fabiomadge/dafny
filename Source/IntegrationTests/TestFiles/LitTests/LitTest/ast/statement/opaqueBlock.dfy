@@ -250,3 +250,58 @@ class GranularModifies
     }
   }
 }
+
+method EmptyBody(w: Wrapper)
+  modifies w
+{
+  w.x := 2;
+  opaque
+    modifies w
+  {
+  }
+  assert w.x == 2; // error
+}
+
+method EmptyBodyInGhostIf(w: Wrapper, b: bool)
+  modifies w
+{
+  var x := w.x;
+  ghost var g := b;
+  if g {
+    opaque
+      modifies w
+    {
+    }
+    assert w.x == x;
+  }
+}
+
+datatype AB = A | B
+
+method EmptyBodyInMatch(w: Wrapper, ab: AB)
+  modifies w
+{
+  w.x := 2;
+  match ab {
+    case A =>
+      opaque
+        modifies w
+      {
+      }
+    case B =>
+  }
+  assert w.x == 2; // error
+}
+
+method EmptyBodyInLoop(w: Wrapper, n: nat)
+  modifies w
+{
+  w.x := 2;
+  for i := 0 to n {
+    opaque
+      modifies w
+    {
+    }
+  }
+  assert w.x == 2; // error
+}
