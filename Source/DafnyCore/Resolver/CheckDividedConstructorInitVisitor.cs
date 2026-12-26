@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics.Contracts;
 using Microsoft.Boogie;
 
-namespace Microsoft.Dafny;
+namespace Dafny;
 
 class CheckDividedConstructorInitVisitor : ResolverTopDownVisitor<int> {
   public CheckDividedConstructorInitVisitor(ErrorReporter reporter)

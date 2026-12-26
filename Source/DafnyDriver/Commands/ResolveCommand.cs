@@ -2,7 +2,7 @@ using System;
 using System.CommandLine;
 using DafnyDriver.Commands;
 
-namespace Microsoft.Dafny;
+namespace Dafny;
 
 static class ResolveCommand {
 

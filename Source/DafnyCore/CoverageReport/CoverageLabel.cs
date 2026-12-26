@@ -1,6 +1,6 @@
 #nullable disable
 
-namespace Microsoft.Dafny;
+namespace Dafny;
 
 public enum CoverageLabel {
   None,

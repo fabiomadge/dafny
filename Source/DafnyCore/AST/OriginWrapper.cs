@@ -2,7 +2,9 @@
 using System;
 using System.Diagnostics.Contracts;
 
-namespace Microsoft.Dafny;
+namespace Dafny;
+
+using Boogie = Microsoft.Boogie;
 
 public abstract class OriginWrapper : IOrigin {
 

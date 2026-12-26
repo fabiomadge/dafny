@@ -3,9 +3,9 @@ using System.Diagnostics.Contracts;
 using System.Linq;
 using JetBrains.Annotations;
 using Microsoft.Boogie;
-using static Microsoft.Dafny.ResolutionErrors;
+using static Dafny.ResolutionErrors;
 
-namespace Microsoft.Dafny;
+namespace Dafny;
 
 class GhostInterestVisitor {
   readonly ICodeContext codeContext;

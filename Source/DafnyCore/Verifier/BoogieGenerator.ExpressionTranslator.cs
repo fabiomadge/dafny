@@ -10,9 +10,10 @@ using DafnyRuntime::Dafny;
 using Microsoft.BaseTypes;
 using Microsoft.Boogie;
 using Bpl = Microsoft.Boogie;
-using static Microsoft.Dafny.Util;
+using static Dafny.Util;
 
-namespace Microsoft.Dafny {
+namespace Dafny {
+  using Boogie = Microsoft.Boogie;
   public partial class BoogieGenerator {
     public partial class ExpressionTranslator {
       private DafnyOptions options;
