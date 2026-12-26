@@ -51,7 +51,7 @@ jobs:
       - name: Build Dafny
         run: dotnet build Source/Dafny.slnx
       - name: Get Z3
-        run: make z3-mac
+        run: make z3-mac-arm
       - run: npm install bignumber.js
       - name: Test DafnyStandardLibraries
         run: make -C Source/DafnyStandardLibraries all
