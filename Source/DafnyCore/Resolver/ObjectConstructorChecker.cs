@@ -6,7 +6,7 @@
 //-----------------------------------------------------------------------------
 #nullable disable
 
-namespace Microsoft.Dafny;
+namespace Dafny;
 
 class ObjectConstructorChecker : ASTVisitor<IASTVisitorContext> {
   private readonly ErrorReporter reporter;

@@ -1,7 +1,7 @@
 #nullable disable
 using System.Diagnostics.Contracts;
 
-namespace Microsoft.Dafny;
+namespace Dafny;
 
 class ExtremeLemmaChecksVisitor : ResolverBottomUpVisitor {
   ExtremeLemma context;

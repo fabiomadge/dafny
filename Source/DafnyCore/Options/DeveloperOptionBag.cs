@@ -3,7 +3,7 @@ using System.CommandLine;
 using System.IO;
 using DafnyCore;
 
-namespace Microsoft.Dafny;
+namespace Dafny;
 
 public class DeveloperOptionBag {
 

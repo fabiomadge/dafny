@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace Microsoft.Dafny.LanguageServer.Language.Symbols {
+namespace Dafny.LanguageServer.Language.Symbols {
   /// <summary>
   /// A compilation unit represents the outermost scope/symbol of a document.
   /// </summary>
@@ -9,7 +9,7 @@ namespace Microsoft.Dafny.LanguageServer.Language.Symbols {
     public Uri EntryDocument { get; }
     public Dafny.Program Program { get; }
 
-    public bool IsPartOfEntryDocument(Boogie.IToken token) {
+    public bool IsPartOfEntryDocument(Microsoft.Boogie.IToken token) {
       // The token filename happens to be null if it's representing a default module or class.
       return token.filename == null || (token is IOrigin dafnyToken && dafnyToken.Uri == EntryDocument);
     }

@@ -2,7 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.CommandLine;
-using Microsoft.Dafny;
+using Dafny;
 using System.Linq;
 
 namespace DafnyCore.Options;
