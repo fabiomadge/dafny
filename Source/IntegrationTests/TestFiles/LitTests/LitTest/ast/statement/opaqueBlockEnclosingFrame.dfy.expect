@@ -1,0 +1,6 @@
+opaqueBlockEnclosingFrame.dfy(19,2): Error: assertion could not be proved
+opaqueBlockEnclosingFrame.dfy(90,2): Error: assertion could not be proved
+opaqueBlockEnclosingFrame.dfy(106,2): Error: assertion could not be proved
+opaqueBlockEnclosingFrame.dfy(118,2): Error: assertion could not be proved
+
+Dafny program verifier finished with 10 verified, 4 errors

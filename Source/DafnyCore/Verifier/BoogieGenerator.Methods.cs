@@ -710,6 +710,18 @@ namespace Microsoft.Dafny {
       }
     }
 
+    /// <summary>
+    /// Havocs the heap and assumes that, since the heap of beforeBlockExpressionTranslator, only locations in the
+    /// current modifies frame have changed, as a modify statement does for the frame it defines.
+    /// </summary>
+    public void ApplyEnclosingFrameEffect(INode node, ExpressionTranslator beforeBlockExpressionTranslator,
+      ExpressionTranslator etran, BoogieStmtListBuilder builder, bool isGhostContext) {
+      builder.Add(new Boogie.HavocCmd(node.Origin, [etran.HeapCastToIdentifierExpr]));
+      builder.Add(TrAssumeCmd(node.Origin, HeapSucc(beforeBlockExpressionTranslator.HeapExpr, etran.HeapExpr, isGhostContext)));
+      builder.Add(TrAssumeCmd(node.Origin, FrameConditionUsingDefinedFrame(node.Origin, beforeBlockExpressionTranslator,
+        etran, etran, etran.ModifiesFrame(node.Origin))));
+    }
+
     private StmtList TrMethodBody(MethodOrConstructor m, BoogieStmtListBuilder builder, Variables localVariables,
       ExpressionTranslator etran) {
       var inductionVars = ApplyInduction(m.Ins, m.Attributes);

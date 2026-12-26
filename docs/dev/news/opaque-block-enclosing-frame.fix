@@ -1,0 +1,1 @@
+An opaque block without a `modifies` clause has the frame of the enclosing context, as the reference manual says: the statements after it still know the values of the heap locations that the context cannot modify. Before, they knew nothing about the heap, which remains the case for a block whose body contains a `yield`.

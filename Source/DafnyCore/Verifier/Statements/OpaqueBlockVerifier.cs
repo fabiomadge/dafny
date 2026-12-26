@@ -44,7 +44,6 @@ public static class OpaqueBlockVerifier {
         etran.TrAttributes(ensure.Attributes, null)));
     }
 
-    BoogieGenerator.ExpressionTranslator beforeBlockExpressionTranslator;
     if (block.Modifies.Expressions.Any()) {
       var context = new OpaqueBlockContext(codeContext, block);
       if (context is IMethodCodeContext methodCodeContext) {
@@ -56,20 +55,26 @@ public static class OpaqueBlockVerifier {
             methodCodeContext.Modifies.Expressions
           ), null);
       }
-
-      var uniqueId = generator.CurrentIdGenerator.FreshId("$Heap_before_opaque");
-      var heapAtVariable = locals.GetOrAdd(new Boogie.LocalVariable(block.Origin,
-        new TypedIdent(block.Origin, uniqueId, generator.Predef.HeapType)));
-      builder.Add(Cmd.SimpleAssign(block.Origin, new Boogie.IdentifierExpr(block.Origin, heapAtVariable), etran.HeapExpr));
-
-      beforeBlockExpressionTranslator = etran.WithHeapVariable(uniqueId);
-    } else {
-      beforeBlockExpressionTranslator = etran;
     }
+
+    var uniqueId = generator.CurrentIdGenerator.FreshId("$Heap_before_opaque");
+    var heapAtVariable = locals.GetOrAdd(new Boogie.LocalVariable(block.Origin,
+      new TypedIdent(block.Origin, uniqueId, generator.Predef.HeapType)));
+    builder.Add(Cmd.SimpleAssign(block.Origin, new Boogie.IdentifierExpr(block.Origin, heapAtVariable), etran.HeapExpr));
+    var beforeBlockExpressionTranslator = etran.WithHeapVariable(uniqueId);
 
     generator.PathAsideBlock(block.Origin, blockBuilder, builder);
 
-    generator.ApplyModifiesEffect(block, beforeBlockExpressionTranslator, etran, builder, block.Modifies, true, block.IsGhost);
+    if (block.Modifies.Expressions.Any()) {
+      generator.ApplyModifiesEffect(block, beforeBlockExpressionTranslator, etran, builder, block.Modifies, true, block.IsGhost);
+    } else if (block.DescendantsAndSelf.OfType<YieldStmt>().Any()) {
+      // A yield lets the caller change the heap without a check against the enclosing frame,
+      // so nothing is known about the heap after the block
+      generator.ApplyModifiesEffect(block, etran, etran, builder, block.Modifies, true, block.IsGhost);
+    } else {
+      // The body was checked against the frame of the enclosing context, so only that frame may have changed
+      generator.ApplyEnclosingFrameEffect(block, beforeBlockExpressionTranslator, etran, builder, block.IsGhost);
+    }
     builder.Add(new HavocCmd(Token.NoToken, assignedVariables.Select(v => new BoogieIdentifierExpr(v.Origin, v.UniqueName)).ToList()));
 
     foreach (var ensure in totalEnsures) {
