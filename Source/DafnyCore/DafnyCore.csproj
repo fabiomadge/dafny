@@ -58,7 +58,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\DafnyRuntime\DafnyRuntime.csproj" />
+    <!-- DafnyRuntime's namespace, Dafny, is also Dafny's own. So that code in it sees System.Collections.Generic.ISet<T>
+         and System.Text.Rune, not the runtime's types of the same names, DafnyCore uses the runtime only through the
+         extern alias DafnyRuntime, and passes it on to the projects and packages that build on DafnyCore at run time only. -->
+    <ProjectReference Include="..\DafnyRuntime\DafnyRuntime.csproj" Aliases="DafnyRuntime" PrivateAssets="compile;contentfiles;analyzers;build" />
   </ItemGroup>
 
 </Project>
