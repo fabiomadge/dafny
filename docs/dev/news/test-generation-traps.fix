@@ -1,0 +1,1 @@
+`dafny generate-tests` no longer misses a block because the counterexample for it took a path that only reaches a block targeted earlier, and in `InlinedBlock` mode it no longer generates a separate test for every block that an earlier test already covers

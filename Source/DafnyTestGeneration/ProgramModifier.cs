@@ -58,10 +58,11 @@ namespace DafnyTestGeneration {
       }
       program.RemoveTopLevelDeclarations(declaration => declaration is Implementation or Procedure && Utils.DeclarationHasAttribute(declaration, "inline"));
       program = new RemoveChecks(options).VisitProgram(program);
+      program = Utils.DeepCloneResolvedProgram(program, options); // need to make sure the program is resolved and typed
       if (options.TestGenOptions.Mode is TestGenerationOptions.Modes.InlinedBlock) {
+        // Block IDs include Block.UniqueId in this mode, which the clone changes, so annotate the blocks that get trapped
         program = new AnnotationVisitor(options).VisitProgram(program);
       }
-      program = Utils.DeepCloneResolvedProgram(program, options); // need to make sure the program is resolved and typed
       TestEntries = program.Implementations
         .Where(implementation =>
           Utils.DeclarationHasAttribute(implementation, TestGenerationOptions.TestEntryAttribute) &&

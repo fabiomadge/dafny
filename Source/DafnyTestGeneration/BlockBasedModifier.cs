@@ -69,16 +69,26 @@ namespace DafnyTestGeneration {
           testEntryNames, $"{implementation.VerboseName.Split(" ")[0]} ({state})");
         if (record.IsCovered(modifications)) {
           foreach (var twinBlock in stateToBlocksMap[state]) {
-            twinBlock.Cmds.RemoveAt(twinBlock.Cmds.Count - 1);
+            RemoveTrap(twinBlock);
           }
           continue;
         }
         yield return record;
         foreach (var twinBlock in stateToBlocksMap[state]) {
-          twinBlock.Cmds.RemoveAt(twinBlock.Cmds.Count - 1);
+          RemoveTrap(twinBlock);
         }
       }
 
+    }
+
+    /// <summary>
+    /// Remove the trap (assert false) that VisitImplementation added to the block. Verifying the program passifies
+    /// the implementation in place the first time, which replaces the trap with a copy and may append commands after
+    /// it (the postconditions in the exit block, incarnation updates in the predecessors of a join), so the trap is
+    /// not necessarily the last command anymore.
+    /// </summary>
+    private static void RemoveTrap(Block block) {
+      block.Cmds.RemoveAt(block.Cmds.FindLastIndex(cmd => cmd is AssertCmd { Expr: LiteralExpr { IsFalse: true } }));
     }
 
     private IEnumerable<ProgramModification> VisitProgram(Program node) {
