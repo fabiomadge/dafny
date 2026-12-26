@@ -1216,7 +1216,7 @@ NoGhost - disable printing of functions, ghost methods, and proof
       if (e.Label != null) {
         wr.Write("{0}: ", e.Label.Name);
       }
-      PrintExpression(e.E, isRightmost);
+      PrintExpression(e.E, isRightmost, true);
     }
 
     // ----------------------------- PrintType -----------------------------

@@ -81,6 +81,10 @@ namespace Microsoft.Dafny {
           }
         } else if (stmt is OneBodyLoopStmt oneBodyLoopStmt) {
           oneBodyLoopStmt.ComputeBodySurrogate(Reporter);
+        } else if (stmt is OpaqueBlock { HasBody: false } opaqueBlock && opaqueBlock.Ensures.Count != 0) {
+          var frame = opaqueBlock.BodylessFrame(Reporter.Options).Comma(variable => variable.Name);
+          Reporter.Warning(MessageSource.Resolver, ErrorRegistry.NoneId, opaqueBlock.Origin,
+            $"this opaque block has no body{(frame.Length == 0 ? "" : " (frame: " + frame + ")")}");
         }
 
         return base.VisitOneStatement(stmt, context);

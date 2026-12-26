@@ -1,0 +1,52 @@
+opaqueBlockWithoutBodyEnsures.dfy(15,2): Warning: this opaque block has no body (frame: r)
+opaqueBlockWithoutBodyEnsures.dfy(25,2): Warning: this opaque block has no body (frame: r)
+opaqueBlockWithoutBodyEnsures.dfy(37,2): Warning: this opaque block has no body (frame: r)
+opaqueBlockWithoutBodyEnsures.dfy(46,2): Warning: this opaque block has no body (frame: r)
+opaqueBlockWithoutBodyEnsures.dfy(53,2): Warning: this opaque block has no body (frame: r)
+opaqueBlockWithoutBodyEnsures.dfy(60,2): Warning: this opaque block has no body (frame: r)
+opaqueBlockWithoutBodyEnsures.dfy(67,2): Warning: this opaque block has no body (frame: o)
+opaqueBlockWithoutBodyEnsures.dfy(72,2): Warning: this opaque block has no body (frame: o)
+opaqueBlockWithoutBodyEnsures.dfy(101,2): Warning: this opaque block has no body (frame: r)
+opaqueBlockWithoutBodyEnsures.dfy(110,2): Warning: this opaque block has no body (frame: r)
+opaqueBlockWithoutBodyEnsures.dfy(121,4): Warning: this opaque block has no body (frame: r)
+opaqueBlockWithoutBodyEnsures.dfy(91,4): Warning: this opaque block has no body
+
+Dafny program verifier did not attempt verification
+opaqueBlockWithoutBodyEnsures.dfy(15,2): Warning: this opaque block has no body (frame: r)
+opaqueBlockWithoutBodyEnsures.dfy(25,2): Warning: this opaque block has no body (frame: r)
+opaqueBlockWithoutBodyEnsures.dfy(37,2): Warning: this opaque block has no body (frame: r)
+opaqueBlockWithoutBodyEnsures.dfy(46,2): Warning: this opaque block has no body (frame: r)
+opaqueBlockWithoutBodyEnsures.dfy(53,2): Warning: this opaque block has no body (frame: r)
+opaqueBlockWithoutBodyEnsures.dfy(60,2): Warning: this opaque block has no body (frame: r)
+opaqueBlockWithoutBodyEnsures.dfy(67,2): Warning: this opaque block has no body (frame: o)
+opaqueBlockWithoutBodyEnsures.dfy(72,2): Warning: this opaque block has no body (frame: o)
+opaqueBlockWithoutBodyEnsures.dfy(101,2): Warning: this opaque block has no body (frame: r)
+opaqueBlockWithoutBodyEnsures.dfy(110,2): Warning: this opaque block has no body (frame: r)
+opaqueBlockWithoutBodyEnsures.dfy(121,4): Warning: this opaque block has no body (frame: r)
+opaqueBlockWithoutBodyEnsures.dfy(91,4): Warning: this opaque block has no body
+opaqueBlockWithoutBodyEnsures.dfy(29,2): Error: assertion could not be proved
+opaqueBlockWithoutBodyEnsures.dfy(49,2): Error: assertion could not be proved
+opaqueBlockWithoutBodyEnsures.dfy(54,16): Error: variable 'r', which is subject to definite-assignment rules, could not be proved to be initialized here
+opaqueBlockWithoutBodyEnsures.dfy(74,2): Error: assertion could not be proved
+opaqueBlockWithoutBodyEnsures.dfy(94,4): Error: assertion could not be proved
+
+Dafny program verifier finished with 10 verified, 5 errors
+opaqueBlockWithoutBodyEnsures.dfy.tmp.dfy(6,2): Warning: this opaque block has no body (frame: r)
+opaqueBlockWithoutBodyEnsures.dfy.tmp.dfy(17,2): Warning: this opaque block has no body (frame: r)
+opaqueBlockWithoutBodyEnsures.dfy.tmp.dfy(29,2): Warning: this opaque block has no body (frame: r)
+opaqueBlockWithoutBodyEnsures.dfy.tmp.dfy(39,2): Warning: this opaque block has no body (frame: r)
+opaqueBlockWithoutBodyEnsures.dfy.tmp.dfy(47,2): Warning: this opaque block has no body (frame: r)
+opaqueBlockWithoutBodyEnsures.dfy.tmp.dfy(54,2): Warning: this opaque block has no body (frame: r)
+opaqueBlockWithoutBodyEnsures.dfy.tmp.dfy(61,2): Warning: this opaque block has no body (frame: o)
+opaqueBlockWithoutBodyEnsures.dfy.tmp.dfy(67,2): Warning: this opaque block has no body (frame: o)
+opaqueBlockWithoutBodyEnsures.dfy.tmp.dfy(85,2): Warning: this opaque block has no body (frame: r)
+opaqueBlockWithoutBodyEnsures.dfy.tmp.dfy(93,2): Warning: this opaque block has no body (frame: r)
+opaqueBlockWithoutBodyEnsures.dfy.tmp.dfy(103,4): Warning: this opaque block has no body (frame: r)
+opaqueBlockWithoutBodyEnsures.dfy.tmp.dfy(119,4): Warning: this opaque block has no body
+opaqueBlockWithoutBodyEnsures.dfy.tmp.dfy(21,2): Error: assertion could not be proved
+opaqueBlockWithoutBodyEnsures.dfy.tmp.dfy(42,2): Error: assertion could not be proved
+opaqueBlockWithoutBodyEnsures.dfy.tmp.dfy(48,16): Error: variable 'r', which is subject to definite-assignment rules, could not be proved to be initialized here
+opaqueBlockWithoutBodyEnsures.dfy.tmp.dfy(69,2): Error: assertion could not be proved
+opaqueBlockWithoutBodyEnsures.dfy.tmp.dfy(122,4): Error: assertion could not be proved
+
+Dafny program verifier finished with 10 verified, 5 errors

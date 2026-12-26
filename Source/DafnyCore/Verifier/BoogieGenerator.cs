@@ -4357,6 +4357,21 @@ namespace Microsoft.Dafny {
       return "this." + field.Name;
     }
 
+    /// <summary>
+    /// Returns the stand-ins (see SurrogateName) of the fields of "this" that "expressions" mention. There are none
+    /// after "new;", where the fields are in the heap.
+    /// </summary>
+    public IEnumerable<Bpl.IdentifierExpr> MentionedFieldSurrogates(IEnumerable<Expression> expressions) {
+      if (!inBodyInitContext) {
+        return [];
+      }
+      return expressions.SelectMany(expression => expression.DescendantsAndSelf).OfType<MemberSelectExpr>()
+        .Where(select => select.Member is Field { IsStatic: false, IsInstanceIndependentConstant: false } &&
+                         Expression.AsThis(select.Obj) != null)
+        .Select(select => (Field)select.Member).DistinctBy(SurrogateName)
+        .Select(field => new Bpl.IdentifierExpr(field.Origin, SurrogateName(field), TrType(field.Type)));
+    }
+
     // Surrounds the given subrange-check expression with necessary context (e.g. quantifier bounds)
     public delegate Expression SubrangeCheckContext(Expression check);
 

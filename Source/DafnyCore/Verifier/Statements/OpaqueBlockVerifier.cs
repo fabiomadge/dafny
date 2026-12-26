@@ -19,15 +19,16 @@ public static class OpaqueBlockVerifier {
     generator.TrStmtList(block.Body, blockBuilder, locals, bodyTranslator, block.EntireRange);
     generator.DefiniteAssignmentTrackers = prevDefiniteAssignmentTrackers;
 
-    var assignedVariables = block.DescendantsAndSelf.
-      SelectMany(s => s.GetAssignedLocals()).Select(ie => ie.Var)
-      .ToHashSet();
+    var assignedVariables = block.HasBody
+      ? block.DescendantsAndSelf.SelectMany(s => s.GetAssignedLocals()).Select(ie => ie.Var).ToHashSet()
+      : block.BodylessFrame(builder.Options).ToHashSet();
     List<AttributedExpression> totalEnsures = [];
 
+    // Without a body, nothing assigns a variable, so only an explicit assigned(x) in an ensures clause says it is
     var variablesUsedInEnsures = block.Ensures.SelectMany(ae => ae.E.DescendantsAndSelf).
       OfType<DafnyIdentifierExpr>().DistinctBy(ie => ie.Var);
     var implicitAssignedIdentifiers =
-      variablesUsedInEnsures.Where(v => assignedVariables.Contains(v.Var) && generator.DefiniteAssignmentTrackers.ContainsKey(v.Var.UniqueName));
+      variablesUsedInEnsures.Where(v => block.HasBody && assignedVariables.Contains(v.Var) && generator.DefiniteAssignmentTrackers.ContainsKey(v.Var.UniqueName));
     foreach (var v in implicitAssignedIdentifiers) {
       var expression = new AttributedExpression(Expression.CreateAssigned(v.Origin, v));
       totalEnsures.Add(expression);
@@ -38,10 +39,13 @@ public static class OpaqueBlockVerifier {
 
     foreach (var ensure in block.Ensures) {
       totalEnsures.Add(ensure);
-      blockBuilder.Add(generator.Assert(
-        ensure.Origin, etran.TrExpr(ensure.E),
-        new OpaqueEnsuresDescription(), builder.Context,
-        etran.TrAttributes(ensure.Attributes, null)));
+      // Without a body, the ensures clauses are assumed after the block, not checked
+      if (block.HasBody) {
+        blockBuilder.Add(generator.Assert(
+          ensure.Origin, etran.TrExpr(ensure.E),
+          new OpaqueEnsuresDescription(), builder.Context,
+          etran.TrAttributes(ensure.Attributes, null)));
+      }
     }
 
     BoogieGenerator.ExpressionTranslator beforeBlockExpressionTranslator;
@@ -70,7 +74,12 @@ public static class OpaqueBlockVerifier {
     generator.PathAsideBlock(block.Origin, blockBuilder, builder);
 
     generator.ApplyModifiesEffect(block, beforeBlockExpressionTranslator, etran, builder, block.Modifies, true, block.IsGhost);
-    builder.Add(new HavocCmd(Token.NoToken, assignedVariables.Select(v => new BoogieIdentifierExpr(v.Origin, v.UniqueName)).ToList()));
+    var havocTargets = assignedVariables.Select(v => new BoogieIdentifierExpr(v.Origin, v.UniqueName)).ToList();
+    if (!block.HasBody) {
+      // Before new;, the fields of this are local stand-ins, which the ensures clauses may describe
+      havocTargets.AddRange(generator.MentionedFieldSurrogates(block.Ensures.Select(ensure => ensure.E)));
+    }
+    builder.Add(new HavocCmd(Token.NoToken, havocTargets));
 
     foreach (var ensure in totalEnsures) {
       generator.CheckWellformedAndAssume(ensure.E, new WFOptions(null, false),

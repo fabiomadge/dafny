@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Microsoft.Dafny.Auditor;
 
 namespace Microsoft.Dafny;
 
@@ -12,7 +13,8 @@ public class OpaqueBlock : BlockStmt, ICanResolveNewAndOld, ICloneable<OpaqueBlo
   public Specification<FrameExpression> Modifies;
 
   /// <summary>
-  /// False if the block was written without a body.
+  /// False for an opaque block written without a body. Without an ensures clause such a block compiles to nothing;
+  /// with one, its ensures clauses are assumed, and it cannot be compiled.
   /// </summary>
   public bool HasBody { get; }
 
@@ -82,6 +84,25 @@ public class OpaqueBlock : BlockStmt, ICanResolveNewAndOld, ICloneable<OpaqueBlo
   /// True if the block compiles to nothing, because its statements are all ghost or it has none
   /// </summary>
   public bool CompilesToNothing => Body.All(s => s.IsGhost);
+
+  /// <summary>
+  /// The local variables that a block without a body may change: the mutable variables that its ensures clauses
+  /// mention, as for a loop without a body.
+  /// </summary>
+  public List<IVariable> BodylessFrame(DafnyOptions options) {
+    var freeVariables = new HashSet<IVariable>();
+    var usesHeap = false;
+    foreach (var ensure in Ensures) {
+      FreeVariablesUtil.ComputeFreeVariables(options, ensure.E, freeVariables, ref usesHeap);
+    }
+    return freeVariables.Where(variable => variable.IsMutable).ToList();
+  }
+
+  public override IEnumerable<Assumption> Assumptions(Declaration decl) {
+    if (!HasBody && Ensures.Count != 0) {
+      yield return new Assumption(decl, Origin, AssumptionDescription.OpaqueBlockWithoutBody);
+    }
+  }
 
   public new OpaqueBlock Clone(Cloner cloner) {
     return new OpaqueBlock(cloner, this);
