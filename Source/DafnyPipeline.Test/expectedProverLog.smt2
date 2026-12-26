@@ -12,6 +12,7 @@
 (set-option :model.v2 true)
 (set-option :pp.bv_literals false)
 (set-option :smt.arith.solver 2)
+(set-option :smt.arith.nl true)
 ; done setting options
 
 
@@ -207,6 +208,7 @@
 (set-option :model.v2 true)
 (set-option :pp.bv_literals false)
 (set-option :smt.arith.solver 2)
+(set-option :smt.arith.nl true)
 (assert (not
  (=> (= (ControlFlow 0 0) 6) (let (($generated@@154  (=> (and (= $generated@@143 ($generated@@99 $generated@@30 $generated@@144 $generated@@1 false)) (=> $generated@@145 (and ($generated@@27 $generated@@28 $generated@@146 $generated@@34) ($generated@@33 $generated@@28 $generated@@146 $generated@@34 $generated@@144)))) (=> (and (and (or (not (= $generated@@147 $generated@@30)) (not true)) (and ($generated@@27 $generated@@28 $generated@@147 $generated@@34) ($generated@@33 $generated@@28 $generated@@147 $generated@@34 $generated@@144))) (and ($generated@@79 $generated@@148) ($generated@@149 $generated@@148))) (=> (and (and (and (or (not (= $generated@@150 $generated@@30)) (not true)) (and ($generated@@27 $generated@@28 $generated@@150 $generated@@34) ($generated@@33 $generated@@28 $generated@@150 $generated@@34 $generated@@148))) (not ($generated@@13 ($generated@@40 $generated@@9 ($generated@@41 $generated@@42 $generated@@43 ($generated@@41 $generated@@28 ($generated@@44 $generated@@42 $generated@@43) $generated@@144 $generated@@150) $generated@@1))))) (and (forall (($generated@@155 T@U) ) (!  (=> (and (or (not (= $generated@@155 $generated@@30)) (not true)) ($generated@@13 ($generated@@40 $generated@@9 ($generated@@41 $generated@@42 $generated@@43 ($generated@@41 $generated@@28 ($generated@@44 $generated@@42 $generated@@43) $generated@@144 $generated@@155) $generated@@1)))) (= ($generated@@41 $generated@@28 ($generated@@44 $generated@@42 $generated@@43) $generated@@148 $generated@@155) ($generated@@41 $generated@@28 ($generated@@44 $generated@@42 $generated@@43) $generated@@144 $generated@@155)))
  :pattern ( ($generated@@41 $generated@@28 ($generated@@44 $generated@@42 $generated@@43) $generated@@148 $generated@@155))
@@ -240,6 +242,7 @@ $generated@@156)))
 (set-option :model.v2 true)
 (set-option :pp.bv_literals false)
 (set-option :smt.arith.solver 2)
+(set-option :smt.arith.nl true)
 ; done setting options
 
 
@@ -500,6 +503,7 @@ $generated@@156)))
 (set-option :model.v2 true)
 (set-option :pp.bv_literals false)
 (set-option :smt.arith.solver 2)
+(set-option :smt.arith.nl true)
 (assert (not
  (=> (= (ControlFlow 0 0) 14) (let (($generated@@188  (=> (and (or (and (= $generated@@182 $generated@@182) (= $generated@@183 $generated@@183)) ($generated@@120 $generated@@184 $generated@@182 $generated@@183)) (= (ControlFlow 0 7) (- 0 6))) (= ($generated@@119 $generated@@184 $generated@@182 $generated@@183) ($generated@@22 ($generated@@68 $generated@@17 ($generated@@69 $generated@@70 $generated@@71 ($generated@@69 $generated@@51 ($generated@@72 $generated@@70 $generated@@71) $generated@@184 ($generated@@68 $generated@@51 ($generated@@69 $generated@@70 $generated@@71 ($generated@@69 $generated@@51 ($generated@@72 $generated@@70 $generated@@71) $generated@@184 $generated@@183) $generated@@64))) $generated@@67)))))))
 (let (($generated@@189  (and (=> (= (ControlFlow 0 8) (- 0 9)) ($generated@@50 $generated@@17 ($generated@@21 ($generated@@97 3)) $generated@@42)) (=> ($generated@@50 $generated@@17 ($generated@@21 ($generated@@97 3)) $generated@@42) (=> (= ($generated@@119 $generated@@184 $generated@@182 $generated@@183) ($generated@@97 3)) (=> (and ($generated@@50 $generated@@17 ($generated@@21 ($generated@@119 $generated@@184 $generated@@182 $generated@@183)) $generated@@42) (= (ControlFlow 0 8) 7)) $generated@@188))))))
@@ -534,6 +538,7 @@ $generated@@192))))))
 (set-option :model.v2 true)
 (set-option :pp.bv_literals false)
 (set-option :smt.arith.solver 2)
+(set-option :smt.arith.nl true)
 ; done setting options
 
 
@@ -1040,6 +1045,7 @@ $generated@@192))))))
 (set-option :model.v2 true)
 (set-option :pp.bv_literals false)
 (set-option :smt.arith.solver 2)
+(set-option :smt.arith.nl true)
 (assert (not
  (=> (= (ControlFlow 0 0) 9) (let (($generated@@447 true))
 (let (($generated@@448 true))
@@ -1076,6 +1082,7 @@ $generated@@455))))))))
 (set-option :model.v2 true)
 (set-option :pp.bv_literals false)
 (set-option :smt.arith.solver 2)
+(set-option :smt.arith.nl true)
 ; done setting options
 
 
@@ -1396,6 +1403,7 @@ $generated@@455))))))))
 (set-option :model.v2 true)
 (set-option :pp.bv_literals false)
 (set-option :smt.arith.solver 2)
+(set-option :smt.arith.nl true)
 (assert (not
  (=> (= (ControlFlow 0 0) 9) (let (($generated@@270  (=> (forall (($generated@@271 T@U) ) (!  (=> ($generated@@34 $generated@@271 $generated@@261) (and ($generated@@35 $generated@@264) (=> ($generated@@15 ($generated@@31 $generated@@32 $generated@@11 ($generated@@33 $generated@@264) $generated@@271)) (and ($generated@@35 $generated@@264) true))))
  :pattern ( ($generated@@28 $generated@@261 $generated@@262 $generated@@263 ($generated@@30 $generated@@264) $generated@@271))
@@ -1438,6 +1446,7 @@ $generated@@282)))))))))
 (set-option :model.v2 true)
 (set-option :pp.bv_literals false)
 (set-option :smt.arith.solver 2)
+(set-option :smt.arith.nl true)
 ; done setting options
 
 
@@ -1916,6 +1925,7 @@ $generated@@282)))))))))
 (set-option :model.v2 true)
 (set-option :pp.bv_literals false)
 (set-option :smt.arith.solver 2)
+(set-option :smt.arith.nl true)
 (assert (not
  (=> (= (ControlFlow 0 0) 14) (let (($generated@@434 true))
 (let (($generated@@435  (=> (and (= ($generated@@151 $generated@@109 $generated@@117) $generated@@117) (= (ControlFlow 0 8) (- 0 7))) false)))

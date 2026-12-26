@@ -1779,6 +1779,10 @@ namespace Microsoft.Dafny {
       if (options.IsUsingZ3()) {
         if (DisableNonLinearArithmetic) {
           AddSmtOptionAttribute(impl, "smt.arith.nl", "false");
+        } else if (!options.ProverOptions.Any(option => option.StartsWith("O:smt.arith.nl="))) {
+          // Boogie reuses a solver process for the next implementation, and Z3 keeps options across (reset), so
+          // without this an implementation would inherit smt.arith.nl=false from one verified before it
+          AddSmtOptionAttribute(impl, "smt.arith.nl", "true");
         }
 
         AddSmtOptionAttribute(impl, "smt.arith.solver", ArithmeticSolver.ToString());
