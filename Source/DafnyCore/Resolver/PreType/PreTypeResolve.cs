@@ -941,8 +941,12 @@ namespace Microsoft.Dafny {
           nd.Var.PreType = nd.BasePreType;
         }
         var onProxyAction = () => {
-          resolver.ReportError(ResolutionErrors.ErrorId.r_newtype_base_undetermined, nd.Origin,
-            $"base type of {nd.WhatKindAndName} is not fully determined; add an explicit type for bound variable '{nd.Var.Name}'");
+          // without a bound variable, the base type is a named type, whose declaration gets the error if its type is
+          // not determined, as in the legacy resolver
+          if (nd.Var != null) {
+            resolver.ReportError(ResolutionErrors.ErrorId.r_newtype_base_undetermined, nd.Origin,
+              $"base type of {nd.WhatKindAndName} is not fully determined; add an explicit type for bound variable '{nd.Var.Name}'");
+          }
         };
         if (resolver.Options.Get(CommonOptionBag.GeneralNewtypes)) {
           AddConfirmation(PreTypeConstraints.CommonConfirmationBag.IsNewtypeBaseTypeGeneral, nd.BasePreType, nd.Origin,

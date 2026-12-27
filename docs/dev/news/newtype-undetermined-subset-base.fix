@@ -1,0 +1,1 @@
+A newtype such as `newtype T = S`, where the base type of the subset type `S` is not determined, as in `type S = x | true`, no longer crashes the resolver, which reports the error for `S`
