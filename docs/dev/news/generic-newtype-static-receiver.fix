@@ -1,0 +1,1 @@
+A static member of a newtype with a type parameter, used without a type argument that can be inferred, as in `N.c` for `newtype N<X> = X { static const c := 0 }`, is reported as underspecified instead of crashing the resolver
