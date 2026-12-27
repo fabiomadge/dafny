@@ -1,0 +1,1 @@
+A `match` case that names a constant with a declared type, such as `C` in `case C =>` with `const C: int := 5`, no longer crashes the resolver when the constant is declared after the `match`
