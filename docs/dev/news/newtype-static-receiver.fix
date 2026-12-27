@@ -1,0 +1,1 @@
+A static member of a newtype based on a bitvector type, as `B.c` for `newtype B = x: bv8 | true { static const c := 0 }`, no longer crashes the resolver, nor does one of a newtype with a type parameter whose type argument cannot be inferred, which is reported as underspecified
