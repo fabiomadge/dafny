@@ -1,0 +1,1 @@
+Dafny's NuGet libraries bring in DafnyRuntime at run time only, so plugins and other code that use its types, such as `ISequence<T>`, must reference DafnyRuntime themselves.
