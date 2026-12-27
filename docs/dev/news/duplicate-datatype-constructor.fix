@@ -1,0 +1,1 @@
+A datatype with two constructors of the same name, as in `datatype Dt = A | B(x: int) | B(y: int)`, or with a constructor whose name ends with `?`, no longer crashes the resolver, in its declaration or in a datatype update, and a datatype update such as `d.(y := 3)` leaves such a constructor out instead of reporting spurious errors
