@@ -1,0 +1,8 @@
+approximate-field-location.dfy(15,17): Error: ~ prefix can only be applied to numeric literals, not to variables or expressions
+approximate-field-location.dfy(16,17): Error: ~ prefix can only be applied to numeric literals, not to variables or expressions
+approximate-field-location.dfy(10,19): Error: ~ prefix can only be applied to numeric literals, not to variables or expressions
+3 resolution/type errors detected in approximate-field-location.dfy
+approximate-field-location.dfy(15,17): Error: ~ prefix can only be applied to numeric literals, not to variables or expressions
+approximate-field-location.dfy(16,17): Error: ~ prefix can only be applied to numeric literals, not to variables or expressions
+approximate-field-location.dfy(10,19): Error: ~ prefix can only be applied to numeric literals, not to variables or expressions
+3 resolution/type errors detected in approximate-field-location.dfy
