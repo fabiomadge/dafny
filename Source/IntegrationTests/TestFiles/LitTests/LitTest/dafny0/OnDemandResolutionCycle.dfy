@@ -34,3 +34,12 @@ type J = x | FJ(x, 0) == 0
 
 type K = x | FK(x, 0) == 0 // error: cycle
 function FK(a: K, b: int): int { 0 }
+
+greatest predicate PL(a: L, b: int) { true } // error: cycle
+type L = x | PL#[3](x, 0)
+
+// the signature of a prefix predicate is resolved on demand, with that of its extreme predicate
+type M = x | CM.PM#[3](x)
+ghost const n := CN.PN#[3](5)
+class CM { static greatest predicate PM(a: int) { true } }
+class CN { static least predicate PN(a: int) { true } }

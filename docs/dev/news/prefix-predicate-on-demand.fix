@@ -1,0 +1,1 @@
+A prefix predicate, such as `C.P#[3](x)` for `static greatest predicate P` in a class `C`, no longer crashes the resolver when it is used in a declaration resolved before `C`, such as the constraint of a subset type declared earlier, and a cycle through it, as in `greatest predicate P(a: S)` with `type S = x | P#[3](x)`, is reported as a cyclic dependency
