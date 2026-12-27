@@ -1,0 +1,1 @@
+Projects and packages that build on DafnyCore no longer compile against DafnyRuntime: they still get it at run time, but if their code uses its types, such as `ISequence<T>`, they must reference DafnyRuntime themselves.

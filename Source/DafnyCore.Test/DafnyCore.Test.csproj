@@ -16,6 +16,8 @@
 
     <ItemGroup>
       <ProjectReference Include="..\DafnyCore\DafnyCore.csproj" />
+      <!-- For the C# generated from DafnyCore's Dafny tests; see DafnyCore.csproj. -->
+      <ProjectReference Include="..\DafnyRuntime\DafnyRuntime.csproj" Aliases="DafnyRuntime" PrivateAssets="compile;contentfiles;analyzers;build" />
     </ItemGroup>
 
     <ItemGroup>
