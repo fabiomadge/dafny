@@ -1,0 +1,1 @@
+A newtype without a bound variable whose base type is not determined, as `newtype T = S` with `type S = x | true`, is reported instead of crashing the resolver
