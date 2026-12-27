@@ -2407,6 +2407,12 @@ namespace Microsoft.Dafny {
       List<DatatypeCtor> candidateResultCtors, Dictionary<string, Tuple<BoundVar, IdentifierExpr, Expression>> rhsBindings,
       ResolutionContext resolutionContext) {
 
+      // a constructor whose name is a duplicate or ends with '?' has no query field, and its name may not denote it, so the
+      // desugaring leaves it out; registration reported the error. Only then is the list copied: the caller shares it as
+      // legalSourceConstructors, whose order the Reverse below sets.
+      if (candidateResultCtors.Exists(ctor => ctor.QueryField == null)) {
+        candidateResultCtors = candidateResultCtors.Where(ctor => ctor.QueryField != null).ToList();
+      }
       if (candidateResultCtors.Count == 0) {
         return root;
       }
