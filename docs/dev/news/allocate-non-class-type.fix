@@ -1,0 +1,1 @@
+`new` applied to a built-in type with an argument list, as in `new int()`, is reported as an error instead of crashing the resolver
