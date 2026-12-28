@@ -1,0 +1,1 @@
+No longer crash on a newtype without a bound variable whose base type is not determined, such as `newtype T = S` with `type S = x | true`, which is now reported as an error.
