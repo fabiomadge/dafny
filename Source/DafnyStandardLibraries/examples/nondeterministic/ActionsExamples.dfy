@@ -475,6 +475,7 @@ module ActionsExamples {
       var next := e.Next();
       assert e.Outputs() == oldOutputs + [next];
       ProducedComposition(oldOutputs, [next]);
+      e.ProducesSet(e.history);
 
       if next.None? {
         assert Seq.Last(e.Outputs()) == None;
@@ -483,8 +484,6 @@ module ActionsExamples {
         break;
       }
       var x := next.value;
-
-      e.ProducesSet(e.history);
 
       assert e.Produced() == oldProduced + [x];
       Seq.LemmaNoDuplicatesDecomposition(oldProduced, [x]);
