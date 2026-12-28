@@ -110,6 +110,7 @@ module ActionsExamples {
     }
   }
 
+  @IsolateAssertions
   method {:test} FibonacciExample() {
     var iproducer := new FibonacciProducer();
     var iproducerTotalProof := new DefaultTotalActionProof(iproducer);
@@ -253,6 +254,7 @@ module ActionsExamples {
     }
   }
 
+  @IsolateAssertions
   method {:test} SetIProducerExample() {
     var s: set<nat> := {1, 2, 3, 4, 5};
     var copy: set<nat> := {};
