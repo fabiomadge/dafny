@@ -16,10 +16,11 @@ name: Nightly test and release workflow
 
 on:
   schedule:
-    # Chosen to be hopefully outside of business hours for most contributors'
-    # time zones, and not on the hour to avoid heavy scheduled-job times:
+    # The hours with the least pull request CI, which shares the organization's limit of
+    # 5 concurrent macOS jobs with the 10 macOS jobs here, and not on the hour to avoid heavy
+    # scheduled-job times:
     # https://docs.github.com/en/actions/using-workflows/events-that-trigger-workflows#schedule
-    - cron: "30 14 * * *"
+    - cron: "30 6 * * *"
   workflow_dispatch:
 
 jobs:
