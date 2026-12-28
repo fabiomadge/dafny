@@ -1,0 +1,1 @@
+No longer crash on a static member of a newtype based on a bitvector type, such as `B.c` for `newtype B = x: bv8 | true { static const c := 0 }`, or of a newtype based on its own type parameter, such as `N.c` for `newtype N<X> = x: X | true witness * { static const c := 0 }`, which is now reported as underspecified.
