@@ -1,0 +1,1 @@
+No longer crash on a prefix predicate or lemma, such as `C.P#[3](x)`, used in a declaration resolved before its class `C`, such as the constraint of a subset type declared earlier, or in a cycle, such as `greatest predicate P(a: S)` with `type S = x | P#[3](x)`, which is now reported as a cyclic dependency.
