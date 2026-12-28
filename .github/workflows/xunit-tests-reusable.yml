@@ -80,6 +80,10 @@ jobs:
       solutionPath: Source/Dafny.slnx
       z3BaseUri: https://github.com/dafny-lang/solver-builds/releases/download/snapshot-2026-04-03
       Logging__LogLevel__Microsoft: Debug
+      # test-coverage-analysis reads the coverage of the ubuntu runs only, and the soak test uploads none,
+      # so only those runs collect it.
+      coverageArgs: ${{ matrix.os == 'ubuntu-24.04' && !inputs.soak_test && '--coverage --coverage-output-format cobertura --coverage-settings Source/coverage-settings.xml' || '' }}
+      lsCoverage: ${{ matrix.os == 'ubuntu-24.04' && !inputs.soak_test && format('dotnet coverage collect -o DafnyLanguageServer.Test.{0}.coverage --', matrix.shard) || '' }}
     steps:
     - uses: actions/checkout@v7
       with:
@@ -114,14 +118,14 @@ jobs:
       env:
         XUNIT_SHARD: ${{ matrix.shard }}
         XUNIT_SHARD_COUNT: ${{ inputs.num_shards }}
-      run: dotnet test --no-restore --project Source/DafnyCore.Test --results-directory Source/DafnyCore.Test/TestResults --report-trx --coverage --coverage-output-format cobertura --coverage-settings Source/coverage-settings.xml
+      run: dotnet test --no-restore --project Source/DafnyCore.Test --results-directory Source/DafnyCore.Test/TestResults --report-trx ${{ env.coverageArgs }}
     - name: Run DafnyLanguageServer Tests (soak test - iteration ${{matrix.iteration}})
       if: inputs.soak_test
       env:
         XUNIT_SHARD: ${{ matrix.shard }}
         XUNIT_SHARD_COUNT: ${{ inputs.num_shards }}
       run: |
-        dotnet test --no-restore --project Source/DafnyLanguageServer.Test --results-directory Source/DafnyLanguageServer.Test/TestResults --report-trx --crashdump --hangdump --hangdump-timeout 360s --coverage --coverage-output-format cobertura --coverage-settings Source/coverage-settings.xml
+        dotnet test --no-restore --project Source/DafnyLanguageServer.Test --results-directory Source/DafnyLanguageServer.Test/TestResults --report-trx --crashdump --hangdump --hangdump-timeout 360s
     - name: Run DafnyLanguageServer Tests
       if: "!inputs.soak_test"
       env:
@@ -129,37 +133,37 @@ jobs:
         XUNIT_SHARD_COUNT: ${{ inputs.num_shards }}
       run: |
         ## A .coverage file outside TestResults, so that test-coverage-analysis reports the language server separately
-        dotnet coverage collect -o DafnyLanguageServer.Test.${{ matrix.shard }}.coverage -- dotnet test --no-restore --project Source/DafnyLanguageServer.Test --results-directory Source/DafnyLanguageServer.Test/TestResults --report-trx --crashdump --crashdump-type Mini --hangdump --hangdump-timeout 360s
+        ${{ env.lsCoverage }} dotnet test --no-restore --project Source/DafnyLanguageServer.Test --results-directory Source/DafnyLanguageServer.Test/TestResults --report-trx --crashdump --crashdump-type Mini --hangdump --hangdump-timeout 360s
     - name: Run DafnyDriver Tests
       if: "!inputs.soak_test"
       env:
         XUNIT_SHARD: ${{ matrix.shard }}
         XUNIT_SHARD_COUNT: ${{ inputs.num_shards }}
-      run: dotnet test --no-restore --project Source/DafnyDriver.Test --results-directory Source/DafnyDriver.Test/TestResults --report-trx --coverage --coverage-output-format cobertura --coverage-settings Source/coverage-settings.xml
+      run: dotnet test --no-restore --project Source/DafnyDriver.Test --results-directory Source/DafnyDriver.Test/TestResults --report-trx ${{ env.coverageArgs }}
     - name: Run DafnyPipeline Tests
       if: "!inputs.soak_test"
       env:
         XUNIT_SHARD: ${{ matrix.shard }}
         XUNIT_SHARD_COUNT: ${{ inputs.num_shards }}
-      run: dotnet test --no-restore --project Source/DafnyPipeline.Test --results-directory Source/DafnyPipeline.Test/TestResults --report-trx --coverage --coverage-output-format cobertura --coverage-settings Source/coverage-settings.xml
+      run: dotnet test --no-restore --project Source/DafnyPipeline.Test --results-directory Source/DafnyPipeline.Test/TestResults --report-trx ${{ env.coverageArgs }}
     - name: Run DafnyTestGeneration Tests
       if: "!inputs.soak_test"
       env:
         XUNIT_SHARD: ${{ matrix.shard }}
         XUNIT_SHARD_COUNT: ${{ inputs.num_shards }}
-      run: dotnet test --no-restore --project Source/DafnyTestGeneration.Test --results-directory Source/DafnyTestGeneration.Test/TestResults --report-trx --crashdump --crashdump-type Mini --hangdump --hangdump-timeout 5m --coverage --coverage-output-format cobertura --coverage-settings Source/coverage-settings.xml
+      run: dotnet test --no-restore --project Source/DafnyTestGeneration.Test --results-directory Source/DafnyTestGeneration.Test/TestResults --report-trx --crashdump --crashdump-type Mini --hangdump --hangdump-timeout 5m ${{ env.coverageArgs }}
     - name: Run AutoExtern Tests
       if: "!inputs.soak_test"
       env:
         XUNIT_SHARD: ${{ matrix.shard }}
         XUNIT_SHARD_COUNT: ${{ inputs.num_shards }}
-      run: dotnet test --no-restore --project Source/AutoExtern.Test --results-directory Source/AutoExtern.Test/TestResults --report-trx --coverage --coverage-output-format cobertura --coverage-settings Source/coverage-settings.xml
+      run: dotnet test --no-restore --project Source/AutoExtern.Test --results-directory Source/AutoExtern.Test/TestResults --report-trx ${{ env.coverageArgs }}
     - name: Run DafnyRuntime Tests
       if: "!inputs.soak_test"
       env:
         XUNIT_SHARD: ${{ matrix.shard }}
         XUNIT_SHARD_COUNT: ${{ inputs.num_shards }}
-      run: dotnet test --no-restore --project Source/DafnyRuntime.Tests --results-directory Source/DafnyRuntime.Tests/TestResults --report-trx --coverage --coverage-output-format cobertura --coverage-settings Source/coverage-settings.xml
+      run: dotnet test --no-restore --project Source/DafnyRuntime.Tests --results-directory Source/DafnyRuntime.Tests/TestResults --report-trx ${{ env.coverageArgs }}
     - name: Name the tests that hung or crashed
       # dotnet test does not print them; the dump extensions log them next to the dumps.
       if: failure()
