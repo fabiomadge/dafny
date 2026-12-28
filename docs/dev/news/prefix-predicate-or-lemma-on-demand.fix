@@ -1,0 +1,1 @@
+No longer crash when a prefix predicate or lemma, such as `C.P#[3](x)`, is used in a `const` declared without a type, or in the constraint of a subset type or newtype declared without a base type before `C`, or in a cycle, such as `type S = x | P#[3](x)` for `greatest predicate P(a: S)`, which is now reported as a cyclic dependency.
