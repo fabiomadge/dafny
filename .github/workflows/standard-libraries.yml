@@ -1,28 +1,53 @@
 name: Build and Test Dafny Standard Libraries
 
+# Pull requests build and test the standard libraries on ubuntu. The nightly build does it on
+# macOS as well, where most contributors verify: verification is not guaranteed to be consistent
+# across platforms (#1807).
+
 on:
   workflow_dispatch:
+    inputs:
+      os:
+        description: 'Runner'
+        type: choice
+        options: [ ubuntu-24.04, macos-15 ]
+        default: ubuntu-24.04
+  workflow_call:
+    inputs:
+      os:
+        required: true
+        type: string
+      ref:
+        required: false
+        type: string
+        default: ''
   pull_request:
     branches: [ master, main-* ]
   merge_group:
 
+# A call takes its caller's github.workflow, so the group names this workflow itself, and only
+# pull requests cancel a superseded run: a scheduled nightly build must not lose its run to a
+# dispatched one.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.ref }}-standard-libraries-${{ inputs.os }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check-deep-tests:
-     uses: ./.github/workflows/check-deep-tests-reusable.yml
+    # The nightly build calls this workflow, so it must not wait for its own last result.
+    if: github.event_name == 'pull_request'
+    uses: ./.github/workflows/check-deep-tests-reusable.yml
 
   build:
     needs: check-deep-tests
-    if: always() && (( github.event_name == 'pull_request' && (needs.check-deep-tests.result == 'success' || contains(github.event.pull_request.labels.*.name, 'run-deep-tests'))) || ( github.event_name == 'push' && ( github.ref_name == 'master' || vars.TEST_ON_FORK == 'true' )))
-    runs-on: macos-15
+    if: always() && (( github.event_name == 'pull_request' && (needs.check-deep-tests.result == 'success' || contains(github.event.pull_request.labels.*.name, 'run-deep-tests'))) || ( github.event_name == 'push' && ( github.ref_name == 'master' || vars.TEST_ON_FORK == 'true' )) || inputs.os != '')
+    runs-on: ${{ inputs.os || 'ubuntu-24.04' }}
 
     steps:
       - name: Checkout Dafny
         uses: actions/checkout@v7
         with:
+          ref: ${{ inputs.ref }}
           submodules: true
       - name: Setup dotnet
         uses: actions/setup-dotnet@v6
@@ -51,8 +76,8 @@ jobs:
       - name: Build Dafny
         run: dotnet build Source/Dafny.slnx
       - name: Get Z3
-        run: make z3-mac
+        run: make ${{ runner.os == 'macOS' && 'z3-mac' || 'z3-ubuntu' }}
       - run: npm install bignumber.js
       - name: Test DafnyStandardLibraries
         run: make -C Source/DafnyStandardLibraries all
-      
+
