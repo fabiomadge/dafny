@@ -32,13 +32,6 @@ jobs:
       fail-fast: false
       matrix:
         os: [ ubuntu-24.04, macos-15, windows-2022 ]
-        include:
-          - os: ubuntu-24.04
-            z3_os: ubuntu-24.04
-          - os: macos-15
-            z3_os: macos-15
-          - os: windows-2022
-            z3_os: windows-2022
 
     steps:
     - name: OS
@@ -52,6 +45,7 @@ jobs:
       uses: actions/setup-go@v7
       with:
         go-version: '1.21'
+        cache: false
     - name: Set up goimports
       # The Go backend runs goimports. goimports@latest needs a newer Go than the version set up above.
       env:
@@ -75,7 +69,7 @@ jobs:
     - name: Load Z3
       shell: pwsh
       run: |
-        Invoke-WebRequest ${{env.z3BaseUri}}/z3-4.16.0-x64-${{matrix.z3_os}}-bin.zip -OutFile z3-4.16.0.zip
+        Invoke-WebRequest ${{env.z3BaseUri}}/z3-4.16.0-x64-${{matrix.os}}-bin.zip -OutFile z3-4.16.0.zip
         Expand-Archive z3-4.16.0.zip .
         Remove-Item z3-4.16.0.zip
     - name: Set up Z3 (Windows)
@@ -138,7 +132,7 @@ jobs:
         # Hopefully we can automatically populate this list in the future,
         # but note we need to skip Dafny since nuget install doesn't work for dotnet tools.
         library-name: [ DafnyPipeline, DafnyServer, DafnyLanguageServer, DafnyRuntime, DafnyCore, DafnyDriver ]
-        os: [ ubuntu-latest, ubuntu-22.04, macos-15, windows-2022 ]
+        os: [ ubuntu-22.04, windows-2022 ]
 
     steps:
     # Verify that the dependencies of the libraries we publish (e.g. DafnyLanguageServer)

@@ -41,6 +41,7 @@ jobs:
       uses: actions/setup-go@v7
       with:
         go-version: '1.21'
+        cache: false
     - name: Set up goimports
       # The Go backend runs goimports. goimports@latest needs a newer Go than the version set up above.
       env:
@@ -87,4 +88,4 @@ jobs:
       run: |
         npm install bignumber.js
         dafny/quicktest.sh | tee log.txt
-        diff <(tr -d '\r' < log.txt) <(tr -d '\r' < dafny/quicktest.out)
+        diff log.txt dafny/quicktest.out
