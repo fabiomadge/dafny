@@ -23,6 +23,7 @@
 #Needs to be lr
 Binaries/dafny text eol=lf
 Binaries/dafny-server text eol=lf
+Scripts/quicktest.out text eol=lf
 
 #Never convert these
 *.dll binary
