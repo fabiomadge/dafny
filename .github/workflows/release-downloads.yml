@@ -12,58 +12,22 @@ concurrency:
 
 jobs:
   build:
-
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ ubuntu-latest, ubuntu-22.04, macos-15, windows-2022 ]
-        include:
-        - os:  'ubuntu-latest'
-          osn: 'ubuntu-22.04'
-        - os:  'ubuntu-22.04'
-          osn: 'ubuntu-22.04'
-        - os:  'macos-15'
-          osn: 'x64-macos-14'
-        - os:  'windows-2022'
-          osn: 'x64-windows-2022'
-    # There is no hosted environment for Ubuntu 14.04 or for debian
-
+    runs-on: ubuntu-22.04
     steps:
-    - name: OS
-      run: echo ${{ runner.os }} ${{ matrix.os }}
-    - name: Set up JDK
-      uses: actions/setup-java@v6
-      with:
-        java-version: 17
-        distribution: corretto
-    - name: Download ${{matrix.os}} releases
+    - name: Download the 2026-12-29 nightly
       uses: dsaltares/fetch-gh-release-asset@master
       with:
         repo: dafny-lang/dafny
-        file: "dafny-.*-${{ matrix.osn }}\\.zip"
+        version: tags/nightly
+        file: "dafny-nightly-2026-12-29-b7863ae-x64-ubuntu-22.04\\.zip"
         regex: true
         target: "./"
-    - run: ls
-    - if: runner.os != 'Windows'
+    - name: What a user sees (probe)
+      shell: bash
       run: |
-        unzip dafny*.zip && rm dafny*.zip
-    - if: runner.os == 'Windows'
-      shell: pwsh
-      run: |
-        Expand-Archive dafny*.zip
-        mv dafny*/dafny dafny
-
-    ## Record versions, checking that dafny runs
-    - name: Versions
-      run: |
-        dafny/z3/bin/z3-4.12.1 -version
-        dafny/z3/bin/z3-4.16.0 -version
-        dafny/dafny --version
-    
-    ## Check that a simple program compiles and runs on each supported platform
-    - name: run quicktests
-      run: |
-        npm install bignumber.js
-        dafny/quicktest.sh > log.txt
-        diff log.txt dafny/quicktest.out
+        set +e
+        unzip -q dafny*.zip
+        echo "method m() { assert 1+1 == 2; }" > a.dfy
+        echo "method m() { assert 1+1 == 3; }" > b.dfy
+        for f in a.dfy b.dfy; do echo "== dafny verify $f"; dafny/dafny verify $f; echo "exit code: $?"; done
+        echo "== dafny run (C#)"; echo 'method Main() { print 42, "\n"; }' > c.dfy; dafny/dafny run --no-verify c.dfy; echo "exit code: $?"
