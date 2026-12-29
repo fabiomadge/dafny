@@ -30,8 +30,12 @@ jobs:
     # There is no hosted environment for Ubuntu 14.04 or for debian
 
     steps:
-    - name: OS
-      run: echo ${{ runner.os }} ${{ matrix.os }}
+    - name: Image tools before any setup (probe)
+      shell: bash
+      run: |
+        for t in go python python3 nuget mono rustc; do printf '%s: %s\n' "$t" "$(command -v $t || echo NONE)"; done
+        rustc --version; python --version 2>&1; go version 2>&1
+        exit 1
     - name: Set up JDK
       uses: actions/setup-java@v6
       with:
