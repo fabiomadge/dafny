@@ -1,0 +1,15 @@
+# Measurement only: exercises the workflow_call path the nightly build uses.
+name: Call standard libraries (measurement)
+
+on:
+  push:
+    branches: [ ci-cost/7023-call ]
+
+jobs:
+  standard-libraries-macos:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/standard-libraries.yml
+    with:
+      os: macos-15
+      ref: ${{ github.sha }}
