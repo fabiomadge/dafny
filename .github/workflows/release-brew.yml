@@ -42,7 +42,17 @@ jobs:
         node --version
         java -version
         python --version
-    - name: Perform smoke tests on each platform
+    - name: Checkout this branch (probe)
+      uses: actions/checkout@v7
+      with:
+        path: dafny-repo
+    - name: This branch's quicktest.sh against brew's dafny (probe)
       run: |
         npm install bignumber.js
+        bash dafny-repo/Scripts/quicktest.sh "$(which dafny)" | tee log.txt
+        diff log.txt dafny-repo/Scripts/quicktest.out && echo "log.txt == quicktest.out"
+    - name: Perform smoke tests on each platform
+      continue-on-error: true
+      run: |
+        rm -rf a.dfy b.dfy c.dfy c-* c c.* quicktest.tmp*
         bash "$(brew --prefix dafny)/libexec/quicktest.sh" "$(which dafny)"
