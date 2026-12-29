@@ -31,9 +31,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ ubuntu-22.04, macos-15, windows-2022 ]
+        os: [ ubuntu-24.04, macos-15, windows-2022 ]
         include:
-          - os: ubuntu-22.04
+          - os: ubuntu-24.04
             z3_os: ubuntu-24.04
           - os: macos-15
             z3_os: macos-15
@@ -48,6 +48,26 @@ jobs:
       with:
         java-version: 17
         distribution: corretto
+    - name: Set up Go
+      uses: actions/setup-go@v7
+      with:
+        go-version: '1.21'
+    - name: Set up goimports
+      # The Go backend runs goimports. goimports@latest needs a newer Go than the version set up above.
+      env:
+        GO111MODULE: on
+        GOTOOLCHAIN: auto
+      run: go install golang.org/x/tools/cmd/goimports@latest
+    - name: Set up Python
+      uses: actions/setup-python@v7
+      with:
+        python-version: '3.11'
+    - name: Set up Rust (non-Windows)
+      if: runner.os != 'Windows'
+      run: rustup default 1.85.1
+    - name: Set up Rust (Windows)
+      if: runner.os == 'Windows'
+      run: rustup default 1.85.1-x86_64-pc-windows-gnu
     - name: Setup dotnet
       uses: actions/setup-dotnet@v6
       with:
@@ -103,10 +123,11 @@ jobs:
         submodules: recursive
         path: dafny-repo
     - name: run quicktests
+      shell: bash
       run: |
         npm install bignumber.js
-        dafny-repo/Scripts/quicktest.sh dafny > log.txt
-        diff log.txt dafny-repo/Scripts/quicktest.out
+        dafny-repo/Scripts/quicktest.sh dafny | tee log.txt
+        diff <(tr -d '\r' < log.txt) <(tr -d '\r' < dafny-repo/Scripts/quicktest.out)
 
   test-dafny-libraries:
 
