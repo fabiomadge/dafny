@@ -95,12 +95,13 @@ jobs:
         dafny/quicktest.sh | tee log.txt
         diff log.txt dafny/quicktest.out
         set +e
-        echo "== same shell: pwd=$(pwd)"; ls
-        for cmd in "dafny/dafny verify a.dfy" "dafny/dafny run -t:cs c.dfy" "dotnet c.dll" "node c.js" "java -jar c.jar" "./c" "python c-py/__main__.py" "./c-rust/target/debug/c"; do
-          echo "== $cmd"; $cmd 2>&1 | od -c | head -6
+        head -n -3 dafny/quicktest.sh > qt-noclean.sh; tail -3 dafny/quicktest.sh
+        bash qt-noclean.sh > log2.txt 2>&1; echo "qt-noclean rc=$?"; diff log2.txt dafny/quicktest.out && echo "log2 == out"
+        for cmd in "dafny/dafny verify a.dfy" "dafny/dafny verify b.dfy" "dafny/dafny run -t:cs c.dfy" "dafny/dafny build -t:cs c.dfy" "dotnet c.dll" "node c.js" "java -jar c.jar" "./c" "python c-py/__main__.py" "./c-rust/target/debug/c"; do
+          echo "== $cmd"; $cmd 2>&1 | od -c | tail -4
         done
         ls c-go c-go/src
-        (cd c-go && echo "pwd=$(pwd) W=$(pwd -W)" && echo "GOPATH=pwd gives: $(GOPATH=$(pwd) go env GOPATH)"; GO111MODULE=auto GOPATH=`pwd` go run src/c.go; echo "go run, GOPATH=pwd: rc=$?")
+        (cd c-go && echo "pwd=$(pwd) W=$(pwd -W)" && echo "GOPATH=pwd gives: $(GOPATH=$(pwd) go env GOPATH)"; GO111MODULE=auto GOPATH=`pwd` go run src/c.go | od -c; echo "go run, GOPATH=pwd: rc=${PIPESTATUS[0]}"; GO111MODULE=auto GOPATH="$(pwd -W)" go run src/c.go | od -c; echo "go run, GOPATH=pwd -W: rc=${PIPESTATUS[0]}")
     - name: Next step (probe)
       if: always()
       shell: bash
