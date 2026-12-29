@@ -96,7 +96,7 @@ jobs:
         diff log.txt dafny/quicktest.out
         set +e
         head -n -3 dafny/quicktest.sh > qt-noclean.sh; tail -3 dafny/quicktest.sh
-        bash qt-noclean.sh > log2.txt 2>&1; echo "qt-noclean rc=$?"; diff log2.txt dafny/quicktest.out && echo "log2 == out"
+        bash qt-noclean.sh dafny/dafny > log2.txt 2>&1; echo "qt-noclean rc=$?"; diff log2.txt dafny/quicktest.out && echo "log2 == out"
         for cmd in "dafny/dafny verify a.dfy" "dafny/dafny verify b.dfy" "dafny/dafny run -t:cs c.dfy" "dafny/dafny build -t:cs c.dfy" "dotnet c.dll" "node c.js" "java -jar c.jar" "./c" "python c-py/__main__.py" "./c-rust/target/debug/c"; do
           echo "== $cmd"; $cmd 2>&1 | od -c | tail -4
         done
