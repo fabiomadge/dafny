@@ -143,7 +143,7 @@ class Release:
         """Zip entries always use '/' as the path separator."""
         return fpath.replace(os.path.sep, '/')
 
-    def run_publish(self, project, framework = None):
+    def run_publish(self, project, framework = None, ready_to_run = False):
         env = dict(os.environ)
         env["RUNTIME_IDENTIFIER"] = self.target
         flush("   + Publishing " + project)
@@ -157,7 +157,9 @@ class Release:
                 "-r", self.target,
                 "--self-contained",
                 "-c", "Release",
-                *(["-f", framework] if framework else [])]
+                *(["-f", framework] if framework else []),
+                # Compile ahead of time, so that commands do not spend their first seconds in the JIT compiler
+                *(["-p:PublishReadyToRun=true"] if ready_to_run else [])]
             projectFile = path.join(SOURCE_DIRECTORY, project, project + ".csproj")
             exitStatus = subprocess.call(["dotnet", "publish", projectFile, *publish_args], env=env)
             if exitStatus != 0:
@@ -176,10 +178,10 @@ class Release:
         if path.exists(self.buildDirectory):
             shutil.rmtree(self.buildDirectory)
         run(["make", "--quiet", "clean"])
-        self.run_publish("DafnyServer")
+        self.run_publish("DafnyServer", ready_to_run = True)
         self.run_publish("DafnyRuntime", "netstandard2.0")
         self.run_publish("DafnyRuntime", "net452")
-        self.run_publish("Dafny")
+        self.run_publish("Dafny", ready_to_run = True)
 
     def fix_permissions(self, fileinfo):
         if self.os_name != 'windows':
