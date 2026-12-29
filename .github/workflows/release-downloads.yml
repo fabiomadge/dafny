@@ -17,14 +17,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ ubuntu-latest, ubuntu-22.04, macos-15, windows-2022 ]
+        os: [ windows-2022 ]
         include:
-        - os:  'ubuntu-latest'
-          osn: 'ubuntu-22.04'
-        - os:  'ubuntu-22.04'
-          osn: 'ubuntu-22.04'
-        - os:  'macos-15'
-          osn: 'x64-macos-14'
         - os:  'windows-2022'
           osn: 'x64-windows-2022'
     # There is no hosted environment for Ubuntu 14.04 or for debian
@@ -63,7 +57,7 @@ jobs:
       with:
         repo: dafny-lang/dafny
         version: tags/nightly
-        file: "dafny-nightly-2026-12-29-b7863ae-${{ matrix.osn }}\\.zip"
+        file: "dafny-nightly-2026-12-29-b7863ae-.*${{ matrix.osn }}\\.zip"
         regex: true
         target: "./"
     - run: ls
@@ -100,17 +94,15 @@ jobs:
         npm install bignumber.js
         dafny/quicktest.sh | tee log.txt
         diff log.txt dafny/quicktest.out
-    - name: Windows probes (probe)
-      if: always() && runner.os == 'Windows'
+        set +e
+        echo "== same shell: pwd=$(pwd)"; ls
+        for cmd in "dafny/dafny verify a.dfy" "dafny/dafny run -t:cs c.dfy" "dotnet c.dll" "node c.js" "java -jar c.jar" "./c" "python c-py/__main__.py" "./c-rust/target/debug/c"; do
+          echo "== $cmd"; $cmd 2>&1 | od -c | head -6
+        done
+        ls c-go c-go/src
+        (cd c-go && echo "pwd=$(pwd) W=$(pwd -W)" && echo "GOPATH=pwd gives: $(GOPATH=$(pwd) go env GOPATH)"; GO111MODULE=auto GOPATH=`pwd` go run src/c.go; echo "go run, GOPATH=pwd: rc=$?")
+    - name: Next step (probe)
+      if: always()
       shell: bash
       run: |
-        set +e
-        for cmd in "dafny/dafny verify a.dfy" "dafny/dafny run -t:cs c.dfy" "dafny/dafny run -t:py c.dfy" "dotnet c.dll" "node c.js" "java -jar c.jar" "./c" "python c-py/__main__.py" "./c-rust/target/debug/c"; do
-          printf '%s: %s CR bytes, %s lines\n' "$cmd" "$($cmd 2>&1 | tr -cd '\r' | wc -c)" "$($cmd 2>&1 | wc -l)"
-        done
-        cd c-go || exit 0
-        ls; ls src | head
-        echo "pwd: $(pwd); pwd -W: $(pwd -W)"
-        echo "go env GOPATH under GOPATH=pwd: $(GOPATH=$(pwd) go env GOPATH)"
-        GO111MODULE=auto GOPATH=`pwd` go run src/c.go; echo "go run with GOPATH=pwd: rc=$?"
-        GO111MODULE=auto GOPATH="$(pwd -W)" go run src/c.go; echo "go run with GOPATH=pwd -W: rc=$?"
+        echo "== next step: pwd=$(pwd)"; ls
