@@ -69,6 +69,7 @@ $DAFNY build -t:go c.dfy | same $tmp || exit 1
 echo Building with Python
 $DAFNY build -t:py c.dfy | same $tmp || exit 1
 $PYTHON c-py/__main__.py | same $tmpx || exit 1
+echo "(42, 132)" > $tmpx  # probe: a wrong expected line for the last check
 echo Building with Rust
 $DAFNY build -t:rs --enforce-determinism c.dfy | same $tmp || exit 1
 ./c-rust/target/debug/c | same $tmpx || exit 1
