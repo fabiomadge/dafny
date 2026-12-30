@@ -61,7 +61,8 @@ jobs:
       uses: dsaltares/fetch-gh-release-asset@master
       with:
         repo: dafny-lang/dafny
-        file: "dafny-.*-${{ matrix.osn }}\\.zip"
+        version: tags/nightly
+        file: "dafny-nightly-2026-12-29-b7863ae-.*${{ matrix.osn }}\\.zip"
         regex: true
         target: "./"
     - run: ls
@@ -73,6 +74,15 @@ jobs:
       run: |
         Expand-Archive dafny*.zip
         mv dafny*/dafny dafny
+    - name: Checkout this branch (probe)
+      uses: actions/checkout@v7
+      with:
+        path: dafny-repo
+    - name: Use this branch's quicktest.sh, as the next release will (probe)
+      shell: bash
+      run: |
+        tr -d '\r' < dafny-repo/Scripts/quicktest.sh > dafny/quicktest.sh
+        chmod +x dafny/quicktest.sh
 
     ## Record versions, checking that dafny runs
     - name: Versions
