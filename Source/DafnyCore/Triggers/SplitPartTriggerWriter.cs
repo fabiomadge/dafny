@@ -20,7 +20,7 @@ class SplitPartTriggerWriter {
   private List<TriggerMatch> loopingMatches;
   // The terms of the loops that the matching-loop rewrite could not name, with their variables that are not in scope
   // throughout the part
-  private List<(Expression Term, List<IVariable> Inner)> unnamed = [];
+  private readonly List<(Expression Term, List<IVariable> Inner)> unnamed = [];
 
   private bool AllowsLoops {
     get {
@@ -117,22 +117,15 @@ class SplitPartTriggerWriter {
       }
     }
 
-    var expr = (QuantifierExpr)Comprehension;
-    if (substMap.Count > 0) {
-      // The copy only selects the triggers. The verifier binds a variable to each term in its translation of the part as
-      // written.
-      var s = new NamedTermSubstituter(substMap, reporter.Options);
-      var range = expr.Range == null ? null : s.Substitute(expr.Range);
-      var term = s.Substitute(expr.Term);
-      var used = substMap.FindAll(x => s.Used.Contains(x.Item2));
+    var quantifier = (QuantifierExpr)Comprehension;
+    var s = new NamedTermSubstituter(substMap, reporter.Options);
+    var range = quantifier.Range == null ? null : s.Substitute(quantifier.Range);
+    var term = s.Substitute(quantifier.Term);
+    var used = substMap.FindAll(x => s.Used.Contains(x.Item2));
+    if (used.Count != 0) {
       NamedExpressions.AddRange(used);
-      expr = Bind(expr, range, term, used);
-    } else {
-      expr = Bind(expr, expr.Range, expr.Term, []);
+      Comprehension = Bind(quantifier, range, term, used);
     }
-    var qq = expr;
-
-    Comprehension = qq;
     Candidates.Clear();
     CandidateTerms.Clear();
     loopingMatches.Clear();
@@ -166,7 +159,6 @@ class SplitPartTriggerWriter {
   /// it reads another heap and the verifier does not replace it either.
   /// </summary>
   private class NamedTermSubstituter : Substituter {
-    // Each term that the substituter replaces, with its variable and whether it reads the heap
     private readonly List<(Expression Term, IdentifierExpr Variable, bool ReadsHeap)> terms = [];
     private bool otherHeap;
     public readonly HashSet<IdentifierExpr> Used = [];
