@@ -7,9 +7,11 @@
 ##  -- it is intended to be run within a development or CI environment. That is, it finds 
 ##     an executable dafny presuming such an environment. (The variable $dafny in the
 ##     script says what executable to use.)
-##  -- There is one command-line option, which must come before the files:
-##     '-j N' checks up to N files at a time, each in a process of its own.
+##  -- There are two command-line options, which must come before the files:
+##     '-j N' splits the files into N groups and checks the groups at the same time, each in a process of its own.
 ##     The output of each file is printed once that file is done, in the order of the arguments.
+##     '-p' runs dafny in a process of its own for each example. Otherwise, each process of this script runs its
+##     examples one after the other in a single dafny process ('dafny batch'), which saves starting dafny for each.
 ##
 ## What is checked?
 ## In each input file in turn, each code block delineated by
@@ -111,13 +113,18 @@ defOptions="--function-syntax:4 --use-basename-for-filename --type-system-refres
 legacyOptions="-functionSyntax:4 -useBaseNameForFileName -showSnippets:0 /typeSystemRefresh /generalTraits:datatype /generalNewtypes"
 
 jobs=1
-## -o is internal: with -j, each file is checked by a copy of this script that writes its output to <prefix>.log
-## and its exit code to <prefix>.rc
-out=
-while getopts 'j:o:' opt; do
+separate=0
+## -o DIR and -i INDICES are internal: with -j, each group of files is checked by a copy of this script, which writes
+## the output of the file with the index given at its position in INDICES to DIR/<index>.log, and then whether it
+## failed to DIR/<index>.rc
+logs=
+indices=
+while getopts 'j:o:i:p' opt; do
   case "$opt" in
     "j") jobs=$OPTARG ;;
-    "o") out=$OPTARG ;;
+    "o") logs=$OPTARG ;;
+    "i") indices=$OPTARG ;;
+    "p") separate=1 ;;
     *) exit 1 ;;
   esac
 done
@@ -126,19 +133,56 @@ case "$jobs" in
   ''|*[!0-9]*|0) echo "-j needs a positive number, got: $jobs"; exit 1 ;;
 esac
 
+## The dafny batch process, which reads commands from one named pipe and writes their exit codes to another
+batch=
+batchdir=
+start_batch() {
+  batchdir=$(mktemp -d "${TMPDIR:-/tmp}/check-examples.XXXXXX")
+  mkfifo "$batchdir/commands" "$batchdir/exits"
+  "$dafny" batch "$batchdir/commands" "$batchdir/exits" < /dev/null > /dev/null &
+  batch=$!
+  ## Opening them for reading and writing does not wait for dafny to open them, which it may never do
+  exec 3<> "$batchdir/commands" 4<> "$batchdir/exits"
+}
+stop_batch() {
+  if [ -n "$batch" ]; then
+    exec 3>&- 4<&-
+    wait $batch
+    batch=
+    rm -rf "$batchdir"
+  fi
+}
+## run_dafny DIR OUT ERR ARGS...: runs dafny with the arguments ARGS in the directory DIR, with its standard output
+## in the file OUT and its standard error in ERR, and returns its exit code
+run_dafny() {
+  local d=$1 o=$2 e=$3 code
+  shift 3
+  if [ "$separate" == "1" ]; then
+    ( cd "$d" ; "$dafny" "$@" ) > "$o" 2> "$e"
+    return
+  fi
+  if [ -n "$batch" ] && ! kill -0 $batch 2> /dev/null; then
+    stop_batch
+  fi
+  if [ -z "$batch" ]; then start_batch; fi
+  printf '%s\0' "$d" "$o" "$e" "$@" '' >&3
+  while ! read -r -t 1 code <&4; do
+    if ! kill -0 $batch 2> /dev/null; then
+      echo "dafny batch ended before answering"
+      stop_batch
+      return 70
+    fi
+  done
+  return $code
+}
+
 ## The temporary files of the file being checked; see below
 work=
 cleanup() {
-  status=$?
+  stop_batch
   rm -rf "$work"
-  if [ -n "$out" ]; then
-    echo $status > "$out.rc.tmp" && mv "$out.rc.tmp" "$out.rc"
-  fi
 }
 trap cleanup EXIT
-if [ -n "$out" ]; then
-  exec > "$out.log" 2>&1
-fi
 
 ## Tracks if there have been any failures
 ANYFAIL=0
@@ -147,18 +191,44 @@ if [ "$jobs" -gt 1 -a $# -gt 1 ]; then
   files=( "$@" )
   logs=$(mktemp -d "${TMPDIR:-/tmp}/check-examples.XXXXXX")
   trap 'rm -rf "$logs"' EXIT
-  ## Start the longest files first, so that the last ones to start are short
-  i=0
-  for file in "${files[@]}"; do
-    echo "$(wc -l < "$file" 2> /dev/null || echo 0) $i"
-    i=$((i+1))
-  done | sort -rn | while read -r lines i; do
-    printf '%s\0%s\0' "$logs/$i" "${files[$i]}"
-  done | xargs -0 -n 2 -P "$jobs" "$BASH" "$dir/$(basename "${BASH_SOURCE[0]}")" -o &
-  xargs=$!
+  popt=
+  if [ "$separate" == "1" ]; then popt=-p; fi
+  ## The files are split into groups with about the same number of lines, longest file first, and a copy of this
+  ## script checks each group, so that each starts dafny only once
+  g=0
+  while [ $g -lt $jobs ]; do size[$g]=0; group[$g]=; g=$((g+1)); done
+  while read -r lines i; do
+    smallest=0
+    g=1
+    while [ $g -lt $jobs ]; do
+      if [ ${size[$g]} -lt ${size[$smallest]} ]; then smallest=$g; fi
+      g=$((g+1))
+    done
+    size[$smallest]=$((${size[$smallest]} + lines))
+    group[$smallest]="${group[$smallest]} $i"
+  done <<EOF
+$(i=0; for file in "${files[@]}"; do echo "$(wc -l < "$file" 2> /dev/null || echo 0) $i"; i=$((i+1)); done | sort -rn)
+EOF
+  children=
+  g=0
+  while [ $g -lt $jobs ]; do
+    if [ -n "${group[$g]}" ]; then
+      set --
+      for i in ${group[$g]}; do set -- "$@" "${files[$i]}"; done
+      "$BASH" "$dir/$(basename "${BASH_SOURCE[0]}")" $popt -o "$logs" -i "${group[$g]}" "$@" &
+      children="$children $!"
+    fi
+    g=$((g+1))
+  done
+  running() {
+    for child in $children; do
+      if kill -0 $child 2> /dev/null; then return 0; fi
+    done
+    return 1
+  }
   i=0
   while [ $i -lt ${#files[@]} ]; do
-    while [ ! -e "$logs/$i.rc" ] && kill -0 $xargs 2> /dev/null; do sleep 1; done
+    while [ ! -e "$logs/$i.rc" ] && running; do sleep 1; done
     cat "$logs/$i.log" 2> /dev/null
     if [ ! -e "$logs/$i.rc" ]; then
       echo "Test Failure: ${files[$i]} (not checked to the end)"
@@ -168,9 +238,20 @@ if [ "$jobs" -gt 1 -a $# -gt 1 ]; then
     fi
     i=$((i+1))
   done
-  wait $xargs
+  wait
   exit $ANYFAIL
 fi
+
+## With -o, each file's output goes to a log of its own, and whether the file failed to a file next to it
+index=( $indices )
+k=0
+start_file() {
+  if [ -n "$logs" ]; then exec > "$logs/${index[$k]}.log" 2>&1; fi
+}
+end_file() {
+  if [ -n "$logs" ]; then echo $1 > "$logs/${index[$k]}.rc.tmp" && mv "$logs/${index[$k]}.rc.tmp" "$logs/${index[$k]}.rc"; fi
+  k=$((k+1))
+}
 
 ## Lines are matched with bash's own [[ ]] tests: a grep or sed for each of the many lines read costs more time than
 ## many of the checks themselves
@@ -182,9 +263,11 @@ ellipsisRegex='^[ ]*\.\.\.'
 
 ## Loop over all remaining command-line arguments
 for file in "$@" ; do
+start_file
 if [ ! -f "$file" ]; then
   echo "No such file: $file"
   ANYFAIL=1
+  end_file 1
   continue
 fi
 dir=$(dirname "$file")
@@ -415,11 +498,11 @@ do
         if [ -z "$expectedExit" ]; then expectedExit=$defaultExit ; fi
         if [ "$command" == "%check-legacy" ]; then
           isverbose=-compileVerbose:$checkIds
-          (cd "$dir"; "$dafny" /showSnippets:0 $dOptions $isverbose ${options[@]} $text   ) > "$actualOut" 2> "$actualError"
+          run_dafny "$dir" "$actualOut" "$actualError" /showSnippets:0 $dOptions $isverbose ${options[@]} $text
         else
           isverbose=
           if [ "$checkIds" == "1" ]; then isverbose="--verbose" ; fi
-          ( cd "$dir" ; "$dafny" $verb $isverbose $permOptions $dOptions ${options[@]} $text ) > "$actualOut" 2> "$actualError"
+          run_dafny "$dir" "$actualOut" "$actualError" $verb $isverbose $permOptions $dOptions ${options[@]} $text
         fi
         actualExit=$?
         if [ "$useHeadings" == "1" ]; then
@@ -528,5 +611,6 @@ if [ "$FAIL" == "1" ] ; then
   ANYFAIL=1
 fi
 
+end_file $FAIL
 done
 exit $ANYFAIL
