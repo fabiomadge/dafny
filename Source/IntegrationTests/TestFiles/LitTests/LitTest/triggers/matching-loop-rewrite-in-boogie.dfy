@@ -51,3 +51,38 @@ method Inlined(c: int)
 {
   assert P(c + 1, 1);
 }
+
+function Half(x: int): int
+  requires 0 <= x
+{
+  x / 2
+}
+
+lemma {:axiom} L(x: int)
+  requires 0 <= x
+  ensures F(x) <= F(x + Half(x))
+
+// Half's CanCall, which evaluating the named i + Half(i) needs, does not depend on the variable's definition
+lemma Evaluated()
+  requires forall i :: 0 <= i ==> F(i) <= F(i + Half(i))
+  ensures F(4) <= F(6)
+{
+}
+
+// Nor in the fact that a forall statement exports, which binds the variable too
+// CHECK: assume \(forall x#[0-9_]+: int, _t#[0-9_]+: int ::
+// CHECK: ==> _module.__default.F\(x#[0-9_]+\) <= _module.__default.F\(_t#[0-9_]+\)\)\);
+method EvaluatedAfterForallStatement() {
+  forall x | 0 <= x < 10 {
+    L(x);
+  }
+  assert F(4) <= F(6);
+}
+
+// The induction hypothesis binds the variable too
+// CHECK: \(forall n\$ih#[0-9]+#[0-9]+: int, _t#[0-9]+: int ::
+lemma Induction()
+  ensures forall n: nat {:induction n} :: F(n) <= F(n + 1)
+{
+  assume {:axiom} false;
+}

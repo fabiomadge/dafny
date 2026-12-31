@@ -24,13 +24,38 @@ public partial class BoogieGenerator {
         new Bpl.TypedIdent(term.Origin, generator.CurrentIdGenerator.FreshId("_t#"), generator.TrType(term.Type))));
     }
 
-    public List<Tuple<Bpl.Variable, Bpl.Expr>> VariablesAndDefinitions(ExpressionTranslator etran) {
-      return terms.Select((term, i) => Tuple.Create(Variables[i],
-        (Bpl.Expr)Bpl.Expr.Eq(new Bpl.IdentifierExpr(Variables[i].tok, Variables[i]), etran.TrExpr(term)))).ToList();
+    public Bpl.Expr Definitions(ExpressionTranslator etran) {
+      return terms.Select((term, i) => Bpl.Expr.Eq(new Bpl.IdentifierExpr(Variables[i].tok, Variables[i]), etran.TrExpr(term)))
+        .Aggregate((Bpl.Expr)Bpl.Expr.True, BplAnd);
     }
 
-    public Bpl.Expr Definitions(ExpressionTranslator etran) {
-      return VariablesAndDefinitions(etran).Aggregate((Bpl.Expr)Bpl.Expr.True, (all, definition) => BplAnd(all, definition.Item2));
+    /// <summary>
+    /// Replaces the terms in an expression that holds for all values of the variables, as a term left there could
+    /// make the triggers loop, and puts the definitions in front of just the conjuncts and consequents that then
+    /// mention a variable, so that the others, as the CanCalls that evaluating a term needs, hold without them
+    /// </summary>
+    public Bpl.Expr ReplaceUnderDefinitions(ExpressionTranslator etran, Bpl.Expr expr) {
+      if (terms.Count == 0) {
+        return expr;
+      }
+      var definitions = Definitions(etran);
+      return Guard(Replace(etran, expr));
+
+      bool Mentions(Bpl.Expr e) {
+        var names = new VariableNameVisitor();
+        names.Visit(e);
+        return Variables.Exists(variable => names.Names.Contains(variable.Name));
+      }
+
+      Bpl.Expr Guard(Bpl.Expr e) {
+        return e switch {
+          Bpl.NAryExpr { Fun: Bpl.BinaryOperator { Op: Bpl.BinaryOperator.Opcode.And }, Args: var args } =>
+            BplAnd(Guard(args[0]), Guard(args[1])),
+          Bpl.NAryExpr { Fun: Bpl.BinaryOperator { Op: Bpl.BinaryOperator.Opcode.Imp }, Args: var args } when !Mentions(args[0]) =>
+            BplImp(args[0], Guard(args[1])),
+          _ => Mentions(e) ? BplImp(definitions, e) : e
+        };
+      }
     }
 
     /// <summary>
