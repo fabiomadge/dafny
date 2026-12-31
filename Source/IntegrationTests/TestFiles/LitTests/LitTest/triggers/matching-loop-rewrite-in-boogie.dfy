@@ -51,3 +51,27 @@ method Inlined(c: int)
 {
   assert P(c + 1, 1);
 }
+
+function Half(x: int): int
+  requires 0 <= x
+{
+  x / 2
+}
+
+lemma {:axiom} L(x: int)
+  requires 0 <= x
+  ensures F(x) <= F(x + Half(x))
+
+// Half's CanCall, which evaluating the named i + Half(i) needs, does not depend on the variable's definition
+lemma Evaluated()
+  requires forall i :: 0 <= i ==> F(i) <= F(i + Half(i))
+  ensures F(4) <= F(6)
+{
+}
+
+method EvaluatedAfterForallStatement() {
+  forall x | 0 <= x < 10 {
+    L(x);
+  }
+  assert F(4) <= F(6);
+}
