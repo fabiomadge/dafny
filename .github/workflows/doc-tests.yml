@@ -42,10 +42,11 @@ jobs:
         wget -qO- https://github.com/dafny-lang/solver-builds/releases/download/snapshot-2026-04-03/z3-4.16.0-x64-ubuntu-24.04-bin.zip | bsdtar -xf -
         mv z3-* dafny/Binaries/z3/bin/
         chmod +x dafny/Binaries/z3/bin/z3-*
-    # The checks below only run the dafny CLI, so the rest of the solution is not built
+    # The checks below only run the dafny CLI, so the rest of the solution is not built.
+    # They start dafny for each example, which a ReadyToRun build does in half the time.
     - name: Build Dafny
       working-directory: dafny
-      run: dotnet build Source/Dafny/Dafny.csproj
+      run: dotnet publish Source/Dafny/Dafny.csproj -c Release --use-current-runtime --self-contained false -p:PublishReadyToRun=true -o Binaries
     - name: Check generated error catalog
       run: |
         which java
