@@ -178,10 +178,10 @@ class Release:
         if path.exists(self.buildDirectory):
             shutil.rmtree(self.buildDirectory)
         run(["make", "--quiet", "clean"])
-        self.run_publish("DafnyServer", ready_to_run = True)
+        self.run_publish("DafnyServer", ready_to_run = os.environ.get("DAFNY_PACKAGE_R2R", "1") == "1")
         self.run_publish("DafnyRuntime", "netstandard2.0")
         self.run_publish("DafnyRuntime", "net452")
-        self.run_publish("Dafny", ready_to_run = True)
+        self.run_publish("Dafny", ready_to_run = os.environ.get("DAFNY_PACKAGE_R2R", "1") == "1")
 
     def fix_permissions(self, fileinfo):
         if self.os_name != 'windows':

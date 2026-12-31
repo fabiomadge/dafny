@@ -17,12 +17,52 @@ on:
         type: string
         required: false
         default: ""
+      # Measurement only:
+      config:
+        type: string
+        required: false
+        default: ''
+      sharding:
+        description: 'lpt, or rr to deal the shards out in turn'
+        type: string
+        required: false
+        default: lpt
+      max_threads:
+        description: 'xUnit --max-threads'
+        type: string
+        required: false
+        default: ''
+      runner:
+        description: 'runs-on instead of the matrix OS'
+        type: string
+        required: false
+        default: ''
+      tiered_pgo:
+        description: 'DOTNET_TieredPGO for the test processes'
+        type: string
+        required: false
+        default: ''
+      coverage:
+        description: 'false to run without --coverage'
+        type: string
+        required: false
+        default: 'true'
+      release:
+        description: 'true to test a release package on the one platform too'
+        type: string
+        required: false
+        default: ''
+      r2r:
+        description: 'false to package without ReadyToRun'
+        type: string
+        required: false
+        default: ''
 
 jobs:
   # The matrix is computed here rather than in a job of its own, which would have to wait for a runner first.
   test:
     timeout-minutes: 120
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ inputs.runner != '' && inputs.runner || matrix.os }}
     strategy:
       matrix:
         os: ${{ fromJSON(inputs.all_platforms && '["ubuntu-24.04", "macos-15", "windows-2022"]' || '["ubuntu-24.04"]') }}
@@ -30,6 +70,9 @@ jobs:
         shard: ${{ fromJSON('[[], [1], [1,2], [1,2,3], [1,2,3,4], [1,2,3,4,5], [1,2,3,4,5,6], [1,2,3,4,5,6,7], [1,2,3,4,5,6,7,8], [1,2,3,4,5,6,7,8,9], [1,2,3,4,5,6,7,8,9,10], [1,2,3,4,5,6,7,8,9,10,11], [1,2,3,4,5,6,7,8,9,10,11,12]]')[inputs.num_shards] }}
       fail-fast: false
     steps:
+    - name: "Measurement: runner hardware"
+      if: runner.os == 'Linux'
+      run: nproc; lscpu; free -g
     - name: Manually sync certs
       if: runner.os == 'Linux'
       run: which cert-sync && cert-sync /etc/ssl/certs/ca-certificates.crt || true
@@ -79,7 +122,13 @@ jobs:
         global-json-file: dafny/global.json
     - name: Use the default Rust linker (Non-Windows)
       if: runner.os != 'Windows'
-      run: rustup default 1.85.1
+      run: |
+        if ! command -v rustup > /dev/null; then
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain none
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.cargo/bin:$PATH"
+        fi
+        rustup default 1.85.1
     - name: Use specific Toolchain (Windows)
       if: runner.os == 'Windows'
       run: rustup default 1.85.1-x86_64-pc-windows-gnu
@@ -94,7 +143,9 @@ jobs:
         echo "What are Rust toolchains installed?"
         rustup toolchain list
     - name: Create release
-      if: inputs.all_platforms
+      if: inputs.all_platforms || inputs.release == 'true'
+      env:
+        DAFNY_PACKAGE_R2R: ${{ inputs.r2r == 'false' && '0' || '1' }}
       # The macOS runners are arm64, where the x64 release would run under Rosetta.
       run: |
         python dafny/Scripts/package.py 0.0.0-CI --platform ${{ runner.arch == 'ARM64' && 'arm64' || 'x64' }} --os ${{ fromJSON('{"ubuntu-24.04": "ubuntu", "macos-15": "macos", "windows-2022": "windows"}')[matrix.os] }} --skip_manual=true --trial=true --github_secret=${{ secrets.GITHUB_TOKEN }} --out=CI.zip
@@ -102,11 +153,20 @@ jobs:
       shell: pwsh
       run: |
         Expand-Archive dafny/Package/CI.zip unzippedRelease
-    - if: runner.os != 'Windows' && inputs.all_platforms
+    - if: runner.os != 'Windows' && (inputs.all_platforms || inputs.release == 'true')
       run: |
         unzip dafny/Package/CI.zip -d unzippedRelease
+    - name: "Measurement: load Z3 (arm64)"
+      if: "!inputs.all_platforms && inputs.release != 'true' && runner.arch == 'ARM64'"
+      run: |
+        mkdir -p dafny/Binaries/z3/bin unzippedRelease/dafny/z3/bin
+        curl -fsSL -o z3.zip https://github.com/Z3Prover/z3/releases/download/z3-4.16.0/z3-4.16.0-arm64-glibc-2.38.zip
+        unzip -q z3.zip
+        cp z3-4.16.0-arm64-glibc-2.38/bin/z3 dafny/Binaries/z3/bin/z3-4.16.0
+        chmod +x dafny/Binaries/z3/bin/z3-4.16.0
+        ln dafny/Binaries/z3/bin/z3-4.16.0 unzippedRelease/dafny/z3/bin/z3-4.16.0
     - name: Load Z3
-      if: "!inputs.all_platforms"
+      if: "!inputs.all_platforms && inputs.release != 'true' && runner.arch != 'ARM64'"
       run: |
         mkdir -p dafny/Binaries/z3/bin
         wget -q -O z3.zip https://github.com/dafny-lang/solver-builds/releases/download/snapshot-2026-04-03/z3-4.16.0-x64-ubuntu-24.04-bin.zip
@@ -127,6 +187,9 @@ jobs:
       run: |
         cmd /c mklink ${{ env.DAFNY_RELEASE }}\z3\bin\z3-4.16.0 ${{ env.DAFNY_RELEASE }}\z3\bin\z3-4.16.0.exe
         dotnet test --project Source/IntegrationTests/IntegrationTests.csproj --results-directory Source/IntegrationTests/TestResults --report-trx --report-trx-filename "IntegrationTests_{time}.trx" --coverage --coverage-output-format cobertura --coverage-settings Source/coverage-settings.xml
+    - name: "Measurement: deal the shards out in turn"
+      if: inputs.sharding == 'rr'
+      run: echo '{}' > dafny/Source/IntegrationTests/test-durations.json
     - name: Run integration tests (non-Windows)
       if: runner.os != 'Windows'
       working-directory: dafny
@@ -135,8 +198,9 @@ jobs:
         XUNIT_SHARD_COUNT: ${{ inputs.num_shards }}
         DAFNY_INTEGRATION_TESTS_ONLY_COMPILERS: ${{ inputs.compilers }}
       run: |
-        ${{ inputs.all_platforms }} && export DAFNY_RELEASE="${{ github.workspace }}/unzippedRelease/dafny"
-        dotnet test --project Source/IntegrationTests --results-directory Source/IntegrationTests/TestResults --report-trx --report-trx-filename "IntegrationTests_{time}.trx" --coverage --coverage-output-format cobertura --coverage-settings Source/coverage-settings.xml
+        ${{ inputs.all_platforms || inputs.release == 'true' }} && export DAFNY_RELEASE="${{ github.workspace }}/unzippedRelease/dafny"
+        [ -n "${{ inputs.tiered_pgo }}" ] && export DOTNET_TieredPGO=${{ inputs.tiered_pgo }}
+        dotnet test --project Source/IntegrationTests --results-directory Source/IntegrationTests/TestResults --report-trx --report-trx-filename "IntegrationTests_{time}.trx" ${{ inputs.coverage != 'false' && '--coverage --coverage-output-format cobertura --coverage-settings Source/coverage-settings.xml' || '' }} ${{ inputs.max_threads != '' && format('--max-threads {0}', inputs.max_threads) || '' }}
     # Only test-coverage-analysis reads coverage, and only from ubuntu, so the other platforms
     # do not upload it at all. This one stays strict: that job runs with fail_below_min, so a
     # missing shard would resurface there as an unexplained coverage drop.
@@ -144,7 +208,7 @@ jobs:
       uses: actions/upload-artifact@v7
       if: always() && matrix.os == 'ubuntu-24.04'
       with:
-        name: integration-test-coverage-${{ matrix.os }}-${{ matrix.shard }}
+        name: integration-test-coverage-${{ matrix.os }}-${{ matrix.shard }}-${{ inputs.config }}
         path: dafny/Source/*/TestResults/*.cobertura.xml
     # Nothing consumes these, so a flaked upload must not fail a job whose tests passed.
     - name: Upload test diagnostics
@@ -152,5 +216,5 @@ jobs:
       if: always()
       continue-on-error: true
       with:
-        name: integration-test-diagnostics-${{ matrix.os }}-${{ matrix.shard }}
+        name: integration-test-diagnostics-${{ matrix.os }}-${{ matrix.shard }}-${{ inputs.config }}
         path: dafny/Source/*/TestResults/*.trx
