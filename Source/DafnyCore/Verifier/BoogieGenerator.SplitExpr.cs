@@ -330,8 +330,7 @@ namespace Dafny {
                 bvars.AddRange(ihNames.Variables);
                 Bpl.Expr ih;
                 var tr = TrTrigger(etran, e.Attributes, expr.Origin, substMap, names: ihNames, boundVariables: bvars);
-                ih = new Bpl.ForallExpr(expr.Origin, bvars, tr,
-                  BplImp(BplAnd(ihNames.Definitions(etran), typeAntecedent), ihNames.Replace(etran, ihBody)));
+                ih = new Bpl.ForallExpr(expr.Origin, bvars, tr, BplImp(typeAntecedent, ihNames.ReplaceUnderDefinitions(etran, ihBody)));
 
                 // More precisely now:
                 //   (forall n :: n-has-expected-type && (forall k :: k < n ==> P(k)) && case0(n)   ==> P(n))

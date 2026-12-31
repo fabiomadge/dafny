@@ -2016,10 +2016,9 @@ BplBoundVar(varNameGen.FreshId(string.Format("#{0}#", bv.Name)), Predef.BoxType,
           }
           // Create a list of all possible bound variables
           var bvarsAndAntecedents = TrBoundVariables_SeparateWhereClauses(e.BoundVars);
-          // Those of named terms come first, so that the variables that their definitions mention are kept
           var names = new NamedTerms(BoogieGenerator, e.Attributes);
-          bvarsAndAntecedents.InsertRange(0, names.VariablesAndDefinitions(this));
-          canCall = names.Replace(this, canCall);
+          bvarsAndAntecedents.AddRange(names.Variables.ConvertAll(variable => Tuple.Create(variable, (Boogie.Expr)null)));
+          canCall = names.ReplaceUnderDefinitions(this, canCall);
           // Produce the quantified CanCall expression, with a suitably reduced set of bound variables
           var tr = BoogieGenerator.TrTrigger(this, e.Attributes, expr.Origin, names: names,
             boundVariables: bvarsAndAntecedents.ConvertAll(x => x.Item1));

@@ -195,8 +195,7 @@ public partial class BoogieGenerator {
         p = Substitute(expr.Term, null, substMap);
         post = BplAnd(post, callEtran.CanCallAssumption(p));
         post = BplAnd(post, callEtran.TrExpr(p));
-        post = names.Replace(callEtran, post);
-        typeAndAdditionalAntecedents = BplAnd(names.Definitions(callEtran), typeAndAdditionalAntecedents);
+        post = names.ReplaceUnderDefinitions(callEtran, post);
       } else {
         typeAndAdditionalAntecedents = initEtran.TrBoundVariablesRename(boundVars, bvars, out substMap);
         if (additionalRange != null) {
