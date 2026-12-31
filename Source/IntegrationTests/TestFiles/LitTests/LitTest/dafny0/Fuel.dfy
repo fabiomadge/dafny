@@ -63,7 +63,7 @@ module TestModule2 {
         if * {
             assert pos3(y) == 5 + pos3(y - 5);  // Just enough fuel to get here
         } else {
-            assert pos3(y) == 6 + pos3(y - 6);  // error: Should fail even with a boost, since boost is too small
+            assert pos3(y) == 6 + pos3(y - 6);  // The boost is too small for this, but the solver may prove it anyway
         }
     }
     method test4(y: int, z: int) requires y > 5 requires z < 0 {
