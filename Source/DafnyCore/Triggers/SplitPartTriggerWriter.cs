@@ -87,12 +87,10 @@ class SplitPartTriggerWriter {
     // rewrite quantifier to avoid matching loops
     // before:
     //    assert forall i :: 0 <= i < a.Length-1 ==> a[i] <= a[i+1];
-    // after:
-    //    assert forall i,j :: j == i+1 ==> 0 <= i < a.Length-1 ==> a[i] <= a[j];
-    // ExprSubstituter defines a name inside every quantifier around a use of it, so its term can use the variables in scope
-    // throughout the part and those of the quantifiers inside it, but not those of other binders
+    // after, in the verifier's translation:
+    //    assert forall i,j {:trigger a[i], a[j]} :: j == i+1 ==> 0 <= i < a.Length-1 ==> a[i] <= a[j];
+    // The verifier binds a name in its translation of the part, so its term can use only the variables in scope there
     var inScope = VariablesInScope();
-    inScope.UnionWith(NestedQuantifierVariables(Comprehension));
     var substMap = new List<Tuple<Expression, IdentifierExpr>>();
     foreach (var triggerMatch in loopingMatches) {
       var e = triggerMatch.OriginalExpr;
@@ -114,24 +112,15 @@ class SplitPartTriggerWriter {
       }
     }
 
-    var expr = (QuantifierExpr)Comprehension;
-    if (substMap.Count > 0) {
-      var s = new ExprSubstituter(substMap);
-      expr = s.Substitute(Comprehension) as QuantifierExpr;
-      NamedExpressions.AddRange(substMap);
-    } else {
-      // make a copy of the expr
-      if (expr is ForallExpr) {
-        expr = new ForallExpr(expr.Origin, expr.BoundVars, expr.Range, expr.Term,
-          TriggerUtils.CopyAttributes(expr.Attributes)) { Type = expr.Type, Bounds = expr.Bounds };
-      } else {
-        expr = new ExistsExpr(expr.Origin, expr.BoundVars, expr.Range, expr.Term,
-          TriggerUtils.CopyAttributes(expr.Attributes)) { Type = expr.Type, Bounds = expr.Bounds };
-      }
+    var quantifier = (QuantifierExpr)Comprehension;
+    var s = new NamedTermSubstituter(substMap, reporter.Options);
+    var range = quantifier.Range == null ? null : s.Substitute(quantifier.Range);
+    var term = s.Substitute(quantifier.Term);
+    var used = substMap.FindAll(x => s.Used.Contains(x.Item2));
+    if (used.Count != 0) {
+      NamedExpressions.AddRange(used);
+      Comprehension = Bind(quantifier, range, term, used);
     }
-    var qq = expr;
-
-    Comprehension = qq;
     Candidates.Clear();
     CandidateTerms.Clear();
     loopingMatches.Clear();
@@ -143,18 +132,56 @@ class SplitPartTriggerWriter {
     // user provided triggers not mention all boundvars
   }
 
-  // The variables of the quantifiers inside the expression that occur only inside their quantifier: not those of a
-  // binding guard, which its then-branch uses too, nor any inside statements, which can have binding guards as well
-  private static IEnumerable<IVariable> NestedQuantifierVariables(Expression expr) {
-    foreach (var e in expr.SubExpressions) {
-      if (e is QuantifierExpr quantifier && !(expr is ITEExpr { IsBindingGuard: true } ite && ite.Test == e)) {
-        foreach (var variable in quantifier.BoundVars) {
-          yield return variable;
+  /// <summary>
+  /// A copy of the quantifier with the range and term given that also binds each name's variable to its term, as the
+  /// verifier's translation does, which keeps the term's own subterms as candidates
+  /// </summary>
+  private static QuantifierExpr Bind(QuantifierExpr quantifier, Expression range, Expression term,
+    List<Tuple<Expression, IdentifierExpr>> names) {
+    foreach (var (named, variable) in names) {
+      var definition = new BinaryExpr(quantifier.Origin, BinaryExpr.ResolvedOpcode.EqCommon, variable, named);
+      range = range == null ? definition : new BinaryExpr(quantifier.Origin, BinaryExpr.ResolvedOpcode.And, definition, range);
+    }
+    var boundVars = quantifier.BoundVars.Concat(names.Select(x => (BoundVar)x.Item2.Var)).ToList();
+    var attributes = TriggerUtils.CopyAttributes(quantifier.Attributes);
+    return quantifier is ForallExpr
+      ? new ForallExpr(quantifier.Origin, boundVars, range, term, attributes) { Type = quantifier.Type }
+      : new ExistsExpr(quantifier.Origin, boundVars, range, term, attributes) { Type = quantifier.Type };
+  }
+
+  /// <summary>
+  /// Replaces each term with its variable. A term that reads the heap is not replaced inside an "old" or a lambda, where
+  /// it reads another heap and the verifier does not replace it either.
+  /// </summary>
+  private class NamedTermSubstituter : Substituter {
+    private readonly List<(Expression Term, IdentifierExpr Variable, bool ReadsHeap)> terms = [];
+    private bool otherHeap;
+    public readonly HashSet<IdentifierExpr> Used = [];
+
+    public NamedTermSubstituter(List<Tuple<Expression, IdentifierExpr>> substMap, DafnyOptions options)
+      : base(null, new Dictionary<IVariable, Expression>(), new Dictionary<TypeParameter, Type>()) {
+      foreach (var (term, variable) in substMap) {
+        var readsHeap = false;
+        FreeVariablesUtil.ComputeFreeVariables(options, term, new HashSet<IVariable>(), ref readsHeap);
+        terms.Add((term, variable, readsHeap));
+      }
+    }
+
+    public override Expression Substitute(Expression expr) {
+      foreach (var (term, variable, readsHeap) in terms) {
+        if (!(readsHeap && otherHeap) && ExprExtensions.ExpressionEq(expr, term)) {
+          Used.Add(variable);
+          return variable;
         }
       }
-      foreach (var variable in NestedQuantifierVariables(e)) {
-        yield return variable;
+      if (expr is not (OldExpr or LambdaExpr)) {
+        return base.Substitute(expr);
       }
+      var outer = otherHeap;
+      otherHeap = true;
+      var result = base.Substitute(expr);
+      otherHeap = outer;
+      return result;
     }
   }
 
@@ -243,10 +270,18 @@ class SplitPartTriggerWriter {
   }
 
   private void AddTriggerAttribute(SystemModuleManager systemModuleManager) {
+    // A trigger has each named term where the copy has its variable. Only a translation that binds a variable to each
+    // term can use such a trigger, so it is internal, as the terms are
+    var terms = new Substituter(null, NamedExpressions.ToDictionary(x => x.Item2.Var, x => x.Item1),
+      new Dictionary<TypeParameter, Type>());
     foreach (var candidate in Candidates) {
-      Comprehension.Attributes = new Attributes("trigger",
-        candidate.Terms.ConvertAll(t => Expression.WrapAsParsedStructureIfNecessary(t.Expr, systemModuleManager)),
+      Comprehension.Attributes = new Attributes(NamedExpressions.Count == 0 ? "trigger" : "_trigger",
+        candidate.Terms.ConvertAll(t => Expression.WrapAsParsedStructureIfNecessary(
+          NamedExpressions.Count == 0 ? t.Expr : terms.Substitute(t.Expr), systemModuleManager)),
         Comprehension.Attributes);
+    }
+    if (Candidates.Count != 0 && NamedExpressions.Count != 0) {
+      Comprehension.Attributes = new Attributes("_named", NamedExpressions.ConvertAll(x => x.Item1), Comprehension.Attributes);
     }
   }
 
@@ -256,7 +291,8 @@ class SplitPartTriggerWriter {
   }
 
   private bool NeedsAutoTriggers() {
-    return !Attributes.Contains(Comprehension.Attributes, "trigger") && WantsAutoTriggers();
+    return !Attributes.Contains(Comprehension.Attributes, "trigger") && !Attributes.Contains(Comprehension.Attributes, "_trigger") &&
+           WantsAutoTriggers();
   }
 
   bool WantsMatchingLoopRewrite() {
