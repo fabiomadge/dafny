@@ -42,31 +42,17 @@ jobs:
         wget -qO- https://github.com/dafny-lang/solver-builds/releases/download/snapshot-2026-04-03/z3-4.16.0-x64-ubuntu-24.04-bin.zip | bsdtar -xf -
         mv z3-* dafny/Binaries/z3/bin/
         chmod +x dafny/Binaries/z3/bin/z3-*
+    # The checks below only run the dafny CLI, so the rest of the solution is not built
     - name: Build Dafny
       working-directory: dafny
-      run: dotnet build Source/Dafny.slnx
+      run: dotnet build Source/Dafny/Dafny.csproj
     - name: Check generated error catalog
       run: |
         which java
         chmod +x dafny/docs/HowToFAQ/make-error-catalog
         ./dafny/docs/HowToFAQ/make-error-catalog
-    - name: Check Error Catalog examples
-      run: |
-        cd dafny/docs
-        chmod +x ./check-examples
-        PATH=../bin:$PATH ./check-examples HowToFAQ/Errors-*.md || ( echo Tests Failed; exit 1 ) && echo Tests Succeeded
-    - name: Check OnlineTutorial examples
-      run: |
-        cd dafny/docs
-        chmod +x ./check-examples
-        PATH=../bin:$PATH ./check-examples OnlineTutorial/*.md || ( echo Tests Failed; exit 1 ) && echo Tests Succeeded
-    - name: Check Reference Manual examples
-      run: |
-        cd dafny/docs
-        chmod +x ./check-examples
-        PATH=../bin:$PATH ./check-examples DafnyRef/*.md || ( echo Tests Failed; exit 1 ) && echo Tests Succeeded
-    - name: Check VerificationOptimization examples
-      run: |
-        cd dafny/docs
-        chmod +x ./check-examples
-        PATH=../bin:$PATH ./check-examples VerificationOptimization/*.md || ( echo Tests Failed; exit 1 ) && echo Tests Succeeded
+    # The Error Catalog, the Online Tutorial, the Reference Manual and the Verification Optimization guide,
+    # one file per core at a time
+    - name: Check documentation examples
+      working-directory: dafny/docs
+      run: ./check-examples -j "$(nproc)" HowToFAQ/Errors-*.md OnlineTutorial/*.md DafnyRef/*.md VerificationOptimization/*.md || ( echo Tests Failed; exit 1 ) && echo Tests Succeeded
