@@ -182,7 +182,14 @@ ghost predicate NestedFirst(s: seq<int>) {
   forall i | 0 < i < |s| :: (forall m | 0 <= m < i :: s[m] <= s[i - 1]) || s[i - 1] <= s[i]
 }
 
-// A term with the variable of a nested quantifier, as i + j, has no name
+// The term mentions the variable of a negated exists, which each instance of the enclosing quantifier instantiates, so
+// the warning says how to break the loop
+ghost predicate InnerNegatedExists() {
+  forall i :: F(i) <= 0 || !(exists j :: P(j) && F(i + j) <= 0)
+}
+
+// Naming the term in a forall inside an exists would not break the loop, as the solver gives j a new value in each
+// instance of the exists, so the warning does not suggest it
 method InnerBinder() {
   assume {:axiom} P(0) && P(1);
   assume {:axiom} exists i :: forall j {:trigger P(j)} :: P(j) ==> F(i) <= F(i + j);
