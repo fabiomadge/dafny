@@ -17,6 +17,19 @@ on:
         type: string
         required: false
         default: ""
+      # Measurement only:
+      config:
+        type: string
+        default: ''
+      runner:
+        type: string
+        default: ''
+      batch:
+        type: string
+        default: 'true'
+      coverage:
+        type: string
+        default: 'true'
 
 jobs:
   # This job is used to dynamically calculate the matrix dimensions.
@@ -47,7 +60,7 @@ jobs:
   test:
     needs: populate-matrix-dimensions
     timeout-minutes: 120
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ inputs.runner != '' && inputs.runner || matrix.os }}
     strategy:
       matrix:
         os: ${{ fromJson(needs.populate-matrix-dimensions.outputs.os-list) }}
@@ -132,8 +145,17 @@ jobs:
     - if: runner.os != 'Windows' && inputs.all_platforms
       run: |
         unzip dafny/Package/CI.zip -d unzippedRelease
+    - name: "Measurement: load Z3 (arm64)"
+      if: "!inputs.all_platforms && runner.arch == 'ARM64'"
+      run: |
+        mkdir -p dafny/Binaries/z3/bin unzippedRelease/dafny/z3/bin
+        curl -fsSL -o z3.zip https://github.com/Z3Prover/z3/releases/download/z3-4.16.0/z3-4.16.0-arm64-glibc-2.38.zip
+        unzip -q -j z3.zip z3-4.16.0-arm64-glibc-2.38/bin/z3 -d z3
+        mv z3/z3 dafny/Binaries/z3/bin/z3-4.16.0
+        chmod +x dafny/Binaries/z3/bin/z3-4.16.0
+        ln dafny/Binaries/z3/bin/z3-4.16.0 unzippedRelease/dafny/z3/bin/z3-4.16.0
     - name: Load Z3
-      if: "!inputs.all_platforms"
+      if: "!inputs.all_platforms && runner.arch != 'ARM64'"
       run: |
         sudo apt-get update && sudo apt-get install -qq libarchive-tools
         mkdir -p dafny/Binaries/z3/bin
@@ -162,6 +184,11 @@ jobs:
       run: |
         cd dafny/docs
         ./check-examples -c HowToFAQ/Errors-*.md
+    - name: "Measurement: start the monitor"
+      if: runner.os == 'Linux'
+      run: |
+        nproc; lscpu | grep -E "Model name|Thread|Core"; free -m
+        nohup python3 dafny/.github/measure/monitor.py "$GITHUB_WORKSPACE/monitor.jsonl" 10 > /dev/null 2>&1 &
     - name: Run integration tests (non-Windows)
       if: runner.os != 'Windows'
       working-directory: dafny
@@ -169,10 +196,17 @@ jobs:
         XUNIT_SHARD: ${{ matrix.shard }}
         XUNIT_SHARD_COUNT: ${{ inputs.num_shards }}
         DAFNY_INTEGRATION_TESTS_ONLY_COMPILERS: ${{ inputs.compilers }}
-        DAFNY_INTEGRATION_TESTS_BATCH: true
+        DAFNY_INTEGRATION_TESTS_BATCH: ${{ inputs.batch }}
       run: |
         ${{ inputs.all_platforms }} && export DAFNY_RELEASE="${{ github.workspace }}/unzippedRelease/dafny"
-        dotnet test --project Source/IntegrationTests --results-directory Source/IntegrationTests/TestResults --report-trx --report-trx-filename "IntegrationTests_{time}.trx" --coverage --coverage-output-format cobertura --coverage-settings Source/coverage-settings.xml
+        dotnet test --project Source/IntegrationTests --results-directory Source/IntegrationTests/TestResults --report-trx --report-trx-filename "IntegrationTests_{time}.trx" ${{ inputs.coverage == 'true' && '--coverage --coverage-output-format cobertura --coverage-settings Source/coverage-settings.xml' || '' }}
+    - name: "Measurement: upload the monitor"
+      uses: actions/upload-artifact@v7
+      if: always() && runner.os == 'Linux'
+      continue-on-error: true
+      with:
+        name: monitor-${{ matrix.shard }}-${{ inputs.config }}
+        path: monitor.jsonl
     # Only test-coverage-analysis reads coverage, and only from ubuntu, so the other platforms
     # do not upload it at all. This one stays strict: that job runs with fail_below_min, so a
     # missing shard would resurface there as an unexplained coverage drop.
@@ -180,7 +214,7 @@ jobs:
       uses: actions/upload-artifact@v7
       if: always() && matrix.os == 'ubuntu-24.04'
       with:
-        name: integration-test-coverage-${{ matrix.os }}-${{ matrix.shard }}
+        name: integration-test-coverage-${{ matrix.os }}-${{ matrix.shard }}-${{ inputs.config }}
         path: dafny/Source/*/TestResults/*.cobertura.xml
     # Nothing consumes these, so a flaked upload must not fail a job whose tests passed.
     - name: Upload test diagnostics
@@ -188,5 +222,5 @@ jobs:
       if: always()
       continue-on-error: true
       with:
-        name: integration-test-diagnostics-${{ matrix.os }}-${{ matrix.shard }}
+        name: integration-test-diagnostics-${{ matrix.os }}-${{ matrix.shard }}-${{ inputs.config }}
         path: dafny/Source/*/TestResults/*.trx
