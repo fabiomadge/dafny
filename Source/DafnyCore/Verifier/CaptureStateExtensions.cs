@@ -1,6 +1,4 @@
-#nullable disable
 using System.Collections.Generic;
-using System.Diagnostics.Contracts;
 using Bpl = Microsoft.Boogie;
 
 namespace Dafny {
@@ -15,20 +13,16 @@ namespace Dafny {
     }
 
     private static Bpl.Cmd CaptureState(DafnyOptions options, Statement stmt) {
-      Contract.Requires(stmt != null);
-      Contract.Ensures(Contract.Result<Bpl.Cmd>() != null);
       return CaptureState(options, stmt.EndToken, true, null);
     }
 
-    internal static void AddCaptureState(this BoogieStmtListBuilder builder, IOrigin tok, bool isEndToken, string /*?*/ additionalInfo) {
+    internal static void AddCaptureState(this BoogieStmtListBuilder builder, IOrigin tok, bool isEndToken, string? additionalInfo) {
       if (builder.Options.ExpectingModel || builder.Options.TestGenOptions.Mode != TestGenerationOptions.Modes.None) {
         builder.Add(CaptureState(builder.Options, tok, isEndToken, additionalInfo));
       }
     }
 
-    private static Bpl.Cmd CaptureState(DafnyOptions options, IOrigin tok, bool isEndToken, string/*?*/ additionalInfo) {
-      Contract.Requires(tok != null);
-      Contract.Ensures(Contract.Result<Bpl.Cmd>() != null);
+    private static Bpl.Cmd CaptureState(DafnyOptions options, IOrigin tok, bool isEndToken, string? additionalInfo) {
       string description;
       if (options.TestGenOptions.Mode != TestGenerationOptions.Modes.None && tok.val != null && tok.val.StartsWith("#")) {
         description = $"{tok.OriginToString(options)}{(additionalInfo == null ? tok.val : (": " + additionalInfo))}";

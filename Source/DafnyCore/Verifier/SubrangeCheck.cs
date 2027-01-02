@@ -1,10 +1,7 @@
-#nullable disable
-using JetBrains.Annotations;
-
 namespace Dafny;
 
 public class SubrangeCheck : ProofObligationDescription {
-  public override DafnyDiagnostic GetDiagnostic(TokenRange range) {
+  public override DafnyDiagnostic? GetDiagnostic(TokenRange range) {
     if (!isSubset && !isCertain) {
       return new DafnyDiagnostic(MessageSource.Verifier, "NotInstanceOfType", range, [sourceType, targetType],
         ErrorLevel.Error, []);
@@ -33,11 +30,11 @@ public class SubrangeCheck : ProofObligationDescription {
   private readonly bool isSubset;
   private readonly bool isCertain;
   private readonly string cause;
-  private readonly Expression check;
+  private readonly Expression? check;
 
   public SubrangeCheck(
     string prefix, string sourceType, string targetType,
-    bool isSubset, bool isCertain, [CanBeNull] string cause, [CanBeNull] Expression check
+    bool isSubset, bool isCertain, string? cause, Expression? check
   ) {
     this.prefix = prefix;
     this.sourceType = sourceType;
@@ -48,7 +45,7 @@ public class SubrangeCheck : ProofObligationDescription {
     this.check = check;
   }
 
-  public override Expression GetAssertedExpr(DafnyOptions options) {
+  public override Expression? GetAssertedExpr(DafnyOptions options) {
     return check;
   }
 }

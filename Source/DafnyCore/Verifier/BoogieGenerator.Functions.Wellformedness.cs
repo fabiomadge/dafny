@@ -1,4 +1,3 @@
-#nullable disable
 using System.Collections.Generic;
 using System.Diagnostics.Contracts;
 using System.Linq;
@@ -104,7 +103,7 @@ public partial class BoogieGenerator {
       // Check well-formedness of any default-value expressions (before assuming preconditions).
       delayer.DoWithDelayedReadsChecks(true, wfo => {
         foreach (var formal in f.Ins.Where(formal => formal.DefaultValue != null)) {
-          var e = formal.DefaultValue;
+          var e = formal.DefaultValue!;
           generator.CheckWellformed(e, wfo, locals, builder,
             etran.WithReadsFrame(etran.readsFrame, null)); // No frame scope for default values
           builder.Add(new AssumeCmd(e.Origin, etran.CanCallAssumption(e)));
@@ -147,7 +146,7 @@ public partial class BoogieGenerator {
 
       // check well-formedness of the decreases clauses (including termination, but no reads checks)
       builder.Add(new CommentCmd("Check well-formedness of the decreases clause"));
-      foreach (Expression p in f.Decreases.Expressions) {
+      foreach (Expression p in f.Decreases.Expressions!) {
         generator.CheckWellformed(p, new WFOptions(null, false), locals, builder, etran);
       }
 

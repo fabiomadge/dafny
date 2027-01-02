@@ -295,7 +295,7 @@ public partial class BoogieGenerator {
       var desc = new ModifyFrameSubset(
         "call",
         frameExpressions,
-        methodCodeContext.Modifies.Expressions
+        methodCodeContext.Modifies.Expressions!
       );
       // ... but that substitution isn't needed for frames passed to CheckFrameSubset
       var modifiesSubst = new Substituter(null, new(), tySubst);

@@ -1,4 +1,3 @@
-#nullable disable
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -45,8 +44,6 @@ public partial class BoogieGenerator {
   /// There is also a specialized version of (*) for least predicates.
   /// </summary>
   void AddPrefixPredicateAxioms(PrefixPredicate pp) {
-    Contract.Requires(pp != null);
-    Contract.Requires(Predef != null);
     var co = pp.ExtremePred;
     var tok = pp.Origin;
     var etran = new ExpressionTranslator(this, Predef, tok, pp);
@@ -69,7 +66,7 @@ public partial class BoogieGenerator {
       prefixArgsLimitedM.Add(s);
     }
 
-    Bpl.Expr h;
+    Bpl.Expr? h;
     if (pp.ReadsHeap) {
       var heapIdent = new Bpl.TypedIdent(tok, Predef.HeapVarName, Predef.HeapType);
       var bv = new Bpl.BoundVariable(tok, heapIdent);
@@ -104,9 +101,9 @@ public partial class BoogieGenerator {
       ante = BplAnd(ante, wh);
     }
 
-    Bpl.Expr kWhere = null, kId = null, mId = null;
-    Bpl.Variable k = null;
-    Bpl.Variable m = null;
+    Bpl.Expr? kWhere = null, kId = null, mId = null;
+    Bpl.Variable? k = null;
+    Bpl.Variable? m = null;
 
     // DR: Changed to add the pp formals instead of co (since types would otherwise be wrong)
     //     Note that k is not added to bvs or coArgs.
@@ -144,7 +141,7 @@ public partial class BoogieGenerator {
       }
     }
 
-    Contract.Assert(k != null && m != null); // the loop should have filled these in
+    Contract.Assert(k != null && m != null && kId != null && mId != null); // the loop should have filled these in
 
     var funcID = new Bpl.IdentifierExpr(tok, co.FullSanitizedName, TrType(co.ResultType));
     var coAppl = new Bpl.NAryExpr(tok, new Bpl.FunctionCall(funcID), coArgs);
@@ -248,8 +245,6 @@ public partial class BoogieGenerator {
   /// pp(_k - 1, s).
   /// </summary>
   Expression PrefixSubstitution(PrefixPredicate pp, Expression body) {
-    Contract.Requires(pp != null);
-
     var typeMap = Util.Dict<TypeParameter, Type>(pp.ExtremePred.TypeArgs, Map(pp.TypeArgs, x => new UserDefinedType(x)));
 
     var paramMap = new Dictionary<IVariable, Expression>();
@@ -271,7 +266,6 @@ public partial class BoogieGenerator {
 
     if (pp.K.Type.IsBigOrdinalType) {
       // 0 < k.Offset
-      Contract.Assume(program.SystemModuleManager.ORDINAL_Offset != null);  // should have been filled in by the resolver
       var kOffset = new MemberSelectExpr(pp.Origin, k, program.SystemModuleManager.ORDINAL_Offset);
       var kIsPositive = Expression.CreateLess(Expression.CreateIntLiteral(pp.Origin, 0), kOffset);
       var kIsLimit = Expression.CreateEq(Expression.CreateIntLiteral(pp.Origin, 0), kOffset, Type.Int);

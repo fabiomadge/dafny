@@ -199,6 +199,6 @@ public class MatchStmtVerifier {
       els = null;
     }
 
-    builder.Add(ifCmd);
+    builder.Add(ifCmd!);
   }
 }

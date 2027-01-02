@@ -1,4 +1,3 @@
-#nullable disable
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
@@ -6,7 +5,6 @@ using System.Diagnostics.Contracts;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Text;
-using JetBrains.Annotations;
 using Microsoft.Boogie;
 
 namespace Dafny;
@@ -15,13 +13,13 @@ using Boogie = Microsoft.Boogie;
 using BaseTypes = Microsoft.BaseTypes;
 
 public abstract class ProofObligationDescription : Boogie.ProofObligationDescription {
-  public virtual DafnyDiagnostic GetDiagnostic(TokenRange range) => null;
+  public virtual DafnyDiagnostic? GetDiagnostic(TokenRange range) => null;
 
   public virtual bool IsImplicit => true;
 
   // An expression that, if verified, would trigger a success for this ProofObligationDescription
   // It is only printed for the user, so it does not need to be resolved.
-  public virtual Expression GetAssertedExpr(DafnyOptions options) {
+  public virtual Expression? GetAssertedExpr(DafnyOptions options) {
     return null;
   }
 
@@ -74,7 +72,7 @@ public abstract class ProofObligationDescription : Boogie.ProofObligationDescrip
 
   public virtual bool ProvedOutsideUserCode => false;
 
-  public virtual string GetExtraExplanation() {
+  public virtual string? GetExtraExplanation() {
     return null;
   }
 }
@@ -235,14 +233,12 @@ public class FloatCollectionEqualityWellformedness : ProofObligationDescription 
         $"map<_, {floatTypeName}>";
     } else if (collectionType is UserDefinedType udt && udt.ResolvedClass != null) {
       return $"datatype '{udt.ResolvedClass.Name}' containing {floatTypeName}";
-    } else if (collectionType != null) {
-      return $"type containing {floatTypeName}";
     }
     return $"type containing {floatTypeName}";
   }
 
   public override Expression GetAssertedExpr(DafnyOptions options) {
-    return new LiteralExpr(collectionType?.Origin ?? Dafny.Token.NoToken, false);
+    return new LiteralExpr(collectionType.Origin, false);
   }
 }
 
@@ -687,9 +683,9 @@ public class IsAllocated : ProofObligationDescription {
   public override string ShortDescription => $"{what} allocated";
 
   private readonly string what;
-  [CanBeNull] private readonly string when;
+  private readonly string? when;
   private readonly Expression expr;
-  [CanBeNull] private readonly Label atLabel;
+  private readonly Label? atLabel;
   private bool plural;
   private string WhenSuffix => when is null ? "" : $" {when}";
   private string PluralSuccess => plural ? "each " : "";
@@ -700,7 +696,7 @@ public class IsAllocated : ProofObligationDescription {
            + " arguments can refer to expressions possibly unallocated in the previous state";
   }
 
-  public IsAllocated(string what, string when, Expression expr, [CanBeNull] Label atLabel = null, bool plural = false) {
+  public IsAllocated(string what, string? when, Expression expr, Label? atLabel = null, bool plural = false) {
     this.what = what;
     this.when = when;
     this.expr = expr;
@@ -749,8 +745,8 @@ public class IsOlderProofObligation : ProofObligationDescription {
 //// Contract constraints
 
 public abstract class ProofObligationDescriptionCustomMessages : ProofObligationDescription {
-  protected readonly string customErrMsg;
-  private readonly string customSuccessMsg;
+  protected readonly string? customErrMsg;
+  private readonly string? customSuccessMsg;
 
   public override string SuccessDescription =>
     customSuccessMsg ?? DefaultSuccessDescription;
@@ -759,7 +755,7 @@ public abstract class ProofObligationDescriptionCustomMessages : ProofObligation
   public override string FailureDescription =>
     customErrMsg ?? DefaultFailureDescription;
   public abstract string DefaultFailureDescription { get; }
-  public ProofObligationDescriptionCustomMessages([CanBeNull] string customErrMsg, [CanBeNull] string customSuccessMsg) {
+  public ProofObligationDescriptionCustomMessages(string? customErrMsg, string? customSuccessMsg) {
     this.customErrMsg = customErrMsg;
     this.customSuccessMsg = customSuccessMsg;
   }
@@ -774,14 +770,14 @@ public class PreconditionSatisfied : ProofObligationDescriptionCustomMessages {
 
   public override string ShortDescription => "precondition";
 
-  private readonly Expression expr;
+  private readonly Expression? expr;
 
-  public PreconditionSatisfied(Expression expr, [CanBeNull] string customErrMsg, [CanBeNull] string customSuccessMsg)
+  public PreconditionSatisfied(Expression? expr, string? customErrMsg, string? customSuccessMsg)
     : base(customErrMsg, customSuccessMsg) {
     this.expr = expr;
   }
 
-  public override Expression GetAssertedExpr(DafnyOptions options) {
+  public override Expression? GetAssertedExpr(DafnyOptions options) {
     return expr;
   }
 }
@@ -807,7 +803,7 @@ public class AssertStatementDescription : ProofObligationDescriptionCustomMessag
   // assumptions.
   public bool IsIntentionalContradiction => Attributes.Contains(AssertStatement.Attributes, "contradiction");
 
-  public AssertStatementDescription(PredicateStmt assertStmt, [CanBeNull] string customErrMsg, [CanBeNull] string customSuccessMsg)
+  public AssertStatementDescription(PredicateStmt assertStmt, string? customErrMsg, string? customSuccessMsg)
     : base(customErrMsg, customSuccessMsg) {
     this.AssertStatement = assertStmt;
   }
@@ -825,14 +821,14 @@ public class RequiresDescription : ProofObligationDescriptionCustomMessages {
 
   public override string ShortDescription => "requires";
 
-  private readonly Expression expr;
+  private readonly Expression? expr;
 
-  public RequiresDescription(Expression expr, [CanBeNull] string customErrMsg, [CanBeNull] string customSuccessMsg)
+  public RequiresDescription(Expression? expr, string? customErrMsg, string? customSuccessMsg)
     : base(customErrMsg, customSuccessMsg) {
     this.expr = expr;
   }
 
-  public override Expression GetAssertedExpr(DafnyOptions options) {
+  public override Expression? GetAssertedExpr(DafnyOptions options) {
     return expr;
   }
 }
@@ -854,16 +850,16 @@ public class EnsuresDescription : ProofObligationDescriptionCustomMessages {
 
   public override string ShortDescription => "ensures";
 
-  private readonly Expression expr;
+  private readonly Expression? expr;
 
-  public EnsuresDescription(Expression expr, [CanBeNull] string customErrMsg, [CanBeNull] string customSuccessMsg)
+  public EnsuresDescription(Expression? expr, string? customErrMsg, string? customSuccessMsg)
     : base(customErrMsg, customSuccessMsg) {
     this.expr = expr;
   }
 
   public override bool IsImplicit => false;
 
-  public override Expression GetAssertedExpr(DafnyOptions options) {
+  public override Expression? GetAssertedExpr(DafnyOptions options) {
     return expr;
   }
 }
@@ -879,7 +875,7 @@ public class LoopInvariant : ProofObligationDescriptionCustomMessages {
 
   private readonly Expression expr;
 
-  public LoopInvariant(Expression expr, [CanBeNull] string customErrMsg, [CanBeNull] string customSuccessMsg)
+  public LoopInvariant(Expression expr, string? customErrMsg, string? customSuccessMsg)
     : base(customErrMsg, customSuccessMsg) {
     this.expr = expr;
   }
@@ -905,8 +901,8 @@ public class CalculationStep : ProofObligationDescription {
     return expr;
   }
 
-  public override string GetExtraExplanation() {
-    if (hints is null || hints.Body is null || hints.Body.Count == 0) {
+  public override string? GetExtraExplanation() {
+    if (hints.Body.Count == 0) {
       return null;
     }
 
@@ -1042,7 +1038,7 @@ public class TraitFrame : ProofObligationDescription {
     this.supersetFrames = supersetFrames;
   }
 
-  public override Expression GetAssertedExpr(DafnyOptions options) {
+  public override Expression? GetAssertedExpr(DafnyOptions options) {
     return Utils.MakeDafnyMultiFrameCheck(supersetFrames, subsetFrames);
   }
 }
@@ -1090,7 +1086,7 @@ public class ModifyFrameSubset : ProofObligationDescription {
     this.supersetFrames = supersetFrames;
   }
 
-  public override Expression GetAssertedExpr(DafnyOptions options) {
+  public override Expression? GetAssertedExpr(DafnyOptions options) {
     return Utils.MakeDafnyMultiFrameCheck(supersetFrames, subsetFrames);
   }
 }
@@ -1129,13 +1125,13 @@ public class Terminates : ProofObligationDescription {
 
   private readonly bool inferredDescreases;
   private bool isLoop => prevGhostLocals is not null;
-  private readonly string hint;
+  private readonly string? hint;
   private string FormDescription => isLoop ? "expression" : "clause";
 
-  private readonly Expression allowance;
+  private readonly Expression? allowance;
   private readonly List<Expression> oldExpressions;
   private readonly List<Expression> newExpressions;
-  private readonly List<VarDeclStmt> prevGhostLocals;
+  private readonly List<VarDeclStmt>? prevGhostLocals;
   private bool allowNoChange;
 
   public override Expression GetAssertedExpr(DafnyOptions options) {
@@ -1146,7 +1142,7 @@ public class Terminates : ProofObligationDescription {
     return expr;
   }
 
-  public override string GetExtraExplanation() {
+  public override string? GetExtraExplanation() {
     var builder = new StringBuilder();
     if (prevGhostLocals is not null) {
       builder.Append("\n  with the label `LoopEntry` applied to the loop");
@@ -1163,9 +1159,9 @@ public class Terminates : ProofObligationDescription {
     return null;
   }
 
-  public Terminates(bool inferredDescreases, List<VarDeclStmt> prevGhostLocals,
-    Expression allowance, List<Expression> oldExpressions, List<Expression> newExpressions,
-    bool allowNoChange, string hint = null) {
+  public Terminates(bool inferredDescreases, List<VarDeclStmt>? prevGhostLocals,
+    Expression? allowance, List<Expression> oldExpressions, List<Expression> newExpressions,
+    bool allowNoChange, string? hint = null) {
     this.inferredDescreases = inferredDescreases;
     this.prevGhostLocals = prevGhostLocals;
     this.allowance = allowance;
@@ -1192,13 +1188,13 @@ public class DecreasesBoundedBelow : ProofObligationDescription {
   private readonly string suffix;
   private readonly int N, k;
   private readonly Expression bound;
-  private readonly List<VarDeclStmt> prevGhostLocals;
+  private readonly List<VarDeclStmt>? prevGhostLocals;
 
   public override Expression GetAssertedExpr(DafnyOptions _) {
     return bound;
   }
 
-  public override string GetExtraExplanation() {
+  public override string? GetExtraExplanation() {
     var builder = new StringBuilder();
     if (prevGhostLocals is not null) {
       builder.Append("\n  with the label `LoopEntry` applied to the loop");
@@ -1215,7 +1211,7 @@ public class DecreasesBoundedBelow : ProofObligationDescription {
     return null;
   }
 
-  public DecreasesBoundedBelow(int N, int k, string zeroStr, List<VarDeclStmt> prevGhostLocals, Expression bound, string suffix) {
+  public DecreasesBoundedBelow(int N, int k, string zeroStr, List<VarDeclStmt>? prevGhostLocals, Expression bound, string suffix) {
     this.N = N;
     this.k = k;
     this.zeroStr = zeroStr;
@@ -1237,9 +1233,9 @@ public class Modifiable : ProofObligationDescription {
   private readonly string description;
   private readonly List<FrameExpression> frames;
   private readonly Expression obj;
-  private readonly Field field;
+  private readonly Field? field;
 
-  public Modifiable(string description, List<FrameExpression> frames, Expression obj, Field field) {
+  public Modifiable(string description, List<FrameExpression> frames, Expression obj, Field? field) {
     this.description = description;
     this.frames = frames;
     this.obj = obj;
@@ -1483,15 +1479,15 @@ public class WitnessCheck : ProofObligationDescription {
   private readonly string errMsg = "cannot find witness that shows type is inhabited";
   private readonly string hintMsg =
     "; try giving a hint through a 'witness' or 'ghost witness' clause, or use 'witness *' to treat as a possibly empty type";
-  private readonly string witnessString;
-  [CanBeNull] private readonly Expression witnessExpr;
+  private readonly string? witnessString;
+  private readonly Expression? witnessExpr;
 
-  public WitnessCheck(string witnessString, Expression witnessExpr = null) {
+  public WitnessCheck(string? witnessString, Expression? witnessExpr = null) {
     this.witnessString = witnessString;
     this.witnessExpr = witnessExpr;
   }
 
-  public override Expression GetAssertedExpr(DafnyOptions options) {
+  public override Expression? GetAssertedExpr(DafnyOptions options) {
     return witnessExpr ?? base.GetAssertedExpr(options);
   }
 }
@@ -1705,10 +1701,10 @@ public class SequenceSelectRangeValid : ProofObligationDescription {
 
   private readonly string what;
   private readonly Expression sequence;
-  private readonly Expression lowerBound;
+  private readonly Expression? lowerBound;
   private readonly Expression upperBound;
 
-  public SequenceSelectRangeValid(Expression sequence, Expression lowerBound, Expression upperBound, string what) {
+  public SequenceSelectRangeValid(Expression sequence, Expression? lowerBound, Expression upperBound, string what) {
     this.what = what;
     this.sequence = sequence;
     this.lowerBound = lowerBound;
@@ -1803,7 +1799,7 @@ public class ArrayInitSizeValid : ProofObligationDescription {
 
   private readonly AllocateArray rhs;
   private readonly Expression dim;
-  private int size => rhs.InitDisplay.Count;
+  private int size => rhs.InitDisplay!.Count;
 
   public ArrayInitSizeValid(AllocateArray rhs, Expression dim) {
     this.rhs = rhs;
@@ -1811,7 +1807,7 @@ public class ArrayInitSizeValid : ProofObligationDescription {
   }
 
   public override Expression GetAssertedExpr(DafnyOptions options) {
-    var initDisplaySize = new UnaryOpExpr(rhs.Origin, UnaryOpExpr.Opcode.Cardinality, new SeqDisplayExpr(rhs.Origin, rhs.InitDisplay));
+    var initDisplaySize = new UnaryOpExpr(rhs.Origin, UnaryOpExpr.Opcode.Cardinality, new SeqDisplayExpr(rhs.Origin, rhs.InitDisplay!));
     return new BinaryExpr(dim.Origin, BinaryExpr.Opcode.Eq, dim, initDisplaySize);
   }
 }
@@ -2088,7 +2084,7 @@ internal class Utils {
   /// Builds an expression that represents whether (the relevant subset of) the given `supersetFrames`
   /// permit read/modification access to all objects, arrays, and/or sets of objects/arrays in the `subsetFrames`.
   /// </summary>
-  public static Expression MakeDafnyMultiFrameCheck(List<FrameExpression> supersetFrames, List<FrameExpression> subsetFrames) {
+  public static Expression? MakeDafnyMultiFrameCheck(List<FrameExpression> supersetFrames, List<FrameExpression> subsetFrames) {
     Contract.Assert(!Function.FrameReadsDoubleStar(supersetFrames));
     if (subsetFrames.Count == 0) {
       return null;
@@ -2102,18 +2098,17 @@ internal class Utils {
   /// Builds an expression that represents whether (the relevant subset of) the given frames
   /// permit read/modification access to an object/array (or set of objects/arrays).
   /// </summary>
-  public static Expression MakeDafnyFrameCheck(List<FrameExpression> frames, Expression objOrObjSet, Field field) {
+  public static Expression MakeDafnyFrameCheck(List<FrameExpression> frames, Expression objOrObjSet, Field? field) {
     Contract.Assert(!Function.FrameReadsDoubleStar(frames));
     if (frames.Any(frame => frame.E is WildcardExpr)) {
       return new LiteralExpr(Token.NoToken, true);
     }
 
     Type objType;
-    BoundVar objVar;
+    BoundVar? objVar;
     Expression objOperand;
-    var isSetObj = objOrObjSet.Type.AsSetType != null;
-    if (isSetObj) {
-      objType = objOrObjSet.Type.AsSetType.Arg;
+    if (objOrObjSet.Type.AsSetType is { } objSetType) {
+      objType = objSetType.Arg;
       objVar = new BoundVar(Token.NoToken, "obj", objType);
       objOperand = new IdentifierExpr(Token.NoToken, objVar);
     } else {
@@ -2125,8 +2120,8 @@ internal class Utils {
     var objBaseType = objType.NormalizeExpand();
     var disjuncts = new List<Expression>();
     foreach (var frame in frames) {
-      var isSetFrame = frame.E.Type.AsSetType != null;
-      var frameObjBaseType = (isSetFrame ? frame.E.Type.AsSetType.Arg : frame.E.Type).NormalizeExpand();
+      var frameSetType = frame.E.Type.AsSetType;
+      var frameObjBaseType = (frameSetType?.Arg ?? frame.E.Type).NormalizeExpand();
       var isTypeRelated =
         objBaseType.IsSubtypeOf(frameObjBaseType, false, false) ||
         frameObjBaseType.IsSubtypeOf(objBaseType, false, false);
@@ -2135,7 +2130,7 @@ internal class Utils {
         continue;
       }
 
-      var relationOp = isSetFrame ? BinaryExpr.Opcode.In : BinaryExpr.Opcode.Eq;
+      var relationOp = frameSetType != null ? BinaryExpr.Opcode.In : BinaryExpr.Opcode.Eq;
       disjuncts.Add(new BinaryExpr(Token.NoToken, relationOp, objOperand, frame.E));
     }
 
@@ -2146,7 +2141,7 @@ internal class Utils {
 
     var check = disjuncts.Aggregate((e0, e1) =>
       new BinaryExpr(Token.NoToken, BinaryExpr.Opcode.Or, e0, e1));
-    if (!isSetObj) {
+    if (objVar == null) {
       return check;
     }
 

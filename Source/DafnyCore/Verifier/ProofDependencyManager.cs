@@ -5,7 +5,6 @@
 // SPDX-License-Identifier: MIT
 //
 //-----------------------------------------------------------------------------
-#nullable disable
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -16,21 +15,21 @@ namespace Dafny {
   public class ProofDependencyManager {
     // proof dependency tracking state
     public Dictionary<string, ProofDependency> ProofDependenciesById { get; } = new();
-    public readonly Dictionary<string, (Declaration Decl, HashSet<ProofDependency> Deps)> idsByMemberName = new();
+    public readonly Dictionary<string, (Declaration? Decl, HashSet<ProofDependency> Deps)> idsByMemberName = new();
     private UInt64 proofDependencyIdCount = 0;
-    private string currentDeclarationString;
-    private Declaration currentDeclaration;
+    private string? currentDeclarationString;
+    private Declaration? currentDeclaration;
 
     public string GetProofDependencyId(ProofDependency dep) {
       var idString = $"id{proofDependencyIdCount}";
       ProofDependenciesById[idString] = dep;
       proofDependencyIdCount++;
-      var (_, currentSet) = idsByMemberName.GetOrCreate(currentDeclarationString, () => (currentDeclaration, new HashSet<ProofDependency>()));
+      var (_, currentSet) = idsByMemberName.GetOrCreate(currentDeclarationString!, () => (currentDeclaration, new HashSet<ProofDependency>()));
       currentSet.Add(dep);
       return idString;
     }
 
-    public void SetCurrentDefinition(string verificationScopeId, Declaration decl) {
+    public void SetCurrentDefinition(string verificationScopeId, Declaration? decl) {
       currentDeclarationString = verificationScopeId;
       currentDeclaration = decl;
     }

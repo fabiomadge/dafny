@@ -5,7 +5,6 @@
 // SPDX-License-Identifier: MIT
 //
 //-----------------------------------------------------------------------------
-#nullable disable
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,7 +18,7 @@ namespace Dafny {
   public partial class BoogieGenerator {
     public partial class ExpressionTranslator {
 
-      private Expr LetCanCallAssumption(LetExpr expr, CanCallOptions cco) {
+      private Expr LetCanCallAssumption(LetExpr expr, CanCallOptions? cco) {
         if (!expr.Exact) {
           // CanCall[[ var b0,b1 :| RHS(b0,b1,g); Body(b0,b1,g,h) ]] =
           //   $let$canCall(g) &&
@@ -107,7 +106,6 @@ namespace Dafny {
       }
 
       public void TrLetExprPieces(LetExpr let, out List<Boogie.Variable> lhss, out List<Boogie.Expr> rhss) {
-        Contract.Requires(let != null);
         var substMap = new Dictionary<IVariable, Expression>();
         for (int i = 0; i < let.LHSs.Count; i++) {
           var rhs = TrExpr(let.RHSs[i]);
@@ -130,9 +128,7 @@ namespace Dafny {
       /// Also, makes sure that letSuchThatExprInfo maps e to something.
       /// </summary>
       public Expression LetDesugaring(LetExpr e) {
-        Contract.Requires(e != null);
         Contract.Requires(!e.Exact);
-        Contract.Ensures(Contract.Result<Expression>() != null);
         if (e.GetTranslationDesugaring(BoogieGenerator) == null) {
           // For let-such-that expression:
           //   var x:X, y:Y :| P(x,y,g); F(...)
@@ -167,7 +163,7 @@ namespace Dafny {
               var FVs = new HashSet<IVariable>();
               bool usesHeap = false, usesOldHeap = false;
               var FVsHeapAt = new HashSet<Label>();
-              Type usesThis = null;
+              Type? usesThis = null;
               FreeVariablesUtil.ComputeFreeVariables(options, e.RHSs[0], FVs, ref usesHeap, ref usesOldHeap, FVsHeapAt,
                 ref usesThis, false);
               var FTVs = new HashSet<TypeParameter>();
@@ -218,7 +214,7 @@ namespace Dafny {
           }
         }
 
-        return e.GetTranslationDesugaring(BoogieGenerator);
+        return e.GetTranslationDesugaring(BoogieGenerator)!;
       }
 
       private Bpl.Function AddLetSuchThatCanCallFunction(LetExpr e, LetSuchThatExprInfo info) {
@@ -252,7 +248,7 @@ namespace Dafny {
           gExprs.Add(new Bpl.IdentifierExpr(g.tok, g));
         }
 
-        Bpl.Trigger tr = null;
+        Bpl.Trigger? tr = null;
         Dictionary<IVariable, Expression> substMap = new Dictionary<IVariable, Expression>();
         Bpl.Expr antecedent = Bpl.Expr.True;
         foreach (var bv in e.BoundVars) {
@@ -269,7 +265,7 @@ namespace Dafny {
         }
 
         var i = info.FTVs.Count + (info.UsesHeap ? 1 : 0) + (info.UsesOldHeap ? 1 : 0) + info.UsesHeapAt.Count;
-        Expression receiverReplacement;
+        Expression? receiverReplacement;
         if (info.ThisType == null) {
           receiverReplacement = null;
         } else {
@@ -306,11 +302,11 @@ namespace Dafny {
       public readonly bool UsesHeap;
       public readonly bool UsesOldHeap;
       public readonly List<Label> UsesHeapAt;
-      public readonly Type ThisType; // null if 'this' is not used
+      public readonly Type? ThisType; // null if 'this' is not used
 
       public LetSuchThatExprInfo(IOrigin tok, int uniqueLetId,
         List<IVariable> freeVariables, List<TypeParameter> freeTypeVars,
-        bool usesHeap, bool usesOldHeap, ISet<Label> usesHeapAt, Type thisType, Declaration currentDeclaration) {
+        bool usesHeap, bool usesOldHeap, ISet<Label> usesHeapAt, Type? thisType, Declaration currentDeclaration) {
         Tok = tok;
         LetId = uniqueLetId;
         FTVs = freeTypeVars;
@@ -334,9 +330,6 @@ namespace Dafny {
       public LetSuchThatExprInfo(LetSuchThatExprInfo template, BoogieGenerator boogieGenerator,
         Dictionary<IVariable, Expression> substMap,
         Dictionary<TypeParameter, Type> typeMap) {
-        Contract.Requires(template != null);
-        Contract.Requires(boogieGenerator != null);
-        Contract.Requires(substMap != null);
         Tok = template.Tok;
         LetId = template.LetId; // reuse the ID, which ensures we get the same $let functions
         FTVs = template.FTVs;
@@ -351,9 +344,6 @@ namespace Dafny {
 
       public Tuple<List<Expression>, List<Type>> SkolemFunctionArgs(BoundVar bv, BoogieGenerator boogieGenerator,
         ExpressionTranslator etran) {
-        Contract.Requires(bv != null);
-        Contract.Requires(boogieGenerator != null);
-        Contract.Requires(etran != null);
         var args = new List<Expression>();
         if (ThisType != null) {
           var th = new ThisExpr(bv.Origin);
@@ -366,13 +356,10 @@ namespace Dafny {
       }
 
       public string SkolemFunctionName(BoundVar bv) {
-        Contract.Requires(bv != null);
         return string.Format("$let#{0}_{1}", LetId, bv.Name);
       }
 
       public Bpl.Expr CanCallFunctionCall(BoogieGenerator boogieGenerator, ExpressionTranslator etran) {
-        Contract.Requires(boogieGenerator != null);
-        Contract.Requires(etran != null);
         var gExprs = new List<Bpl.Expr>();
         gExprs.AddRange(Map(FTV_Types, tt => boogieGenerator.TypeToTy(tt)));
         if (UsesHeap) {
@@ -407,7 +394,6 @@ namespace Dafny {
       }
 
       public Bpl.Expr HeapExpr(BoogieGenerator boogieGenerator, bool old) {
-        Contract.Requires(boogieGenerator != null);
         return new Bpl.IdentifierExpr(Tok, old ? "$heap$old" : "$heap", boogieGenerator.Predef.HeapType);
       }
 
@@ -419,8 +405,7 @@ namespace Dafny {
       /// Note, "typeAntecedents" is meaningfully filled only if "etran" is not null.
       /// </summary>
       public List<Variable> GAsVars(BoogieGenerator boogieGenerator, bool wantFormals, out Bpl.Expr typeAntecedents,
-        ExpressionTranslator etran) {
-        Contract.Requires(boogieGenerator != null);
+        ExpressionTranslator? etran) {
         var vv = new List<Variable>();
         // first, add the type variables
         vv.AddRange(Map(FTVs, tp => NewVar(NameTypeParam(tp), boogieGenerator.Predef.Ty, wantFormals)));
@@ -487,8 +472,6 @@ namespace Dafny {
       }
 
       Bpl.Variable NewVar(string name, Bpl.Type type, bool wantFormal) {
-        Contract.Requires(name != null);
-        Contract.Requires(type != null);
         if (wantFormal) {
           return new Bpl.Formal(Tok, new Bpl.TypedIdent(Tok, name, type), true);
         } else {

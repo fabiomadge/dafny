@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: MIT
 //
 //-----------------------------------------------------------------------------
-#nullable disable
 using Dafny;
 using PODesc = Dafny.ProofObligationDescription;
 
@@ -22,9 +21,6 @@ public abstract class ProofDependency {
   public abstract TokenRange Range { get; }
 
   public string LocationString() {
-    if (Range?.StartToken is null) {
-      return "<no location>";
-    }
     var fn = Range.StartToken.filename;
     var sl = Range.StartToken.line;
     var sc = Range.StartToken.col;
@@ -32,9 +28,6 @@ public abstract class ProofDependency {
   }
 
   public string RangeString() {
-    if (Range?.StartToken is null) {
-      return "<no range>";
-    }
     var fn = Range.StartToken.filename;
     var sl = Range.StartToken.line;
     var sc = Range.StartToken.col;
@@ -44,7 +37,7 @@ public abstract class ProofDependency {
   }
 
   public string OriginalString() {
-    return Range?.PrintOriginal();
+    return Range.PrintOriginal();
   }
 }
 
@@ -174,11 +167,11 @@ public class AssumptionDependency : ProofDependency {
 
   public bool WarnWhenUnused { get; }
 
-  private readonly string comment;
+  private readonly string? comment;
 
   public Expression Expr { get; }
 
-  public AssumptionDependency(bool warnWhenUnused, string comment, Expression expr) {
+  public AssumptionDependency(bool warnWhenUnused, string? comment, Expression expr) {
     this.WarnWhenUnused = warnWhenUnused;
     this.comment = comment;
     this.Expr = expr;
@@ -208,7 +201,7 @@ public class AssignmentDependency : ProofDependency {
      "assignment (or return)";
 
   public AssignmentDependency(IOrigin rangeOrigin) {
-    this.Range = rangeOrigin.EntireRange;
+    this.Range = rangeOrigin.EntireRangeWithFallback;
   }
 }
 

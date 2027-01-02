@@ -1,6 +1,4 @@
-#nullable disable
 using System.Collections.Generic;
-using JetBrains.Annotations;
 using Microsoft.Extensions.FileSystemGlobbing.Internal.PathSegments;
 
 namespace Dafny;
@@ -75,24 +73,24 @@ public class ReadFrameSubset : ProofObligationDescription {
   public override string ShortDescription => "read frame subset";
 
   private readonly string whatKind;
-  private readonly Expression assertedExpr;
-  private readonly Expression readExpression;
-  [CanBeNull] private readonly IFrameScope scope;
+  private readonly Expression? assertedExpr;
+  private readonly Expression? readExpression;
+  private readonly IFrameScope? scope;
 
-  public ReadFrameSubset(string whatKind, FrameExpression subsetFrame, List<FrameExpression> supersetFrames, Expression readExpression = null, [CanBeNull] IFrameScope scope = null)
+  public ReadFrameSubset(string whatKind, FrameExpression subsetFrame, List<FrameExpression> supersetFrames, Expression? readExpression = null, IFrameScope? scope = null)
     : this(whatKind, [subsetFrame], supersetFrames, readExpression, scope) { }
 
-  public ReadFrameSubset(string whatKind, List<FrameExpression> subsetFrames, List<FrameExpression> supersetFrames, Expression readExpression = null, [CanBeNull] IFrameScope scope = null)
+  public ReadFrameSubset(string whatKind, List<FrameExpression> subsetFrames, List<FrameExpression> supersetFrames, Expression? readExpression = null, IFrameScope? scope = null)
     : this(whatKind, Utils.MakeDafnyMultiFrameCheck(supersetFrames, subsetFrames), readExpression, scope) { }
 
-  public ReadFrameSubset(string whatKind, Expression assertedExpr, Expression readExpression = null, [CanBeNull] IFrameScope scope = null) {
+  public ReadFrameSubset(string whatKind, Expression? assertedExpr, Expression? readExpression = null, IFrameScope? scope = null) {
     this.whatKind = whatKind;
     this.assertedExpr = assertedExpr;
     this.readExpression = readExpression;
     this.scope = scope;
   }
 
-  public override Expression GetAssertedExpr(DafnyOptions options) {
+  public override Expression? GetAssertedExpr(DafnyOptions options) {
     return assertedExpr;
   }
 }

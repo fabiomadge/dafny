@@ -1,4 +1,3 @@
-#nullable disable
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.Contracts;
@@ -60,7 +59,7 @@ public partial class BoogieGenerator {
 
           var startFuel = fuelConstant.startFuel;
           var startFuelAssert = fuelConstant.startFuelAssert;
-          var moreFuelExpr = fuelConstant.MoreFuel(sink, Predef, f.IdGenerator);
+          var moreFuelExpr = fuelConstant.MoreFuel(sink, Predef, f!.IdGenerator);
           var layer = etran.layerInterCluster.LayerN(1, moreFuelExpr);
           var layerAssert = etran.layerInterCluster.LayerN(2, moreFuelExpr);
 

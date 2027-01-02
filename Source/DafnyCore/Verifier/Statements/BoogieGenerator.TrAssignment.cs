@@ -371,13 +371,13 @@ public partial class BoogieGenerator {
       Bpl.Expr? wh;
       if (rhs is HavocRhs && localType.IsNonempty) {
         wh = GetWhereClause(tok, new Bpl.IdentifierExpr(tok, nm, ty), localType, etran, NOALLOC);
-      } else if (rhs is HavocRhs && lhsVar != null && GetDefiniteAssignmentTracker(lhsVar) != null) {
+      } else if (rhs is HavocRhs && lhsVar != null && GetDefiniteAssignmentTracker(lhsVar) is { } tracker) {
         // This "where" clause expresses that the new variable has a value of the given type only if
         // the variable has already been definitely assigned. (If it has not already been assigned,
         // then the variable will get a new value, but Dafny's definite-assignment rules prevent that
         // value from being used, so it's appropriate to use effectively-"true" as the "where" clause
         // in that case.
-        wh = BplImp(GetDefiniteAssignmentTracker(lhsVar),
+        wh = BplImp(tracker,
           GetWhereClause(tok, new Bpl.IdentifierExpr(tok, nm, ty), localType, etran, NOALLOC));
       } else {
         // In this case, it could be unsound to use a "where" clause, see issue #1619.

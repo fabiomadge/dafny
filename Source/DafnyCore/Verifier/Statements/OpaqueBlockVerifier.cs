@@ -14,7 +14,7 @@ public static class OpaqueBlockVerifier {
     generator.CheckFrameWellFormed(generator.StatementWFOptions(etran), block.Modifies.Expressions, locals, builder, etran);
     if (block.Modifies.Expressions!.Any()) {
       // Before the body, which can change what the clause denotes or exit the block early
-      var desc = new ModifyFrameSubset("opaque block", block.Modifies.Expressions, codeContext.Modifies.Expressions);
+      var desc = new ModifyFrameSubset("opaque block", block.Modifies.Expressions!, codeContext.Modifies.Expressions!);
       generator.CheckFrameSubset(block.Origin, block.Modifies.Expressions, null, null, etran, etran.ModifiesFrame(block.Origin),
         builder, desc, null);
     }

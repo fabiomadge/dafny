@@ -1,7 +1,6 @@
-#nullable disable
-
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Diagnostics.Contracts;
 using System.IO;
 using DafnyCore.Verifier;
@@ -34,12 +33,9 @@ namespace Dafny {
     }
 
     internal Bpl.Expr BplBvLiteralExpr(Bpl.IToken tok, BaseTypes.BigNum n, BitvectorType bitvectorType) {
-      Contract.Requires(tok != null);
-      Contract.Requires(bitvectorType != null);
       return BplBvLiteralExpr(tok, n, bitvectorType.Width);
     }
     internal Bpl.Expr BplBvLiteralExpr(Bpl.IToken tok, BaseTypes.BigNum n, int width) {
-      Contract.Requires(tok != null);
       Contract.Requires(0 <= width);
       if (width == 0) {
         // see comment in BplBvType
@@ -175,8 +171,6 @@ namespace Dafny {
     public const string UnboxFunctionName = "$Unbox";
 
     Bpl.Expr Lit(Bpl.Expr expr, Bpl.Type typ) {
-      Contract.Requires(expr != null);
-      Contract.Requires(typ != null);
       // To avoid Boogie's int_2_U and U_2_int conversions, which seem to cause problems with
       // arithmetic reasoning, we use several Lit functions.  In particular, we use one for
       // integers, one for reals, and one for everything else.
@@ -197,7 +191,7 @@ namespace Dafny {
       return Lit(expr, expr.Type);
     }
 
-    private static Bpl.Expr GetLit(Bpl.Expr expr) {
+    private static Bpl.Expr? GetLit(Bpl.Expr expr) {
       if (expr is Bpl.NAryExpr) {
         Bpl.NAryExpr app = (Bpl.NAryExpr)expr;
         switch (app.Fun.FunctionName) {
@@ -215,7 +209,7 @@ namespace Dafny {
       return null;
     }
 
-    public static Bpl.AssumeCmd TrAssumeCmd(Bpl.IToken tok, Bpl.Expr expr, Bpl.QKeyValue attributes = null) {
+    public static Bpl.AssumeCmd TrAssumeCmd(Bpl.IToken tok, Bpl.Expr expr, Bpl.QKeyValue? attributes = null) {
       var litArgument = GetLit(expr);
       if (litArgument is Bpl.LiteralExpr literalExpr && literalExpr.asBool) {
         // In most cases, we leave any Lit brackets that "expr" may have. In the past, these brackets
@@ -227,8 +221,8 @@ namespace Dafny {
       return attributes == null ? new Bpl.AssumeCmd(tok, expr) : new Bpl.AssumeCmd(tok, expr, attributes);
     }
 
-    private Bpl.AssumeCmd TrAssumeCmdWithDependencies(ExpressionTranslator etran, Bpl.IToken tok, Expression dafnyExpr, string comment = null,
-      bool warnWhenUnused = false, Bpl.QKeyValue attributes = null) {
+    private Bpl.AssumeCmd TrAssumeCmdWithDependencies(ExpressionTranslator etran, Bpl.IToken tok, Expression dafnyExpr, string? comment = null,
+      bool warnWhenUnused = false, Bpl.QKeyValue? attributes = null) {
       return TrAssumeCmdWithDependenciesAndExtend(etran, tok, dafnyExpr, e => e, comment, warnWhenUnused, attributes);
     }
 
@@ -239,7 +233,7 @@ namespace Dafny {
     // and then adds information to track that assumption as a potential
     // proof dependency.
     public Bpl.AssumeCmd TrAssumeCmdWithDependenciesAndExtend(ExpressionTranslator etran, Bpl.IToken tok, Expression dafnyExpr, Func<Bpl.Expr, Bpl.Expr> extendExpr,
-      string comment = null, bool warnWhenUnused = false, Bpl.QKeyValue attributes = null) {
+      string? comment = null, bool warnWhenUnused = false, Bpl.QKeyValue? attributes = null) {
       var expr = etran.TrExpr(dafnyExpr);
       var cmd = TrAssumeCmd(tok, extendExpr(expr), attributes);
       proofDependencies?.AddProofDependencyId(cmd, dafnyExpr.Origin, new AssumptionDependency(warnWhenUnused, comment, dafnyExpr));
@@ -268,11 +262,7 @@ namespace Dafny {
     }
 
     // The "typeInstantiation" argument is passed in to help construct the result type of the function.
-    Bpl.NAryExpr FunctionCall(Bpl.IToken tok, BuiltinFunction f, Bpl.Type typeInstantiation, params Bpl.Expr[] args) {
-      Contract.Requires(tok != null);
-      Contract.Requires(args != null);
-      Contract.Requires(Predef != null);
-      Contract.Ensures(Contract.Result<Bpl.NAryExpr>() != null);
+    Bpl.NAryExpr FunctionCall(Bpl.IToken tok, BuiltinFunction f, Bpl.Type? typeInstantiation, params Bpl.Expr[] args) {
 
       switch (f) {
         case BuiltinFunction.LitInt:
@@ -473,7 +463,7 @@ namespace Dafny {
           return FunctionCall(tok, "Seq#SameUntil", Bpl.Type.Bool, args);
         case BuiltinFunction.SeqFromArray:
           Contract.Assert(args.Length == 2);
-          return FunctionCall(tok, "Seq#FromArray", typeInstantiation, args);
+          return FunctionCall(tok, "Seq#FromArray", typeInstantiation!, args);
         case BuiltinFunction.SeqRank:
           Contract.Assert(args.Length == 1);
           return FunctionCall(tok, "Seq#Rank", Bpl.Type.Int, args);
@@ -489,10 +479,10 @@ namespace Dafny {
           return FunctionCall(tok, "Map#Card", Bpl.Type.Int, args);
         case BuiltinFunction.MapDomain:
           Contract.Assert(args.Length == 1);
-          return FunctionCall(tok, "Map#Domain", typeInstantiation, args);
+          return FunctionCall(tok, "Map#Domain", typeInstantiation!, args);
         case BuiltinFunction.MapElements:
           Contract.Assert(args.Length == 1);
-          return FunctionCall(tok, "Map#Elements", typeInstantiation, args);
+          return FunctionCall(tok, "Map#Elements", typeInstantiation!, args);
         case BuiltinFunction.MapGlue:
           Contract.Assert(args.Length == 3);
           return FunctionCall(tok, "Map#Glue", Predef.MapType, args);
@@ -504,10 +494,6 @@ namespace Dafny {
           Contract.Assert(args.Length == 2);
           Contract.Assert(typeInstantiation == null);
           return FunctionCall(tok, "Map#Disjoint", Bpl.Type.Bool, args);
-        case BuiltinFunction.MapUnion:
-          Contract.Assert(args.Length == 2);
-          Contract.Assert(typeInstantiation == null);
-          return FunctionCall(tok, "Map#Disjoint", typeInstantiation, args);
 
         case BuiltinFunction.IMapEmpty: {
             Contract.Assert(args.Length == 0);
@@ -516,10 +502,10 @@ namespace Dafny {
           }
         case BuiltinFunction.IMapDomain:
           Contract.Assert(args.Length == 1);
-          return FunctionCall(tok, "IMap#Domain", typeInstantiation, args);
+          return FunctionCall(tok, "IMap#Domain", typeInstantiation!, args);
         case BuiltinFunction.IMapElements:
           Contract.Assert(args.Length == 1);
-          return FunctionCall(tok, "IMap#Elements", typeInstantiation, args);
+          return FunctionCall(tok, "IMap#Elements", typeInstantiation!, args);
         case BuiltinFunction.IMapGlue:
           Contract.Assert(args.Length == 3);
           return FunctionCall(tok, "IMap#Glue", Predef.IMapType, args);
@@ -641,12 +627,6 @@ namespace Dafny {
     }
 
     static Bpl.NAryExpr FunctionCall(Bpl.IToken tok, string function, Bpl.Type returnType, params Bpl.Expr[] args) {
-      Contract.Requires(tok != null);
-      Contract.Requires(function != null);
-      Contract.Requires(returnType != null);
-      Contract.Requires(args != null);
-      Contract.Ensures(Contract.Result<Bpl.NAryExpr>() != null);
-
       if (OpCodeMapping.TryGetValue(function, out var opcode)) {
         return Boogie.Expr.Binary(tok, opcode, args[0], args[1]);
       }
@@ -686,12 +666,6 @@ namespace Dafny {
     };
 
     static Bpl.NAryExpr FunctionCall(Bpl.IToken tok, string function, Bpl.Type returnType, List<Bpl.Expr> args) {
-      Contract.Requires(tok != null);
-      Contract.Requires(function != null);
-      Contract.Requires(returnType != null);
-      Contract.Requires(Cce.NonNullElements(args));
-      Contract.Ensures(Contract.Result<Bpl.NAryExpr>() != null);
-
       List<Bpl.Expr> aa = [];
       foreach (Bpl.Expr arg in args) {
         aa.Add(arg);
@@ -700,29 +674,17 @@ namespace Dafny {
     }
 
     public Bpl.Expr ProperSubset(Bpl.IToken tok, Bpl.Expr e0, Bpl.Expr e1, bool isFinite) {
-      Contract.Requires(tok != null);
-      Contract.Requires(e0 != null);
-      Contract.Requires(e1 != null);
-      Contract.Ensures(Contract.Result<Bpl.Expr>() != null);
-
       var subsetOperator = isFinite ? BuiltinFunction.SetSubset : BuiltinFunction.ISetSubset;
       return Bpl.Expr.Binary(tok, Bpl.BinaryOperator.Opcode.And,
         FunctionCall(tok, subsetOperator, null, e0, e1),
         Bpl.Expr.Not(FunctionCall(tok, subsetOperator, null, e1, e0)));
     }
     public Bpl.Expr ProperMultiset(Bpl.IToken tok, Bpl.Expr e0, Bpl.Expr e1) {
-      Contract.Requires(tok != null);
-      Contract.Requires(e0 != null);
-      Contract.Requires(e1 != null);
       return Bpl.Expr.Binary(tok, Bpl.BinaryOperator.Opcode.And,
         FunctionCall(tok, BuiltinFunction.MultiSetSubset, null, e0, e1),
         Bpl.Expr.Not(FunctionCall(tok, BuiltinFunction.MultiSetEqual, null, e0, e1)));
     }
     public Bpl.Expr ProperPrefix(Bpl.IToken tok, Bpl.Expr e0, Bpl.Expr e1) {
-      Contract.Requires(tok != null);
-      Contract.Requires(e0 != null);
-      Contract.Requires(e1 != null);
-      Contract.Ensures(Contract.Result<Bpl.Expr>() != null);
       Bpl.Expr len0 = FunctionCall(tok, BuiltinFunction.SeqLength, null, e0);
       Bpl.Expr len1 = FunctionCall(tok, BuiltinFunction.SeqLength, null, e1);
       var result = BplAnd(
@@ -733,8 +695,6 @@ namespace Dafny {
     }
 
     Bpl.Expr ArrayLength(Bpl.IToken tok, Bpl.Expr arr, int totalDims, int dim) {
-      Contract.Requires(tok != null);
-      Contract.Requires(arr != null);
       Contract.Requires(1 <= totalDims);
       Contract.Requires(0 <= dim && dim < totalDims);
 
@@ -746,9 +706,6 @@ namespace Dafny {
     }
 
     static Bpl.Expr BplForall(IEnumerable<Bpl.Variable> args_in, Bpl.Expr body) {
-      Contract.Requires(args_in != null);
-      Contract.Requires(body != null);
-      Contract.Ensures(Contract.Result<Bpl.Expr>() != null);
       var args = new List<Bpl.Variable>(args_in);
       if (args.Count == 0) {
         return body;
@@ -758,7 +715,7 @@ namespace Dafny {
     }
 
     // Note: if the trigger is null, makes a forall without any triggers
-    static Bpl.Expr BplForall(IEnumerable<Bpl.Variable> args_in, Bpl.Trigger trg, Bpl.Expr body) {
+    static Bpl.Expr BplForall(IEnumerable<Bpl.Variable> args_in, Bpl.Trigger? trg, Bpl.Expr body) {
       if (trg == null) {
         return BplForall(args_in, body); // NO_TRIGGER
       } else {
@@ -771,12 +728,12 @@ namespace Dafny {
       }
     }
 
-    static Bpl.Expr BplForall(Bpl.Variable arg, Bpl.Trigger trg, Bpl.Expr body) {
+    static Bpl.Expr BplForall(Bpl.Variable arg, Bpl.Trigger? trg, Bpl.Expr body) {
       return BplForall(Singleton(arg), trg, body);
     }
 
     static Bpl.Expr BplForall(Bpl.IToken tok, List<Bpl.TypeVariable> typeParams,
-      List<Bpl.Variable> formals, Bpl.QKeyValue kv, Bpl.Trigger triggers, Bpl.Expr body, bool immutable = false) {
+      List<Bpl.Variable> formals, Bpl.QKeyValue? kv, Bpl.Trigger? triggers, Bpl.Expr body, bool immutable = false) {
       return (typeParams.Count == 0 && formals.Count == 0) ? body
         : new Bpl.ForallExpr(tok, typeParams, formals, kv, triggers, body, immutable);
     }
@@ -790,7 +747,6 @@ namespace Dafny {
     }
 
     public static Bpl.Expr BplAnd(IEnumerable<Bpl.Expr> conjuncts) {
-      Contract.Requires(conjuncts != null);
       Bpl.Expr eq = Bpl.Expr.True;
       foreach (var c in conjuncts) {
         eq = BplAnd(eq, c);
@@ -799,10 +755,6 @@ namespace Dafny {
     }
 
     public static Bpl.Expr BplAnd(Bpl.Expr a, Bpl.Expr b) {
-      Contract.Requires(a != null);
-      Contract.Requires(b != null);
-      Contract.Ensures(Contract.Result<Bpl.Expr>() != null);
-
       var aNoLit = RemoveLit(a);
       var bNoLit = RemoveLit(b);
 
@@ -818,7 +770,6 @@ namespace Dafny {
     }
 
     public static Bpl.Expr BplOr(IEnumerable<Bpl.Expr> disjuncts) {
-      Contract.Requires(disjuncts != null);
       Bpl.Expr eq = Bpl.Expr.False;
       foreach (var d in disjuncts) {
         eq = BplOr(eq, d);
@@ -827,10 +778,6 @@ namespace Dafny {
     }
 
     public static Bpl.Expr BplOr(Bpl.Expr a, Bpl.Expr b) {
-      Contract.Requires(a != null);
-      Contract.Requires(b != null);
-      Contract.Ensures(Contract.Result<Bpl.Expr>() != null);
-
       var aNoLit = RemoveLit(a);
       var bNoLit = RemoveLit(b);
 
@@ -848,10 +795,6 @@ namespace Dafny {
     }
 
     public static Bpl.Expr BplIff(Bpl.Expr a, Bpl.Expr b) {
-      Contract.Requires(a != null);
-      Contract.Requires(b != null);
-      Contract.Ensures(Contract.Result<Bpl.Expr>() != null);
-
       var aNoLit = RemoveLit(a);
       var bNoLit = RemoveLit(b);
 
@@ -873,10 +816,6 @@ namespace Dafny {
     }
 
     public static Bpl.Expr BplImp(Bpl.Expr a, Bpl.Expr b) {
-      Contract.Requires(a != null);
-      Contract.Requires(b != null);
-      Contract.Ensures(Contract.Result<Bpl.Expr>() != null);
-
       var aNoLit = RemoveLit(a);
       var bNoLit = RemoveLit(b);
 
@@ -889,7 +828,7 @@ namespace Dafny {
       }
     }
 
-    private void BplIfIf(Bpl.IToken tk, bool yes, Bpl.Expr guard, BoogieStmtListBuilder builder, Action<BoogieStmtListBuilder> k) {
+    private void BplIfIf(Bpl.IToken tk, bool yes, Bpl.Expr? guard, BoogieStmtListBuilder builder, Action<BoogieStmtListBuilder> k) {
       if (yes) {
         var newBuilder = new BoogieStmtListBuilder(builder.tran, options, builder.Context);
         k(newBuilder);
@@ -915,10 +854,7 @@ namespace Dafny {
       return new Bpl.Trigger(e.tok, true, new List<Bpl.Expr> { e });
     }
 
-    static Bpl.Trigger BplTriggerHeap(BoogieGenerator boogieGenerator, Bpl.IToken tok, Bpl.Expr e, Bpl.Expr/*?*/ optionalHeap, Bpl.Expr/*?*/ ePrime = null) {
-      Contract.Requires(boogieGenerator != null);
-      Contract.Requires(tok != null);
-      Contract.Requires(e != null);
+    static Bpl.Trigger BplTriggerHeap(BoogieGenerator boogieGenerator, Bpl.IToken tok, Bpl.Expr e, Bpl.Expr? optionalHeap, Bpl.Expr? ePrime = null) {
 
       var exprs = new List<Bpl.Expr> { e };
       if (ePrime != null) {
@@ -940,7 +876,6 @@ namespace Dafny {
     }
 
     public static Bpl.LocalVariable BplLocalVar(string name, Bpl.Type ty, out Bpl.Expr e) {
-      Contract.Requires(ty != null);
       var v = new Bpl.LocalVariable(ty.tok, new Bpl.TypedIdent(ty.tok, name, ty));
       e = new Bpl.IdentifierExpr(ty.tok, name, ty);
       return v;
@@ -956,7 +891,6 @@ namespace Dafny {
            Bpl.Expr i; var iVar = BplBoundVar("$i", Bpl.Type.Int, out i);
     */
     static Bpl.BoundVariable BplBoundVar(string name, Bpl.Type ty, out Bpl.Expr e) {
-      Contract.Requires(ty != null);
       var v = new Bpl.BoundVariable(ty.tok, new Bpl.TypedIdent(ty.tok, name, ty));
       e = new Bpl.IdentifierExpr(ty.tok, name, ty);
       return v;
@@ -968,11 +902,11 @@ namespace Dafny {
     }
 
     // Makes a formal variable
-    static Bpl.Formal BplFormalVar(string/*?*/ name, Bpl.Type ty, bool incoming) {
+    static Bpl.Formal BplFormalVar(string? name, Bpl.Type ty, bool incoming) {
       return BplFormalVar(name, ty, incoming, out _);
     }
 
-    static Bpl.Formal BplFormalVar(string/*?*/ name, Bpl.Type ty, bool incoming, out Bpl.Expr e, Bpl.Expr whereClause = null) {
+    static Bpl.Formal BplFormalVar(string? name, Bpl.Type ty, bool incoming, out Bpl.Expr e, Bpl.Expr? whereClause = null) {
       if (name == null) {
         name = Bpl.TypedIdent.NoName;
       }
@@ -986,7 +920,8 @@ namespace Dafny {
       return e;
     }
 
-    public static IOrigin ToDafnyToken(Bpl.IToken boogieToken) {
+    [return: NotNullIfNotNull(nameof(boogieToken))]
+    public static IOrigin? ToDafnyToken(Bpl.IToken? boogieToken) {
       if (boogieToken == null) {
         return null;
       } else if (boogieToken is IOrigin dafnyToken) {
@@ -1004,7 +939,6 @@ namespace Dafny {
           kind = boogieToken.kind,
           LeadingTrivia = "",
           line = boogieToken.line,
-          Next = null,
           pos = boogieToken.pos,
           TrailingTrivia = "",
           val = boogieToken.val

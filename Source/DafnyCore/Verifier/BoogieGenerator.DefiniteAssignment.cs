@@ -5,7 +5,6 @@
 // SPDX-License-Identifier: MIT
 //
 //-----------------------------------------------------------------------------
-#nullable disable
 
 using System.Collections.Generic;
 using System.Linq;
@@ -23,8 +22,6 @@ namespace Dafny {
     #region Definite-assignment tracking
 
     bool NeedsDefiniteAssignmentTracker(bool isGhost, Type type, bool isField) {
-      Contract.Requires(type != null);
-
       if (options.DefiniteAssignmentLevel == 0) {
         return false;
       } else if (options.DefiniteAssignmentLevel == 1 ||
@@ -39,11 +36,8 @@ namespace Dafny {
       return true;
     }
 
-    Bpl.Expr /*?*/ AddDefiniteAssignmentTracker(IVariable p, Variables localVariables, bool isOutParam = false,
+    Bpl.Expr? AddDefiniteAssignmentTracker(IVariable p, Variables localVariables, bool isOutParam = false,
       bool forceGhostVar = false) {
-      Contract.Requires(p != null);
-      Contract.Requires(localVariables != null);
-
       if (!NeedsDefiniteAssignmentTracker(p.IsGhost || forceGhostVar, p.Type, false)) {
         return null;
       }
@@ -57,14 +51,12 @@ namespace Dafny {
 
       tracker = localVariables.GetOrAdd(tracker);
       var ie = new Bpl.IdentifierExpr(p.Origin, tracker);
-      DefiniteAssignmentTrackers = DefiniteAssignmentTrackers.Add(p.UniqueName, ie);
+      DefiniteAssignmentTrackers = DefiniteAssignmentTrackers.Add(p.UniqueName!, ie);
       return ie;
     }
 
     void AddExistingDefiniteAssignmentTracker(IVariable p, bool forceGhostVar) {
-      Contract.Requires(p != null);
-
-      if (DefiniteAssignmentTrackers.ContainsKey(p.UniqueName)) {
+      if (DefiniteAssignmentTrackers.ContainsKey(p.UniqueName!)) {
         return;
       }
 
@@ -73,14 +65,11 @@ namespace Dafny {
       }
 
       var ie = new Bpl.IdentifierExpr(p.Origin, DefassPrefix + p.UniqueName, Bpl.Type.Bool);
-      DefiniteAssignmentTrackers = DefiniteAssignmentTrackers.Add(p.UniqueName, ie);
+      DefiniteAssignmentTrackers = DefiniteAssignmentTrackers.Add(p.UniqueName!, ie);
     }
 
     void AddDefiniteAssignmentTrackerSurrogate(Field field, TopLevelDeclWithMembers enclosingClass,
       Variables localVariables, bool forceGhostVar) {
-      Contract.Requires(field != null);
-      Contract.Requires(localVariables != null);
-
       var type = field.Type.Subst(enclosingClass.ParentFormalTypeParametersToActuals);
       if (!NeedsDefiniteAssignmentTracker(field.IsGhost || forceGhostVar, type, true)) {
         return;
@@ -93,17 +82,11 @@ namespace Dafny {
     }
 
     void MarkDefiniteAssignmentTracker(IdentifierExpr expr, BoogieStmtListBuilder builder) {
-      Contract.Requires(expr != null);
-      Contract.Requires(builder != null);
-      MarkDefiniteAssignmentTracker(expr.Origin, expr.Var.UniqueName, builder);
+      MarkDefiniteAssignmentTracker(expr.Origin, expr.Var.UniqueName!, builder);
     }
 
     void MarkDefiniteAssignmentTracker(IOrigin tok, string name, BoogieStmtListBuilder builder) {
-      Contract.Requires(tok != null);
-      Contract.Requires(builder != null);
-
-      Bpl.IdentifierExpr ie;
-      if (DefiniteAssignmentTrackers.TryGetValue(name, out ie)) {
+      if (DefiniteAssignmentTrackers.TryGetValue(name, out var ie)) {
         builder.Add(Bpl.Cmd.SimpleAssign(tok, ie, Bpl.Expr.True));
       }
     }
@@ -132,11 +115,7 @@ namespace Dafny {
     }
 
     void CheckDefiniteAssignment(IdentifierExpr expr, BoogieStmtListBuilder builder) {
-      Contract.Requires(expr != null);
-      Contract.Requires(builder != null);
-
-      Bpl.IdentifierExpr ie;
-      if (DefiniteAssignmentTrackers.TryGetValue(expr.Var.UniqueName, out ie)) {
+      if (DefiniteAssignmentTrackers.TryGetValue(expr.Var.UniqueName!, out var ie)) {
         var context = builder.Context.OpaqueBlockEnsures is { } check && check.ChangedLocals.Contains(expr.Var)
           ? builder.Context with { AssertMode = check.DefiniteAssignmentMode }
           : builder.Context;
@@ -148,9 +127,8 @@ namespace Dafny {
     /// <summary>
     /// Returns an expression denoting the definite-assignment tracker for "var", or "null" if there is none.
     /// </summary>
-    Bpl.IdentifierExpr /*?*/ GetDefiniteAssignmentTracker(IVariable var) {
-      Bpl.IdentifierExpr ie;
-      if (DefiniteAssignmentTrackers.TryGetValue(var.UniqueName, out ie)) {
+    Bpl.IdentifierExpr? GetDefiniteAssignmentTracker(IVariable var) {
+      if (DefiniteAssignmentTrackers.TryGetValue(var.UniqueName!, out var ie)) {
         return ie;
       }
 
@@ -158,10 +136,6 @@ namespace Dafny {
     }
 
     void CheckDefiniteAssignmentSurrogate(IOrigin tok, Field field, bool atNew, BoogieStmtListBuilder builder) {
-      Contract.Requires(tok != null);
-      Contract.Requires(field != null);
-      Contract.Requires(builder != null);
-
       var nm = SurrogateName(field);
       if (DefiniteAssignmentTrackers.TryGetValue(nm, out var ie)) {
         var desc = new DefiniteAssignment(
@@ -171,7 +145,7 @@ namespace Dafny {
     }
 
     void AssumeCanCallForByMethodDecl(MethodOrConstructor method, BoogieStmtListBuilder builder) {
-      if (method?.FunctionFromWhichThisIsByMethodDecl?.ByMethodTok != null && // Otherwise nothing is checked anyway
+      if (method.FunctionFromWhichThisIsByMethodDecl?.ByMethodTok != null && // Otherwise nothing is checked anyway
           method.Ens.Count == 1 &&
           method.Ens[0].E is BinaryExpr { E1: var e1 } &&
           e1.Resolved is FunctionCallExpr { Args: var arguments } fnCall) {
@@ -201,12 +175,9 @@ namespace Dafny {
     }
 
     void CheckDefiniteAssignmentReturn(IOrigin tok, Formal p, BoogieStmtListBuilder builder) {
-      Contract.Requires(tok != null);
-      Contract.Requires(p != null && !p.InParam);
-      Contract.Requires(builder != null);
+      Contract.Requires(!p.InParam);
 
-      Bpl.IdentifierExpr ie;
-      if (DefiniteAssignmentTrackers.TryGetValue(p.UniqueName, out ie)) {
+      if (DefiniteAssignmentTrackers.TryGetValue(p.UniqueName!, out var ie)) {
         var desc = new DefiniteAssignment("out-parameter", p.Name, "at this return point");
         builder.Add(Assert(tok, ie, desc, builder.Context));
       }
