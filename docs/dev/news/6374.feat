@@ -1,0 +1,1 @@
+The standard libraries have a new module for C#, `Std.Statistics`, whose functions `Sum`, `Mean`, `Median`, `Mode`, `Range`, `VariancePopulation`, `VarianceSample`, `StdDevPopulation` and `StdDevSample` compute statistics of a `seq<real>`; the standard deviations take the square root in double precision.

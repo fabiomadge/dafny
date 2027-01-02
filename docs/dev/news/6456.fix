@@ -1,0 +1,1 @@
+Go backend: reading the length of a sequence with more than 2,147,483,647 elements, such as one that external code creates with `SeqOfBytes`, now panics with `array length exceeds SIZE_T_MAX`. Before, a length of 4,294,967,296 or more wrapped around.

@@ -1,0 +1,1 @@
+The text log that `--log-format text` writes now gives each assertion's range, such as `a.dfy(5,12)-(5,16): divisor is always non-zero`, instead of only its position.

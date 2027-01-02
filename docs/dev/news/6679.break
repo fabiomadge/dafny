@@ -1,0 +1,1 @@
+Dafny's NuGet libraries use OmniSharp's language server packages 0.19.11 instead of 0.19.5, and MediatR 12 instead of 8, so plugins and other code that use their types with them must move to their new APIs, in which, for example, `TextDocumentSelector` replaces `DocumentSelector` and the `Message` of a `Diagnostic` is a `StringOrMarkupContent`.

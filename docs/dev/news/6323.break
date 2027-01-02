@@ -1,0 +1,1 @@
+`fp32` and `fp64` are now built-in types, which take the place of a program's own types of these names: after `datatype fp32 = A | B`, `var x: fp32 := A;` reports `RHS (of type fp32) not assignable to LHS (of type fp32)`. Rename such a type, or refer to it through its module, as in `M.fp32`.

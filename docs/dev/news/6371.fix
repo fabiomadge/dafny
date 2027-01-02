@@ -1,0 +1,1 @@
+Go backend: `_dafny.ToByteArray`, which `Std.FileIO.WriteBytesToFile` calls, no longer boxes the bytes of a concatenated sequence: a program that writes a 20,000,000-byte concatenation with `WriteBytesToFile` peaks at about a twelfth of the memory it used.

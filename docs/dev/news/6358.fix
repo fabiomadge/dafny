@@ -1,0 +1,1 @@
+Rust backend: a set comprehension over another set comprehension, such as `set x <- (set m <- S :: m) :: x`, now compiles.

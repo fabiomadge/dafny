@@ -1,0 +1,1 @@
+`--log-format trx` now writes characters outside the Basic Multilingual Plane, such as `𝔸` in a file path, as they are instead of as escapes such as `\ud835\udd38`.

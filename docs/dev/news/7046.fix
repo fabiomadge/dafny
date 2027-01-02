@@ -1,0 +1,1 @@
+`quicktest.sh` in the release zip files no longer fails at its Rust test or, on Windows, because of carriage returns. Except on Windows, it runs Python programs with `python3`, so it no longer needs a `python` command.
