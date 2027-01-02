@@ -169,8 +169,7 @@ to support checking that all relevant options are compatible.
 ## 13.4. Dafny Standard Libraries {#sec-dafny-standard-libraries}
 
 As of Dafny 4.4, the `dafny` tool includes standard libraries that any Dafny code base can depend on.
-For now they are only available when the `--standard-libraries` option is provided,
-but they will likely be available by default in the next major version of Dafny.
+For now they are only available when the `--standard-libraries` option is provided.
 
 See https://github.com/dafny-lang/dafny/blob/master/Source/DafnyStandardLibraries/README.md for details.
 

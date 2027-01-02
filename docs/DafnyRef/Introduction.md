@@ -58,18 +58,14 @@ initial section that deals with the lowest level constructs.
 
 The details of using (and contributing to) the dafny tool are described in the User Guide ([Section 13](#sec-user-guide)).
 
-## 1.1. Dafny 4.0
+## 1.1. Dafny 5.0
 
-The most recent major version of the Dafny language is Dafny 4.0, released in February 2023.
-It has some backwards incompatibilities with Dafny 3, as described in the [migration guide](https://github.com/dafny-lang/ide-vscode/wiki/Quick-migration-guide-from-Dafny-3.X-to-Dafny-4.0).
+The most recent major version of the Dafny language is Dafny 5.0. It has some backwards incompatibilities with Dafny 4,
+which the breaking changes in its [release notes](https://github.com/dafny-lang/dafny/blob/master/RELEASE_NOTES.md) list.
+Most visibly, `--type-system-refresh`, `--general-traits=datatype` and `--general-newtypes` are the defaults,
+so that, for example, a trait is a reference type only if it extends `object`, directly or through another trait.
+The legacy command-line interface was also removed.
 
-The user documentation has been expanded with more examples, a FAQ, and an error explanation catalog.
-There is even a new book, [Program Proofs](https://mitpress.mit.edu/9780262546232/program-proofs/) by Dafny designer Rustan Leino.
-
-The IDE now has a framework for showing error explanation information and corresponding quick fixes are
-being added, with refactoring operations on the horizon.
-
-More details of 4.0 functionality are described in the release notes.
 ## 1.2. Dafny Example {#sec-example}
 To give a flavor of Dafny, here is the solution to a competition problem.
 

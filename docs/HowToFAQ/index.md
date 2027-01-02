@@ -115,7 +115,7 @@ Also see [the error catalog](./Errors) for a complete, searchable list of error 
 - ["possible violation of function precondition for op(v)"](ERROR_FunctionPrecondition)
 - ["type ? does not have a member IsFailure"](ERROR_IsFailure)
 - ["value does not satisfy subset constraints of ?"](ERROR_Covariance)
-- ["function precondition might not hold"](ERROR_SeqComp)
+- ["function precondition could not be proved"](ERROR_SeqComp)
 - ["insufficient reads clause to invoke function"](ERROR_InsufficientReads)
 - ["Cannot export mutable field 'x' without revealing its enclosing class 'A'"](ERROR_MutableField)
 - ["this symbol not expected in Dafny"](ERROR_PostconditionLemma)
