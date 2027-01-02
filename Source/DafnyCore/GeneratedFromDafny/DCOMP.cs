@@ -56,7 +56,7 @@ namespace DCOMP {
     {
       return Dafny.Helpers.Id<Func<Dafny.ISequence<DAST._IAttribute>, Dafny.ISequence<Dafny.Rune>, bool>>((_0_attributes, _1_name) => Dafny.Helpers.Quantifier<DAST._IAttribute>((_0_attributes).UniqueElements, false, (((_exists_var_0) => {
         DAST._IAttribute _2_attribute = (DAST._IAttribute)_exists_var_0;
-        return ((_0_attributes).Contains(_2_attribute)) && ((((_2_attribute).dtor_name).Equals(_1_name)) && ((new BigInteger(((_2_attribute).dtor_args).Count)).Sign == 0));
+        return (((_2_attribute).dtor_name).Equals(_1_name)) && ((new BigInteger(((_2_attribute).dtor_args).Count)).Sign == 0);
       }))))(attributes, name);
     }
     public DafnyCompilerRustUtils._ISeqMap<Dafny.ISequence<Dafny.Rune>, DafnyCompilerRustUtils._IGatheringModule> GenModule(DAST._IModule mod, Dafny.ISequence<Dafny.ISequence<Dafny.Rune>> containingPath)
@@ -603,9 +603,7 @@ namespace DCOMP {
         Dafny.ISequence<Dafny.ISequence<Dafny.Rune>> _14_otherTrait;
         foreach (Dafny.ISequence<Dafny.ISequence<Dafny.Rune>> _assign_such_that_0 in (_13_implBodyImplementingOtherTraits).Keys.Elements) {
           _14_otherTrait = (Dafny.ISequence<Dafny.ISequence<Dafny.Rune>>)_assign_such_that_0;
-          if ((_13_implBodyImplementingOtherTraits).Contains(_14_otherTrait)) {
-            goto after__ASSIGN_SUCH_THAT_0;
-          }
+          goto after__ASSIGN_SUCH_THAT_0;
         }
         throw new System.Exception("assign-such-that search produced no value");
       after__ASSIGN_SUCH_THAT_0: ;
@@ -1011,9 +1009,7 @@ namespace DCOMP {
         var _coll0 = new System.Collections.Generic.List<Dafny.ISequence<Dafny.Rune>>();
         foreach (RAST._ITypeParamDecl _compr_0 in (_22_rTypeParamsDecls).CloneAsArray()) {
           RAST._ITypeParamDecl _23_tp = (RAST._ITypeParamDecl)_compr_0;
-          if ((_22_rTypeParamsDecls).Contains(_23_tp)) {
-            _coll0.Add((_23_tp).dtor_name);
-          }
+          _coll0.Add((_23_tp).dtor_name);
         }
         return Dafny.Set<Dafny.ISequence<Dafny.Rune>>.FromCollection(_coll0);
       }))())(_3_rTypeParamsDecls), _10_usedTypeParams);
@@ -1175,7 +1171,7 @@ namespace DCOMP {
       bool _68_cIsAlwaysEq;
       _68_cIsAlwaysEq = (((c).dtor_equalitySupport).is_ConsultTypeArguments) && (Dafny.Helpers.Id<Func<DAST._IDatatype, bool>>((_69_c) => Dafny.Helpers.Quantifier<DAST._ITypeArgDecl>(((_69_c).dtor_typeParams).UniqueElements, true, (((_forall_var_0) => {
         DAST._ITypeArgDecl _70_t = (DAST._ITypeArgDecl)_forall_var_0;
-        return !(((_69_c).dtor_typeParams).Contains(_70_t)) || (!(((_70_t).dtor_info).dtor_necessaryForEqualitySupportOfSurroundingInductiveDatatype));
+        return !(((_70_t).dtor_info).dtor_necessaryForEqualitySupportOfSurroundingInductiveDatatype);
       }))))(c));
       RAST._IType _71_datatypeType;
       _71_datatypeType = RAST.Type.create_TypeApp(RAST.Type.create_TIdentifier(_4_datatypeName), _2_rTypeParams);
@@ -4697,7 +4693,7 @@ namespace DCOMP {
     public bool HasExternAttributeRenamingModule(Dafny.ISequence<DAST._IAttribute> attributes) {
       return Dafny.Helpers.Id<Func<Dafny.ISequence<DAST._IAttribute>, bool>>((_0_attributes) => Dafny.Helpers.Quantifier<DAST._IAttribute>((_0_attributes).UniqueElements, false, (((_exists_var_0) => {
         DAST._IAttribute _1_attribute = (DAST._IAttribute)_exists_var_0;
-        return ((_0_attributes).Contains(_1_attribute)) && ((((_1_attribute).dtor_name).Equals(Dafny.Sequence<Dafny.Rune>.UnicodeFromString("extern"))) && ((new BigInteger(((_1_attribute).dtor_args).Count)) == (new BigInteger(2))));
+        return (((_1_attribute).dtor_name).Equals(Dafny.Sequence<Dafny.Rune>.UnicodeFromString("extern"))) && ((new BigInteger(((_1_attribute).dtor_args).Count)) == (new BigInteger(2)));
       }))))(attributes);
     }
     public void GenArgs(Defs._ISelfInfo selfIdent, DAST._ICallName name, Dafny.ISequence<DAST._IType> typeArgs, Dafny.ISequence<DAST._IExpression> args, Defs._IEnvironment env, out Dafny.ISequence<RAST._IExpr> argExprs, out Dafny.ISet<Dafny.ISequence<Dafny.Rune>> readIdents, out Dafny.ISequence<RAST._IType> typeExprs, out Std.Wrappers._IOption<DAST._IResolvedType> fullNameQualifier)
@@ -5220,9 +5216,7 @@ namespace DCOMP {
                   Dafny.ISequence<Dafny.Rune> _63_next;
                   foreach (Dafny.ISequence<Dafny.Rune> _assign_such_that_0 in (_61_recIdents).Elements) {
                     _63_next = (Dafny.ISequence<Dafny.Rune>)_assign_such_that_0;
-                    if ((_61_recIdents).Contains(_63_next)) {
-                      goto after__ASSIGN_SUCH_THAT_0;
-                    }
+                    goto after__ASSIGN_SUCH_THAT_0;
                   }
                   throw new System.Exception("assign-such-that search produced no value");
                 after__ASSIGN_SUCH_THAT_0: ;
@@ -6501,9 +6495,7 @@ namespace DCOMP {
               var _coll0 = new System.Collections.Generic.List<Dafny.ISequence<Dafny.Rune>>();
               foreach (Dafny.ISequence<Dafny.Rune> _compr_0 in (_298_paramNames).CloneAsArray()) {
                 Dafny.ISequence<Dafny.Rune> _299_name = (Dafny.ISequence<Dafny.Rune>)_compr_0;
-                if ((_298_paramNames).Contains(_299_name)) {
-                  _coll0.Add(_299_name);
-                }
+                _coll0.Add(_299_name);
               }
               return Dafny.Set<Dafny.ISequence<Dafny.Rune>>.FromCollection(_coll0);
             }))())(_290_paramNames));
@@ -6513,9 +6505,7 @@ namespace DCOMP {
               Dafny.ISequence<Dafny.Rune> _301_next;
               foreach (Dafny.ISequence<Dafny.Rune> _assign_such_that_1 in (_296_recIdents).Elements) {
                 _301_next = (Dafny.ISequence<Dafny.Rune>)_assign_such_that_1;
-                if ((_296_recIdents).Contains(_301_next)) {
-                  goto after__ASSIGN_SUCH_THAT_1;
-                }
+                goto after__ASSIGN_SUCH_THAT_1;
               }
               throw new System.Exception("assign-such-that search produced no value");
             after__ASSIGN_SUCH_THAT_1: ;

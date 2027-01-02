@@ -49,9 +49,7 @@ namespace Std.Collections.Seq {
         var _coll0 = new System.Collections.Generic.List<__T>();
         foreach (__T _compr_0 in (_0_xs).CloneAsArray()) {
           __T _1_x = (__T)_compr_0;
-          if ((_0_xs).Contains(_1_x)) {
-            _coll0.Add(_1_x);
-          }
+          _coll0.Add(_1_x);
         }
         return Dafny.Set<__T>.FromCollection(_coll0);
       }))())(xs);
@@ -447,14 +445,14 @@ namespace Std.Collections.Seq {
     {
       return Dafny.Helpers.Id<Func<Dafny.ISequence<__T>, Func<__T, bool>, bool>>((_0_s, _1_p) => Dafny.Helpers.Quantifier<BigInteger>(Dafny.Helpers.IntegerRange(BigInteger.Zero, new BigInteger((_0_s).Count)), true, (((_forall_var_0) => {
         BigInteger _2_i = (BigInteger)_forall_var_0;
-        return !(((_2_i).Sign != -1) && ((_2_i) < (new BigInteger((_0_s).Count)))) || (Dafny.Helpers.Id<Func<__T, bool>>(_1_p)((_0_s).Select(_2_i)));
+        return Dafny.Helpers.Id<Func<__T, bool>>(_1_p)((_0_s).Select(_2_i));
       }))))(s, p);
     }
     public static bool AllNot<__T>(Dafny.ISequence<__T> s, Func<__T, bool> p)
     {
       return Dafny.Helpers.Id<Func<Dafny.ISequence<__T>, Func<__T, bool>, bool>>((_0_s, _1_p) => Dafny.Helpers.Quantifier<BigInteger>(Dafny.Helpers.IntegerRange(BigInteger.Zero, new BigInteger((_0_s).Count)), true, (((_forall_var_0) => {
         BigInteger _2_i = (BigInteger)_forall_var_0;
-        return !(((_2_i).Sign != -1) && ((_2_i) < (new BigInteger((_0_s).Count)))) || (!(Dafny.Helpers.Id<Func<__T, bool>>(_1_p)((_0_s).Select(_2_i))));
+        return !(Dafny.Helpers.Id<Func<__T, bool>>(_1_p)((_0_s).Select(_2_i)));
       }))))(s, p);
     }
     public static bool Partitioned<__T>(Dafny.ISequence<__T> s, Func<__T, bool> p)

@@ -1,0 +1,1 @@
+Go backend: the generated code now compiles for quantifiers, comprehensions and `forall` statements that don't use one of their bound variables, such as `exists b: bool :: true`.

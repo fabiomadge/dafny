@@ -3468,9 +3468,85 @@ namespace Dafny.Compilers {
       foreach (var bvConstraints in bvs.Select(bv => ModuleResolver.GetImpliedTypeConstraint(bv, bv.Type))) {
         guardWriter = EmitAnd((wr) => TrParenExpr(bvConstraints, wr, false, wStmts), guardWriter);
       }
-      TrParenExpr(range, guardWriter, false, wStmts);
+      // A forall statement compiled as one loop assigns between evaluating a bound and checking the range, so a function
+      // that reads the heap can make them disagree (#6996)
+      var readsHeap = !Check<FunctionCallExpr>(range, call => !call.Function.ReadsHeap);
+      TrParenExpr(readsHeap ? range : SimplifiedByBounds(range, bvs, bounds), guardWriter, false, wStmts);
 
       return wr;
+    }
+
+    /// <summary>
+    /// "expr" with "true" for the parts that the loops over "bounds" guarantee, looking into "&&" and "==>".
+    /// </summary>
+    private static Expression SimplifiedByBounds(Expression expr, IReadOnlyList<IVariable> boundVars,
+      IReadOnlyList<BoundedPool> bounds) {
+      Expression Simplified(Expression e) => SimplifiedByBounds(e, boundVars, bounds);
+      return expr.Resolved switch {
+        BinaryExpr { ResolvedOp: BinaryExpr.ResolvedOpcode.And } conjunction =>
+          Expression.CreateAnd(Simplified(conjunction.E0), Simplified(conjunction.E1)),
+        BinaryExpr { ResolvedOp: BinaryExpr.ResolvedOpcode.Imp } implication =>
+          Expression.CreateImplies(Simplified(implication.E0), Simplified(implication.E1)),
+        BinaryExpr bin when boundVars.Zip(bounds).Any(pair => IsImpliedByBound(bin, pair.First, pair.Second)) =>
+          Expression.CreateBoolLiteral(expr.Origin, true),
+        _ => expr
+      };
+    }
+
+    /// <summary>
+    /// Whether "bin" is a condition like "bv in S" or "bv < E" that every value of the loop over "bound" satisfies. This
+    /// relies on each backend's loop yielding only values that the pool allows. Go's loops over the distinct elements of
+    /// a multiset also yield values of multiplicity 0, and those over integers bounded only from above start at the upper
+    /// bound, so these pools are left out.
+    /// </summary>
+    private static bool IsImpliedByBound(BinaryExpr bin, IVariable bv, BoundedPool bound) {
+      bool IsBv(Expression e) => e.Resolved is IdentifierExpr ide && ide.Var == bv;
+      // Bounds discovery makes a bound "E + 1" of "bv <= E" and "E < bv"
+      bool IsIncrement(Expression e, Expression boundExpr) =>
+        boundExpr.Resolved is BinaryExpr { ResolvedOp: BinaryExpr.ResolvedOpcode.Add } add &&
+        Expression.IsIntLiteral(add.E1, out var one) && one == 1 && SameValue(e, add.E0);
+      // "a >= b" is "b <= a", and "a > b" is "b < a"
+      var (lhs, rhs) = bin.ResolvedOp is BinaryExpr.ResolvedOpcode.Ge or BinaryExpr.ResolvedOpcode.Gt ? (bin.E1, bin.E0) : (bin.E0, bin.E1);
+      return bound switch {
+        IntBoundedPool { LowerBound: not null, UpperBound: not null } ib => bin.ResolvedOp switch {
+          BinaryExpr.ResolvedOpcode.Le or BinaryExpr.ResolvedOpcode.Ge =>
+            (IsBv(rhs) && SameValue(lhs, ib.LowerBound)) || (IsBv(lhs) && IsIncrement(rhs, ib.UpperBound)),
+          BinaryExpr.ResolvedOpcode.Lt or BinaryExpr.ResolvedOpcode.Gt =>
+            (IsBv(lhs) && SameValue(rhs, ib.UpperBound)) || (IsBv(rhs) && IsIncrement(lhs, ib.LowerBound)),
+          _ => false
+        },
+        SetBoundedPool sb => bin.ResolvedOp == BinaryExpr.ResolvedOpcode.InSet && IsBv(lhs) && SameValue(rhs, sb.Set),
+        SeqBoundedPool qb => bin.ResolvedOp == BinaryExpr.ResolvedOpcode.InSeq && IsBv(lhs) && SameValue(rhs, qb.Seq),
+        MapBoundedPool mb => bin.ResolvedOp == BinaryExpr.ResolvedOpcode.InMap && IsBv(lhs) && SameValue(rhs, mb.Map),
+        _ => false
+      };
+    }
+
+    /// <summary>
+    /// Whether "a" and "b" have the same value in the same state because they have the same structure. This is false for
+    /// the kinds of expressions that it doesn't compare. Triggers' ExpressionEq can't do this: it ignores the type
+    /// arguments of function calls, whether strings are verbatim, and the constraints of subset types.
+    /// </summary>
+    private static bool SameValue(Expression a, Expression b) {
+      static bool SameTypes(List<Type> x, List<Type> y) => x.Zip(y).All(pair => pair.First.Equals(pair.Second, true));
+      var sameNode = (a.Resolved, b.Resolved) switch {
+        (IdentifierExpr x, IdentifierExpr y) => x.Var == y.Var,
+        (ThisExpr, ThisExpr) or (StaticReceiverExpr, StaticReceiverExpr) => true,
+        (LiteralExpr { Value: BigInteger x }, LiteralExpr { Value: BigInteger y }) => x == y,
+        (MemberSelectExpr x, MemberSelectExpr y) => x.Member == y.Member &&
+          SameTypes(x.TypeApplicationAtEnclosingClass, y.TypeApplicationAtEnclosingClass) &&
+          SameTypes(x.TypeApplicationJustMember, y.TypeApplicationJustMember),
+        (FunctionCallExpr x, FunctionCallExpr y) => x.Function == y.Function &&
+          SameTypes(x.TypeApplication_AtEnclosingClass, y.TypeApplication_AtEnclosingClass) &&
+          SameTypes(x.TypeApplication_JustFunction, y.TypeApplication_JustFunction),
+        // "s[1..]" and "s[..1]" have the same subexpressions
+        (SeqSelectExpr x, SeqSelectExpr y) => x.SelectOne == y.SelectOne && (x.E0 == null) == (y.E0 == null) &&
+          (x.E1 == null) == (y.E1 == null),
+        (UnaryOpExpr x, UnaryOpExpr y) => x.ResolvedOp == y.ResolvedOp,
+        (BinaryExpr x, BinaryExpr y) => x.ResolvedOp == y.ResolvedOp,
+        _ => false
+      };
+      return sameNode && a.Resolved.SubExpressions.Zip(b.Resolved.SubExpressions).All(pair => SameValue(pair.First, pair.Second));
     }
 
     protected virtual ConcreteSyntaxTree EmitAnd(Action<ConcreteSyntaxTree> lhs, ConcreteSyntaxTree wr) {
@@ -3848,9 +3924,12 @@ namespace Dafny.Compilers {
 
       copyInstrWriters.Push(wr.Fork());
       var wStmtsIf = wr.Fork();
-      var wBody = EmitIf(out var guardWriter, false, wr);
-      EmitExpr(constraint, inLetExprBody, guardWriter, wStmtsIf);
-      EmitBreak(doneLabel, wBody);
+      var guard = SimplifiedByBounds(constraint, lhss, bounds);
+      if (!LiteralExpr.IsTrue(guard)) {
+        wr = EmitIf(out var guardWriter, false, wr);
+        EmitExpr(guard, inLetExprBody, guardWriter, wStmtsIf);
+      }
+      EmitBreak(doneLabel, wr);
       copyInstrWriters.Pop();
 
       // Java compiler throws unreachable error when absurd statement is written after unbounded for-loop, so we don't write it then.

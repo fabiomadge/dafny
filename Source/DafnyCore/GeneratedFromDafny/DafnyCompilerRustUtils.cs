@@ -206,9 +206,7 @@ namespace DafnyCompilerRustUtils {
   var _coll0 = new System.Collections.Generic.List<Dafny.Pair<Dafny.ISequence<Dafny.Rune>,DafnyCompilerRustUtils._IGatheringModule>>();
   foreach (Dafny.ISequence<Dafny.Rune> _compr_0 in (Dafny.Set<Dafny.ISequence<Dafny.Rune>>.Union(((_2_m1).dtor_values).Keys, ((_3_m2).dtor_values).Keys)).Elements) {
     Dafny.ISequence<Dafny.Rune> _4_k = (Dafny.ISequence<Dafny.Rune>)_compr_0;
-    if ((Dafny.Set<Dafny.ISequence<Dafny.Rune>>.Union(((_2_m1).dtor_values).Keys, ((_3_m2).dtor_values).Keys)).Contains(_4_k)) {
-      _coll0.Add(new Dafny.Pair<Dafny.ISequence<Dafny.Rune>,DafnyCompilerRustUtils._IGatheringModule>(_4_k, ((((_2_m1).dtor_values).Contains(_4_k)) ? (((((_3_m2).dtor_values).Contains(_4_k)) ? ((Dafny.Map<Dafny.ISequence<Dafny.Rune>, DafnyCompilerRustUtils._IGatheringModule>.Select((_2_m1).dtor_values,_4_k)).Merge(Dafny.Map<Dafny.ISequence<Dafny.Rune>, DafnyCompilerRustUtils._IGatheringModule>.Select((_3_m2).dtor_values,_4_k))) : (Dafny.Map<Dafny.ISequence<Dafny.Rune>, DafnyCompilerRustUtils._IGatheringModule>.Select((_2_m1).dtor_values,_4_k)))) : (Dafny.Map<Dafny.ISequence<Dafny.Rune>, DafnyCompilerRustUtils._IGatheringModule>.Select((_3_m2).dtor_values,_4_k)))));
-    }
+    _coll0.Add(new Dafny.Pair<Dafny.ISequence<Dafny.Rune>,DafnyCompilerRustUtils._IGatheringModule>(_4_k, ((((_2_m1).dtor_values).Contains(_4_k)) ? (((((_3_m2).dtor_values).Contains(_4_k)) ? ((Dafny.Map<Dafny.ISequence<Dafny.Rune>, DafnyCompilerRustUtils._IGatheringModule>.Select((_2_m1).dtor_values,_4_k)).Merge(Dafny.Map<Dafny.ISequence<Dafny.Rune>, DafnyCompilerRustUtils._IGatheringModule>.Select((_3_m2).dtor_values,_4_k))) : (Dafny.Map<Dafny.ISequence<Dafny.Rune>, DafnyCompilerRustUtils._IGatheringModule>.Select((_2_m1).dtor_values,_4_k)))) : (Dafny.Map<Dafny.ISequence<Dafny.Rune>, DafnyCompilerRustUtils._IGatheringModule>.Select((_3_m2).dtor_values,_4_k)))));
   }
   return Dafny.Map<Dafny.ISequence<Dafny.Rune>,DafnyCompilerRustUtils._IGatheringModule>.FromCollection(_coll0);
 }))())(m1, m2));

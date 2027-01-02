@@ -1,0 +1,1 @@
+Compiled comprehensions, quantifiers, `forall` statements and uses of the assign-such-that operator `:|` are faster, because they no longer check `x in s` when they iterate over a set, sequence or map `s`, or `lo <= i < hi` when they iterate over the integers in that range.

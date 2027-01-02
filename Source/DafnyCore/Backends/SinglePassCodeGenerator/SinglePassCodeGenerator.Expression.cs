@@ -411,10 +411,9 @@ namespace Dafny.Compilers {
             // Compilation does not check whether a quantifier was split.
 
             wr = CaptureFreeVariables(quantifierExpr, true, out var su, inLetExprBody, wr, ref wStmts);
-            var logicalBody = su.Substitute(e.LogicalBody(true));
-
             Contract.Assert(e.Bounds !=
                             null); // for non-ghost quantifiers, the resolver would have insisted on finding bounds
+            var logicalBody = su.Substitute(SimplifiedByBounds(e.LogicalBody(true), e.BoundVars, e.Bounds));
             var n = e.BoundVars.Count;
             Contract.Assert(e.Bounds.Count == n);
             var wBody = wr;
@@ -479,7 +478,7 @@ namespace Dafny.Compilers {
             List<(Expression conj, ISet<IVariable> frees)> unusedConjuncts = Expression.Conjuncts(e.Range)
               .Select(conj => (conj, ModuleResolver.FreeVariables(conj))).ToList();
             unusedConjuncts.ForEach(entry => entry.frees.IntersectWith(e.BoundVars));
-            wr = EmitGuardFragment(unusedConjuncts, processedBounds, wr);
+            wr = EmitGuardFragment(e, unusedConjuncts, processedBounds, wr);
             for (var i = 0; i < n; i++) {
               var bound = e.Bounds[i];
               var bv = e.BoundVars[i];
@@ -488,7 +487,7 @@ namespace Dafny.Compilers {
               var wStmtsLoop = wr.Fork();
               var elementType = CompileCollection(bound, bv, inLetExprBody, true, null, out var collection, out var newtypeConversionsWereExplicit, wStmtsLoop);
               wr = CreateGuardedForeachLoop(tmpVar, elementType, bv, newtypeConversionsWereExplicit, true, inLetExprBody, e.Origin, collection, wr);
-              wr = EmitGuardFragment(unusedConjuncts, processedBounds, wr);
+              wr = EmitGuardFragment(e, unusedConjuncts, processedBounds, wr);
             }
 
             EmitSetBuilder_Add(setType, collectionName, e.Term, inLetExprBody, wr);
@@ -533,7 +532,7 @@ namespace Dafny.Compilers {
             List<(Expression conj, ISet<IVariable> frees)> unusedConjuncts = Expression.Conjuncts(e.Range)
               .Select(conj => (conj, ModuleResolver.FreeVariables(conj))).ToList();
             unusedConjuncts.ForEach(entry => entry.frees.IntersectWith(e.BoundVars));
-            wr = EmitGuardFragment(unusedConjuncts, processedBounds, wr);
+            wr = EmitGuardFragment(e, unusedConjuncts, processedBounds, wr);
             for (var i = 0; i < n; i++) {
               var bound = e.Bounds[i];
               var bv = e.BoundVars[i];
@@ -542,7 +541,7 @@ namespace Dafny.Compilers {
               var wStmtsLoop = wr.Fork();
               var elementType = CompileCollection(bound, bv, inLetExprBody, true, null, out var collection, out var newtypeConversionsWereExplicit, wStmtsLoop);
               wr = CreateGuardedForeachLoop(tmpVar, elementType, bv, newtypeConversionsWereExplicit, true, false, bv.Origin, collection, wr);
-              wr = EmitGuardFragment(unusedConjuncts, processedBounds, wr);
+              wr = EmitGuardFragment(e, unusedConjuncts, processedBounds, wr);
             }
 
             var termLeftWriter = EmitMapBuilder_Add(mapType, e.Origin, collection_name, e.Term, inLetExprBody, wr);
@@ -611,12 +610,12 @@ namespace Dafny.Compilers {
           throw new Cce.UnreachableException(); // unexpected expression
       }
 
-      ConcreteSyntaxTree EmitGuardFragment(List<(Expression conj, ISet<IVariable> frees)> unusedConjuncts,
+      ConcreteSyntaxTree EmitGuardFragment(ComprehensionExpr comprehension, List<(Expression conj, ISet<IVariable> frees)> unusedConjuncts,
         HashSet<IVariable> processedBounds, ConcreteSyntaxTree wr) {
         Expression localGuard = Expression.CreateBoolLiteral(expr.Origin, true);
 
         foreach (var entry in unusedConjuncts.ToList().Where(entry => entry.frees.IsSubsetOf(processedBounds))) {
-          localGuard = Expression.CreateAnd(localGuard, entry.conj);
+          localGuard = Expression.CreateAnd(localGuard, SimplifiedByBounds(entry.conj, comprehension.BoundVars, comprehension.Bounds));
           unusedConjuncts.Remove(entry);
         }
 

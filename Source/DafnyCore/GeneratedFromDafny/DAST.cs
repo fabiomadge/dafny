@@ -961,7 +961,7 @@ namespace DAST {
           Dafny.ISequence<DAST._IType> _0_extendedTypes = resolved0.dtor_extendedTypes;
           return ((_0_extendedTypes).Contains(other)) || (Dafny.Helpers.Id<Func<Dafny.ISequence<DAST._IType>, DAST._IType, bool>>((_1_extendedTypes, _2_other) => Dafny.Helpers.Quantifier<BigInteger>(Dafny.Helpers.IntegerRange(BigInteger.Zero, new BigInteger((_1_extendedTypes).Count)), false, (((_exists_var_0) => {
             BigInteger _3_i = (BigInteger)_exists_var_0;
-            return (((_3_i).Sign != -1) && ((_3_i) < (new BigInteger((_1_extendedTypes).Count)))) && (((_1_extendedTypes).Select(_3_i)).Extends(_2_other));
+            return ((_1_extendedTypes).Select(_3_i)).Extends(_2_other);
           }))))(_0_extendedTypes, other));
         }
       }

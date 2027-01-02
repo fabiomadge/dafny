@@ -1,0 +1,26 @@
+M x in m
+M x in m.Keys
+S 0 <= i < |s|
+LH lo < i <= hi
+LH i >= lo, hi > i
+LH lo <= i < hi - 1
+S map comprehension
+S exists
+S forall
+S assign such that
+S assign such that, nothing left to check
+I x in this.Items()
+LH forall statement
+ x in s2, bound s1
+ i < F(2), bound F(3)
+ i < F(2), bound G(2)
+ x in m.Values, bound m.Keys
+ i < |s1| - 1, bound |s1| + 1
+SSS x in s[..1], bound s[1..]
+ c in a verbatim string
+ i <= E, bound E + 2
+ j < E, bound E of i
+ forall statement whose range reads the heap
+ x in a multiset
+ neg < 0 without a lower bound
+ j < i ==> 10 / i > 0
