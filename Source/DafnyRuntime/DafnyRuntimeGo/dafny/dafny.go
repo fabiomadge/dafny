@@ -1745,6 +1745,234 @@ func (tt tupleType) String() string {
 }
 
 /******************************************************************************
+ * Hashing
+ ******************************************************************************/
+
+// hashOf returns a hash that agrees with AreEqual: equal values have equal
+// hashes. It returns false for a value it does not hash, such as a datatype
+// value, an object, a map or a value with more than maxHashedSize elements, which
+// must then be compared with every other value. A map comprehension can repeat an
+// entry (#5557), so a hash of the entries could tell apart maps that AreEqual
+// considers equal.
+func hashOf(value interface{}) (uint64, bool) {
+	budget := maxHashedSize
+	return hashWithin(value, &budget)
+}
+
+// A value with more elements than this, counting those of the collections in
+// it, has no hash: hashing reads all of a value, which can cost far more than
+// comparing it, as a comparison often stops at a difference in length or in the
+// first elements. A multiset counts each element once, even of multiplicity
+// zero, a tuple only the elements of the collections among its components, and
+// a number counts as one element, however large.
+const maxHashedSize = 1024
+
+// hashWithin is hashOf, reading at most *budget elements: it counts the
+// elements of each collection against *budget before reading them.
+func hashWithin(value interface{}, budget *int) (uint64, bool) {
+	switch x := value.(type) {
+	case Char:
+		return mixHash(uint64(x)), true
+	case CodePoint:
+		return mixHash(uint64(x)), true
+	case bool:
+		if x {
+			return mixHash(1), true
+		}
+		return mixHash(0), true
+	case uint8:
+		return mixHash(uint64(x)), true
+	case uint16:
+		return mixHash(uint64(x)), true
+	case uint32:
+		return mixHash(uint64(x)), true
+	case uint64:
+		return mixHash(x), true
+	case int8:
+		return mixHash(uint64(x)), true
+	case int16:
+		return mixHash(uint64(x)), true
+	case int32:
+		return mixHash(uint64(x)), true
+	case int64:
+		return mixHash(uint64(x)), true
+	case Int:
+		return hashOfBigInt(x.impl), true
+	case Real:
+		// big.Rat keeps its value in lowest terms.
+		return mixHash(hashOfBigInt(x.impl.Num())*31 + hashOfBigInt(x.impl.Denom())), true
+	case Sequence:
+		if IsDafnyNull(x) {
+			return 0, false
+		}
+		n := x.Cardinality()
+		if *budget -= int(n); *budget < 0 {
+			return 0, false
+		}
+		arr := x.ToArray()
+		h := uint64(17)
+		for i := uint32(0); i < n; i++ {
+			e, ok := hashWithin(arr.Select(i), budget)
+			if !ok {
+				return 0, false
+			}
+			h = h*31 + e
+		}
+		return mixHash(h), true
+	case Tuple:
+		h := uint64(19)
+		for _, v := range x.contents {
+			e, ok := hashWithin(v, budget)
+			if !ok {
+				return 0, false
+			}
+			h = h*31 + e
+		}
+		return mixHash(h), true
+	case Set:
+		if *budget -= len(x.contents); *budget < 0 {
+			return 0, false
+		}
+		// The elements of equal sets can be in any order. Their number counts
+		// too: mixHash maps 0 to 0, so elements such as 0 and false add nothing
+		// to the sum.
+		h := uint64(23) + uint64(len(x.contents))
+		for _, v := range x.contents {
+			e, ok := hashWithin(v, budget)
+			if !ok {
+				return 0, false
+			}
+			h += e
+		}
+		return mixHash(h), true
+	case MultiSet:
+		if *budget -= len(x.elts); *budget < 0 {
+			return 0, false
+		}
+		h := uint64(29)
+		for _, elt := range x.elts {
+			// Equal multisets can differ in elements of multiplicity zero.
+			if elt.count.Sign() == 0 {
+				continue
+			}
+			e, ok := hashWithin(elt.value, budget)
+			if !ok {
+				return 0, false
+			}
+			h += mixHash(e*31 + hashOfBigInt(elt.count.impl))
+		}
+		return mixHash(h), true
+	default:
+		return 0, false
+	}
+}
+
+// hashOfBigInt gives integers in int64's range distinct hashes, which the loop
+// alone would not give them: it makes 1 and -63 collide.
+func hashOfBigInt(i *big.Int) uint64 {
+	if i.IsInt64() {
+		return mixHash(uint64(i.Int64()))
+	}
+	h := uint64(i.Sign())
+	for _, w := range i.Bits() {
+		h = h*31 + uint64(w)
+	}
+	return mixHash(h)
+}
+
+// mixHash scrambles the bits of a hash (the finalizer of SplitMix64), so that
+// sums of hashes, as for sets, rarely collide.
+func mixHash(x uint64) uint64 {
+	x ^= x >> 30
+	x *= 0xbf58476d1ce4e5b9
+	x ^= x >> 27
+	x *= 0x94d049bb133111eb
+	x ^= x >> 31
+	return x
+}
+
+// A valueIndex holds distinct values. To find the one equal to a new value, it
+// compares the new value with each, until it holds fewValues and a new value has
+// a hash (see hashOf). From then on, it compares a new value that has a hash only
+// with the first value that had the same hash and with the values in unhashed:
+// those without a hash or with the hash of an earlier value. AreEqual is an
+// equivalence on the values that have a hash, so at most one of them equals the
+// new value, whatever the order.
+type valueIndex struct {
+	values   []interface{}
+	first    map[uint64]int // by hash, the position of the first value with that hash
+	unhashed []int          // positions of the other values
+}
+
+// A valueIndex hashes values only once it holds this many: comparing a new value
+// with fewer costs about as much as hashing it, or less.
+const fewValues = 3
+
+func newValueIndex(capacity int) *valueIndex {
+	return &valueIndex{values: make([]interface{}, 0, capacity)}
+}
+
+// findOrAdd returns the position i of the value equal to v, as
+// AreEqual(index.values[i], v), or else adds v and returns -1.
+func (index *valueIndex) findOrAdd(v interface{}) int {
+	var h uint64
+	hashed := false
+	if index.first != nil || len(index.values) >= fewValues {
+		h, hashed = hashOf(v)
+	}
+	if hashed && index.first == nil {
+		index.startHashing()
+	}
+	if hashed {
+		i, seen := index.first[h]
+		if seen && AreEqual(index.values[i], v) {
+			return i
+		}
+		for _, i := range index.unhashed {
+			if AreEqual(index.values[i], v) {
+				return i
+			}
+		}
+		if seen {
+			index.unhashed = append(index.unhashed, len(index.values))
+		} else {
+			index.first[h] = len(index.values)
+		}
+	} else {
+		for i, u := range index.values {
+			if AreEqual(u, v) {
+				return i
+			}
+		}
+		if index.first != nil {
+			index.unhashed = append(index.unhashed, len(index.values))
+		}
+	}
+	index.values = append(index.values, v)
+	return -1
+}
+
+// startHashing files the values that the index holds, which are distinct, by
+// their hashes.
+func (index *valueIndex) startHashing() {
+	// No size hint: for many values with few distinct ones, it would reserve room
+	// for hashes that never come.
+	index.first = map[uint64]int{}
+	for i, u := range index.values {
+		h, hashed := hashOf(u)
+		if _, seen := index.first[h]; !hashed || seen {
+			index.unhashed = append(index.unhashed, i)
+		} else {
+			index.first[h] = i
+		}
+	}
+}
+
+// Up to this many values, SetOf and MultiSetOf do without a valueIndex, which
+// for so few integers often costs more than it saves.
+const smallCollectionSize = 8
+
+/******************************************************************************
  * Collection building
  ******************************************************************************/
 
@@ -1809,6 +2037,13 @@ var EmptySet = SetOf()
 
 // SetOf creates a set with the given values.
 func SetOf(values ...interface{}) Set {
+	if len(values) > smallCollectionSize {
+		index := newValueIndex(len(values))
+		for _, v := range values {
+			index.findOrAdd(v)
+		}
+		return Set{index.values}
+	}
 	uniq := make([]interface{}, 0, len(values))
 NEXT_INPUT:
 	for _, v := range values {
@@ -2016,6 +2251,28 @@ var EmptyMultiSet = MultiSetOf()
 
 // MultiSetOf creates a MultiSet with the given elements.
 func MultiSetOf(values ...interface{}) MultiSet {
+	if len(values) > smallCollectionSize {
+		index := newValueIndex(len(values))
+		var counts []int
+		for _, v := range values {
+			if i := index.findOrAdd(v); i >= 0 {
+				counts[i]++
+			} else {
+				counts = append(counts, 1)
+			}
+		}
+		elts := make([]msetElt, len(counts))
+		for i, n := range counts {
+			// As in the loop below, a count is One or a fresh Int, not IntOf's
+			// cached Two, Five or Ten: Update compares counts by identity.
+			count := One
+			if n > 1 {
+				count = intOf(big.NewInt(int64(n)))
+			}
+			elts[i] = msetElt{index.values[i], count}
+		}
+		return MultiSet{elts}
+	}
 	elts := make([]msetElt, 0, len(values))
 NEXT_INPUT:
 	for _, v := range values {
