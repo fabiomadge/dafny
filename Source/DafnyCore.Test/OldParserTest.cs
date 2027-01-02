@@ -35,6 +35,15 @@ public class OldParserTest {
   }
 
   [Fact]
+  public void ParsingAListOptionLeavesItsLegacyDefaultAlone() {
+    var first = DafnyOptions.CreateUsingOldParser(TextWriter.Null);
+    Assert.True(first.Parse(["/library:a.dfy", "/plugin:p.dll"]));
+    var second = DafnyOptions.CreateUsingOldParser(TextWriter.Null);
+    Assert.Empty(second.LibraryFiles);
+    Assert.Empty(second.AdditionalPluginArguments);
+  }
+
+  [Fact]
   public void ParseLetsBugsPropagate() {
     Assert.Throws<ArgumentNullException>(() => new BuggyOptions().Parse(["a.dfy"]));
   }

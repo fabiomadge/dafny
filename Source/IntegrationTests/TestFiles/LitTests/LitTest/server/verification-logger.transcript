@@ -1,0 +1,15 @@
+# RUN: %server "%s" > "%t"
+# RUN: %diff "%s.expect" "%t"
+# The server's options already hold /verificationLogger's default, null, when the first task gives it.
+verify
+eyJhcmdzIjpbIi9jb21waWxlOjAiLCIvdmVyaWZpY2F0aW9uTG9nZ2VyOmNzdiJdLCJmaWxlbmFt
+ZSI6InRyYW5zY3JpcHQiLCJzb3VyY2UiOiJtZXRob2QgQShhOiBpbnQpIHJldHVybnMgKGI6IGlu
+dCkge1xuICBiIDo9IGE7XG4gIGFzc2VydCBiID09IGE7XG59XG4iLCJzb3VyY2VJc0ZpbGUiOmZh
+bHNlfQ==
+[[DAFNY-CLIENT: EOM]]
+verify
+eyJhcmdzIjpbIi9jb21waWxlOjAiLCIvdmVyaWZpY2F0aW9uTG9nZ2VyOnRleHQiXSwiZmlsZW5h
+bWUiOiJ0cmFuc2NyaXB0Iiwic291cmNlIjoibWV0aG9kIEIoYTogaW50KSByZXR1cm5zIChiOiBp
+bnQpIHtcbiAgYiA6PSBhICsgMTtcbiAgYXNzZXJ0IGIgPiBhO1xufVxuIiwic291cmNlSXNGaWxl
+IjpmYWxzZX0=
+[[DAFNY-CLIENT: EOM]]

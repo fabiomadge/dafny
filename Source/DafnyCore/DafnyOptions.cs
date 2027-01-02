@@ -177,7 +177,9 @@ namespace Dafny {
     }
 
     public static void ParseFileInfoElement(Option<IList<FileInfo>> option, Bpl.CommandLineParseState ps, DafnyOptions options) {
-      var value = (IList<FileInfo>)options.Options.OptionArguments.GetOrCreate(option, () => new List<FileInfo>());
+      // A copy: the stored list may be the legacy default, which every parsed DafnyOptions shares
+      var value = new List<FileInfo>(options.Get(option) ?? []);
+      options.Set(option, value);
       if (ps.ConfirmArgumentCount(1)) {
         value.Add(new FileInfo(ps.args[ps.i]));
       }
@@ -190,7 +192,9 @@ namespace Dafny {
     }
 
     public static void ParseStringElement(Option<IList<string>> option, Bpl.CommandLineParseState ps, DafnyOptions options) {
-      var value = (IList<string>)options.Options.OptionArguments.GetOrCreate(option, () => new List<string>());
+      // A copy: the stored list may be the legacy default, which every parsed DafnyOptions shares
+      var value = new List<string>(options.Get(option) ?? []);
+      options.Set(option, value);
       if (ps.ConfirmArgumentCount(1)) {
         value.Add(ps.args[ps.i]);
       }
