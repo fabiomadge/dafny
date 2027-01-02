@@ -391,6 +391,7 @@ OpaqueTypeDecl_ =
   "type" { Attribute } SynonymTypeName
    { TypeParameterCharacteristics }
    [ GenericParameters ]
+   [ "extends" Type { "," Type } ]
    [ TypeMembers ]
 
 TypeMembers =
@@ -520,6 +521,7 @@ DatatypeDecl =
   ( "datatype" | "codatatype" )
   { Attribute }
   DatatypeName [ GenericParameters ]
+  [ "extends" Type { "," Type } ]
   "=" 
   [ ellipsis ]
   [ "|" ] DatatypeMemberDecl

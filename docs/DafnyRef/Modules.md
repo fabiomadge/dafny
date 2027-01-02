@@ -628,8 +628,8 @@ by importers to have two implicit heap parameters), and an exported
 importers can use both `P` and its prefix predicate `P#`).
 
 If `C` is a `class`, `trait`, or `iterator`, then `provides C` exports
-the non-null reference type `C` as an abstract type. This does not reveal
-that `C` is a reference type, nor does it export the nullable type `C?`.
+the type `C` as an abstract type. This does not reveal
+whether `C` is a reference type, nor does it export the nullable type `C?`.
 
 In most cases, exporting a `class`, `trait`, `datatype`, `codatatype`, or
 abstract type does not automatically export its members. Instead, any member

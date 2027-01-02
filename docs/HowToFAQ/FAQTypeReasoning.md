@@ -6,7 +6,7 @@ title: Can it be proved that a class instance is not an instance of a trait?
 
 Can it be proved that a class instance is not an instance of a trait, as in the following example?
 ```dafny
-trait A<T> {}
+trait A<T> extends object {}
 
 class B {}
 

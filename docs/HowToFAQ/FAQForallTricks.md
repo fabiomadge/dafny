@@ -11,7 +11,7 @@ Why can\'t I write `forall t: Test :: t.i == 1` for an object `t`?
 This code
 
 ```dafny
-trait Test {
+trait Test extends object {
  var i: int
 }
 class A {
@@ -25,7 +25,7 @@ class A {
 can be better written as
 
 ```dafny
-trait Test {
+trait Test extends object {
  var i: int
 }
 class A {

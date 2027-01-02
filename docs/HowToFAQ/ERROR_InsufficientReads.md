@@ -30,7 +30,7 @@ soundness and ease of reasoning.
 
 Another variation on the above is this example:
 ```dafny
-trait A { var x: int }
+trait A extends object { var x: int }
 type AZero = a: A | a.x == 0 witness *
 ```
 where again the predicate depends on a heap variable `x`, which Dafny does not permit.

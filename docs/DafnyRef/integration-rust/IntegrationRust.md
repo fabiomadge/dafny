@@ -80,6 +80,7 @@ For guaranteed stability, code interfacting with Dafny structures should use typ
 | `string` (`--unicode-chars=false`)| `DafnyStringUTF16`      | Runtime (`Sequence<DafnyCharUTF16>`) |
 | (co)datatype `D`              | `std::rc::Rc<D>`            | Native wrapped struct |
 | (co)datatype `D` with attribute `{:rust_rc false}` | `D`    | Native struct    |
+| (trait) `T` that does not extend `object` | `Box<dyn T>` | Native |
 | `(T1, T2...)`  (Up to size 12)| `(T1, T2...)`               | Native           |
 | `(T1, T2..., TN)` (13<=N<=20) | `_System.TupleN`            | Runtime because Rust limitations |
 | `A -> B`                      | `Rc<dyn Fn([[A]]) -> [[B]]>`| Native (note: arguments always borrowed) |
@@ -90,7 +91,7 @@ By default, Dafny uses reference counting to compile class and array references.
 |  Dafny type                   |   Rust type             | Defined in       |
 |-------------------------------|-------------------------|------------------|
 | `C`, `C?` (for class, iterator C) | `Object<C>`         | Runtime (`Option<Rc<UnsafeCell<C>>>`) |
-| (trait) `T`                   | (trait) `Object<dyn T>` | Runtime (`Option<Rc<UnsafeCell<dyn T>>>`) |
+| (trait) `T` that extends `object` | (trait) `Object<dyn T>` | Runtime (`Option<Rc<UnsafeCell<dyn T>>>`) |
 | `array<T>`                    | `Object<[T]>`           | Runtime (`Option<Rc<UnsafeCell<[T]>>>`) |
 | `array2<T>`                   | `Object<array2<T>>`     | Runtime (`struct array2 {length0: usize, length1: usize, data: Box<[Box<[T]>]>}`)     |
 | `array3<T>` ... `array16<T>`  | `Object<array3<T>>` ... `Object<array16<T>>` | Runtime (`struct arrayN {length0: usize, ... lengthN-1: usize, data: Box<[...Box<[T]>...]>}`)     |
@@ -114,7 +115,7 @@ pub struct Ptr<T: ?Sized>(pub Option<NonNull<UnsafeCell<T>>>);
 |  Dafny type                   |   Rust type             | Defined in       |
 |-------------------------------|-------------------------|------------------|
 | `C`, `C?` (for class, iterator C) | `Ptr<C>`            | Runtime (`Option<NonNull<UnsafeCell<C>>>`) |
-| (trait) `T`                   | (trait) `Ptr<dyn T>`    | Runtime (`Option<NonNull<UnsafeCell<dyn T>>>`) |
+| (trait) `T` that extends `object` | (trait) `Ptr<dyn T>` | Runtime (`Option<NonNull<UnsafeCell<dyn T>>>`) |
 | `array<T>`                    | `Ptr<[T]>`              | Runtime (`Option<NonNull<UnsafeCell<[T]>>>`) |
 | `array2<T>`                   | `Ptr<array2<T>>`        | Runtime (`struct array2 {length0: usize, length1: usize, data: Box<[Box<[T]>]>}`)     |
 | `array3<T>` ... `array16<T>`  | `Ptr<array3<T>>` ... `Ptr<array16<T>>` | Runtime (`struct arrayN {length0: usize, ... lengthN-1: usize, data: Box<[...Box<[T]>...]>}`)     |

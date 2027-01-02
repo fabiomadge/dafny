@@ -108,7 +108,7 @@ be added.
 
 ### 11.1.2. `{:nativeType}` {#sec-nativetype}
 The `{:nativeType}` attribute is only recognized by a `newtype` declaration
-where the base type is an integral type or a real type. For example:
+where the base type is an integer-based or bit-vector type. For example:
 
 <!-- %check-resolve Attributes.1.expect -->
 ```dafny

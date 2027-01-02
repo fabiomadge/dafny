@@ -15,7 +15,7 @@ It's better to have a predicate that takes the input of a function, an object, a
 For example:
 
 ```dafny
-trait {:extern} {:compile false} Test {
+trait {:extern} {:compile false} Test extends object {
   var i: int
   var y: int
 }
@@ -37,7 +37,7 @@ In this case, it's better to write a predicate, and use existential quantifiers 
 and there is no need to prove uniqueness because we are in ghost code!
 
 ```dafny
-trait {:extern} {:compile false} Test {
+trait {:extern} {:compile false} Test extends object {
   var i: int
 }
 trait {:extern} {:compile false} Importer {
