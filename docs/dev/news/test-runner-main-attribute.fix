@@ -1,0 +1,1 @@
+`dafny translate` with `--include-test-runner` no longer crashes on a program that has a method marked `{:main}`: as with `dafny test`, the entry point of the translated program runs the tests.

@@ -1932,7 +1932,9 @@ namespace Dafny.Compilers {
       Contract.Ensures(Contract.Result<bool>() == (Contract.ValueAtReturn(out mainMethod) != null));
       mainMethod = null;
       bool hasMain = false;
-      string name = program.Reporter.Options.MainMethod;
+      string name = program.Reporter.Options.Get(RunAllTestsMainMethod.IncludeTestRunner)
+        ? RunAllTestsMainMethod.SyntheticTestMainName
+        : program.Reporter.Options.MainMethod;
       if (name != null && name == "-") {
         return false;
       }

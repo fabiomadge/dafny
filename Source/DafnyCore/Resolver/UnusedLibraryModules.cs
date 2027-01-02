@@ -33,7 +33,7 @@ public static class UnusedLibraryModules {
         options.Get(CommonOptionBag.VerificationCoverageReport) != null ||
         // Code in the target language can use any library module, and --main-method can name a method of one.
         (options.RunAfterCompile &&
-         ((options.MainMethod != null && options.MainMethod != RunAllTestsMainMethod.SyntheticTestMainName) ||
+         (options.MainMethod != null ||
           !options.CliRootSourceUris.All(IsDafnyInput)))) {
       return false;
     }

@@ -36,12 +36,10 @@ public class RunAllTestsMainMethod : IRewriter {
   }
 
   /// <summary>
-  /// Verifies that there isn't already a main method, and then creates
-  /// one with no body (to be filled in by PostResolve()).
+  /// Creates a main method with no body (to be filled in by PostResolve()).
   ///
   /// It might be possible to move this to PostResolve() if we created a resolved
-  /// Method instead, but for now this is a bit easier. It also allows us to produce
-  /// errors much earlier in the pipeline.
+  /// Method instead, but for now this is a bit easier.
   /// </summary>
   internal override void PreResolve(Program program) {
 
