@@ -1,0 +1,1 @@
+Python backend: sequence selection `s[i]`, sequence membership `e in s`, `multiset(s)`, printing strings and writing files with `Std.FileIO` are faster.

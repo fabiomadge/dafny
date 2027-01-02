@@ -127,6 +127,8 @@ class Slice:
     This should only be used internally from the Seq class when a Seq is sliced.
     This class assumes the source data is immutable, which is true for Seqs.
     """
+    __slots__ = ('_source', '_start', '_stop', '_step', '_len')
+
     def __init__(self, source, start=0, stop=None, step=1):
         if isinstance(source, Slice):
             # A Slice constructed from a Slice shares the same underlying source list,
@@ -145,9 +147,10 @@ class Slice:
             self._start = start
             self._stop = len(source) if stop is None else stop
             self._step = step
+        self._len = max(0, (self._stop - self._start + (self._step - 1)) // self._step)
 
     def __getitem__(self, index):
-        if isinstance(index, slice):
+        if type(index) is slice:
             # Slice in constant time by returning a reference to the source list with updated indices
             start, stop, step = index.indices(len(self))
             return Slice(
@@ -158,18 +161,16 @@ class Slice:
             )
         # Access the corresponding element in the source list
         if index < 0:
-            index += len(self)
-        if index < 0 or index >= len(self):
+            index += self._len
+        if index < 0 or index >= self._len:
             raise IndexError("Slice index out of range")
         return self._source[self._start + index * self._step]
 
     def __len__(self):
-        # Constant-time len
-        return max(0, (self._stop - self._start + (self._step - 1)) // self._step)
+        return self._len
 
     def __iter__(self):
-        for i in range(self._start, self._stop, self._step):
-            yield self._source[i]
+        return map(self._source.__getitem__, range(self._start, self._stop, self._step))
 
 class Seq:
     def __init__(self, iterable = None, isStr = False):
@@ -245,14 +246,17 @@ class Seq:
         return Seq(Concat(self.elems, other.elems), isStr=self.isStr and other.isStr)
 
     def __getitem__(self, key):
-        if isinstance(key, slice):
+        elems = self.elems
+        # Elements would copy a Slice into a list; only a Concat needs flattening.
+        if type(elems) is Concat:
+            elems = self.Elements
+        if type(key) is slice:
             start, stop, step = key.indices(len(self))
-            elements = self.elems if isinstance(self.elems, Slice) else self.Elements
-            return Seq(Slice(elements, start=start, stop=stop, step=step), isStr=self.isStr)
-        elif isinstance(self.elems, Slice):
-            # The .Elements call takes linear time, but a single element can be retrieved from a Slice in constant time.
-            return self.elems[key]
-        return self.Elements.__getitem__(key)
+            return Seq(Slice(elems, start=start, stop=stop, step=step), isStr=self.isStr)
+        return elems[key]
+
+    def __iter__(self):
+        return iter(self.Elements if type(self.elems) is Concat else self.elems)
 
     def set(self, key, value):
         l = list(self.Elements)
