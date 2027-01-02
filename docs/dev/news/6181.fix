@@ -1,1 +1,1 @@
-`==`, `!=`, `in`, `!in` and `==#[k]` are now allowed between types whose type arguments are subtypes in opposite directions, like `(Number, Integer)` and `(Integer, Number)`.
+The new resolver now allows `==`, `!=`, `in`, `!in` and `==#[k]` between types whose type arguments are subtypes in opposite directions, like `(Number, Integer)` and `(Integer, Number)`, as the legacy resolver does.

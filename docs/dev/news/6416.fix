@@ -1,1 +1,1 @@
-Type-checking error messages for co- or contra-variant type constraints that are not met now name the type parameter and the subtype relation it would require (the previous message was "`bad`").
+The new resolver's error message for some covariance or contravariance constraints that are not met, which was "`bad`", now names the type parameter and the subtype relation it would require.

@@ -1,1 +1,1 @@
-No longer crash on a module that refines one with an assign-such-that (`:|`) statement whose trigger calls a function or selects a member, such as `var x :| P(x)`; the refining module now selects its own triggers for the statement.
+No longer crash on a module that refines one with an assign-such-that (`:|`) statement whose trigger calls a function, such as `var x :| P(x)`, or report a spurious type error for one such as `var k :| k in m.Keys`; the refining module now selects its own triggers for the statement.

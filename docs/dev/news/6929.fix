@@ -1,7 +1,7 @@
-No longer crash on:
+With the new resolver, no longer crash on:
 - `new` with an argument list applied to a built-in type, such as `new int()`, which is now reported as an error.
-- `~` applied to a field location, such as ``~t`x`` with `--referrers`, which is now reported as an error.
-- a datatype with two constructors of the same name, such as `datatype D = A | B(x: int) | B(y: int)`, or with a constructor whose name ends with `?`; a datatype update such as `d.(y := 3)` no longer reports spurious errors about such a constructor.
+- a datatype with two constructors of the same name, such as `datatype D = A | B(x: int) | B(y: int)`.
+- a datatype with a constructor whose name ends with `?`, or, with both resolvers, a datatype update such as `e.(z := 0)` of such a datatype.
 - a cycle through a parameter of a function other than its last, such as `a` in `function F(a: S, b: int): int` with `type S = x | F(x, 0) == 0`; the cyclic dependency is now reported.
 - a static member of a newtype based on its own type parameter, used without a type argument that can be inferred, such as `N.c` for `newtype N<X> = X { static const c := 0 }`, which is now reported as underspecified.
 - a `match` case that names a constant that has an explicit type and is declared after the `match`, such as `C` in `case C =>` with `const C: int := 5`.

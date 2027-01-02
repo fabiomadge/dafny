@@ -1,1 +1,1 @@
-`dafny run --target:js` no longer hangs when a program prints more than 64 KB.
+`dafny run` and `dafny test` with `--target:js` no longer hang when a program prints more than 64 KB.

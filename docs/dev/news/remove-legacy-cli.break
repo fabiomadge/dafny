@@ -1,4 +1,4 @@
-Dafny no longer runs a command line written for the legacy command-line interface, which has no command and uses options that begin with `-` or `/`, such as `dafny /compile:0 Program.dfy`. Instead, it prints the equivalent command and exits with code 1:
+Dafny no longer runs a command line written for the legacy command-line interface, which has no command, such as `dafny Program.dfy`. Instead, it prints the equivalent command and exits with code 1, as for `dafny /compile:0 Program.dfy`:
 
 ```
 *** Error: The legacy command-line interface was removed. The equivalent command is:

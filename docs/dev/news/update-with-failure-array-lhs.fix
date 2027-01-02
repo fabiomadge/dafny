@@ -1,1 +1,1 @@
-No longer crash on a `:-` statement that assigns the extracted value to an array element, such as `a[0] :- Ok(1);`.
+With the new resolver, Dafny no longer crashes on a `:-` statement that assigns the extracted value to an array element, such as `a[0] :- Ok(1);`.

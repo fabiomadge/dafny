@@ -1,1 +1,1 @@
-Dafny no longer crashes on a `forall` statement that assigns to an array element such as `a[2 * i + 1]`, or that assigns and has a trigger such as `{:trigger F(i)}`.
+Dafny no longer crashes on some assign `forall` statements whose target is an array element, such as `a[2 * i + 1] := 0`, or `a[i] := F(i)` with a trigger such as `{:trigger F(i)}`.
