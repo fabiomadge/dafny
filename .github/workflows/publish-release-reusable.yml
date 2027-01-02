@@ -147,12 +147,12 @@ jobs:
     - name: Delete outdated assets
       if: ${{ inputs.prerelease }}
       run: |
-        gh api /repos/dafny-lang/dafny/releases/tags/nightly --jq '.assets.[].id' |
-          awk 'n>=900 { print a[n%900] } { a[n%900]=$0; n=n+1 }' |
-          while read -r ASSET_ID; do
-            gh api --method DELETE /repos/dafny-lang/dafny/releases/assets/"$ASSET_ID" > /dev/null ||
-              echo "::warning::Deleting outdated asset $ASSET_ID failed; the next nightly release tries again"
-          done
+        ASSET_IDS=$(gh api /repos/dafny-lang/dafny/releases/tags/nightly --jq '.assets | sort_by(.created_at) | .[:-900][].id') ||
+          { echo "::warning::Finding outdated assets failed; the next nightly release tries again"; ASSET_IDS=; }
+        for ASSET_ID in $ASSET_IDS; do
+          gh api --method DELETE /repos/dafny-lang/dafny/releases/assets/"$ASSET_ID" > /dev/null ||
+            echo "::warning::Deleting outdated asset $ASSET_ID failed; the next nightly release tries again"
+        done
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
