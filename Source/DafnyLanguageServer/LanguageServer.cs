@@ -8,6 +8,7 @@ using System.CommandLine;
 using System.IO;
 using System.Reflection;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using DafnyCore;
 using Dafny.LanguageServer.Language;
@@ -67,6 +68,12 @@ namespace Dafny.LanguageServer {
     }
 
     public static async Task Start(DafnyOptions dafnyOptions) {
+      // OmniSharp's read of standard input holds a thread of the pool while the server waits for the client's next
+      // message, and verification prepares its checks on the pool too. With the pool's default minimum of one thread
+      // per processor, on a machine with two processors the solver's answers then wait up to a second for a thread.
+      ThreadPool.GetMinThreads(out var workerThreads, out var completionPortThreads);
+      ThreadPool.SetMinThreads(Math.Max(workerThreads, 8), completionPortThreads);
+
       var configuration = CreateConfiguration();
       InitializeLogger(dafnyOptions, configuration);
 

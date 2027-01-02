@@ -1,0 +1,1 @@
+The language server keeps at least eight threads in its thread pool, so that on machines with few processors the solver's answers don't wait for a thread.
