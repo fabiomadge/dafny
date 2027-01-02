@@ -51,7 +51,8 @@ namespace Dafny.Compilers {
       Feature.SubsetTypeTests,
       Feature.AllUnderscoreExternalModuleNames,
       Feature.RuntimeCoverageReport,
-      Feature.StandardLibrariesActionsExterns
+      Feature.StandardLibrariesActionsExterns,
+      Feature.FloatingPointTypes
     };
 
     public override string ModuleSeparator => "_";

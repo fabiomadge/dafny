@@ -61,7 +61,8 @@ namespace Dafny.Compilers {
       Feature.BuiltinsInRuntime,
       Feature.RuntimeCoverageReport,
       Feature.StandardLibraries,
-      Feature.StandardLibrariesActionsExterns
+      Feature.StandardLibrariesActionsExterns,
+      Feature.FloatingPointTypes
     };
 
     private List<DatatypeDecl> datatypeDecls = [];

@@ -354,6 +354,8 @@ Dafny supports two floating-point types: `fp32` (IEEE 754 binary32, single-preci
 and `fp64` (IEEE 754 binary64, double-precision). These types provide hardware-compatible
 floating-point arithmetic with the expected precision and rounding behavior. Both types
 are considered real-based numeric types in Dafny's type system.
+These types are experimental, and only the C# backend compiles programs that use them
+(see [Supported features by target language](#sec-supported-features-by-target-language)).
 
 The `fp32` type has 24 bits of significand precision (approximately 7 decimal digits),
 while `fp64` has 53 bits (approximately 16 decimal digits).

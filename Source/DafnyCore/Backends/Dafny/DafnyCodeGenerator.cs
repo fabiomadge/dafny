@@ -115,7 +115,8 @@ namespace Dafny.Compilers {
       Feature.RuntimeCoverageReport,
       Feature.NonNativeNewtypes,
       Feature.StandardLibraries,
-      Feature.StandardLibrariesActionsExterns
+      Feature.StandardLibrariesActionsExterns,
+      Feature.FloatingPointTypes
     };
 
     private readonly List<string> Imports = [DafnyDefaultModule];

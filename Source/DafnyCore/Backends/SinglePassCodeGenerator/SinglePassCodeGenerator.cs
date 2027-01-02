@@ -1566,6 +1566,11 @@ namespace Dafny.Compilers {
     public void Compile(Program program, ConcreteSyntaxTree wrx) {
       Contract.Requires(program != null);
 
+      // fp32 and fp64 are experimental and compiled only to C#. FloatWidths records every use, ghost ones included.
+      if (UnsupportedFeatures.Contains(Feature.FloatingPointTypes) && program.SystemModuleManager.FloatWidths.Count > 0) {
+        throw new UnsupportedFeatureException(program.GetStartOfFirstFileToken(), Feature.FloatingPointTypes);
+      }
+
       EmitHeader(program, wrx);
       EmitBuiltInDecls(program.SystemModuleManager, wrx);
       OrganizeModules(program, out var temp);

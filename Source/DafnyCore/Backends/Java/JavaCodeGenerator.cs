@@ -34,6 +34,7 @@ namespace Dafny.Compilers {
       Feature.ArraysWithMoreThan16Dims,
       Feature.ArrowsWithMoreThan16Arguments,
       Feature.RuntimeCoverageReport,
+      Feature.FloatingPointTypes
     };
 
     const string DafnySetClass = "dafny.DafnySet";

@@ -3,7 +3,7 @@
 #nullable disable
 
 using System;
-using System.Linq.Expressions;
+using System.Linq;
 using System.Numerics;
 
 namespace Dafny;
@@ -23,6 +23,25 @@ public class BitvectorOptimization : IRewriter {
     var visitor = new BitvectorOptimizationVisitor(Reporter.Options, systemModuleManager);
     foreach (var decl in ModuleDefinition.AllItersAndCallables(m.TopLevelDecls)) {
       visitor.Visit(decl);
+    }
+    // The visitor does not reach iterators, const initializers or subset types, so the float widths come from all expressions.
+    new FloatWidthCollector(systemModuleManager).VisitDeclarations(m.TopLevelDecls.ToList());
+  }
+
+  private class FloatWidthCollector(SystemModuleManager systemModuleManager) : ASTVisitor<IASTVisitorContext> {
+    public override IASTVisitorContext GetContext(IASTVisitorContext astVisitorContext, bool inFunctionPostcondition) {
+      return astVisitorContext;
+    }
+
+    protected override bool VisitOneExpression(Expression expr, IASTVisitorContext context) {
+      if (expr.Type is { IsFp32Type: true }) {
+        systemModuleManager.FloatWidths.Add(32);
+        systemModuleManager.Bitwidths.Add(32); // fp32 needs bv32 for int conversion
+      } else if (expr.Type is { IsFp64Type: true }) {
+        systemModuleManager.FloatWidths.Add(64);
+        systemModuleManager.Bitwidths.Add(64); // fp64 needs bv64 for int conversion
+      }
+      return true;
     }
   }
 }
@@ -50,17 +69,6 @@ public class BitvectorOptimizationVisitor : BottomUpVisitor {
   }
 
   protected override void VisitOneExpr(Expression expr) {
-    // Collect float types for Boogie function generation
-    if (expr.Type != null) {
-      if (expr.Type.IsFp32Type) {
-        systemModuleManager.FloatWidths.Add(32);
-        systemModuleManager.Bitwidths.Add(32); // fp32 needs bv32 for int conversion
-      } else if (expr.Type.IsFp64Type) {
-        systemModuleManager.FloatWidths.Add(64);
-        systemModuleManager.Bitwidths.Add(64); // fp64 needs bv64 for int conversion
-      }
-    }
-
     if (expr is { Type.AsBitVectorType: { } bvType }) {
 
       if (expr is BinaryExpr binExpr && IsShiftOp(binExpr.Op)) {
