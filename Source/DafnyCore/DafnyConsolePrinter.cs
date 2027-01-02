@@ -1,7 +1,7 @@
-#nullable disable
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
 using DafnyCore;
@@ -26,6 +26,7 @@ public record VerificationRunResultPartialCopy(
 public class DafnyConsolePrinter : ConsolePrinter {
   public new DafnyOptions Options {
     get => options;
+    [MemberNotNull(nameof(options))]
     set {
       base.Options = value;
       options = value;
@@ -39,7 +40,7 @@ public class DafnyConsolePrinter : ConsolePrinter {
     VcOutcome Outcome,
     TimeSpan RunTime,
     List<VerificationRunResultPartialCopy> VCResults,
-    List<Counterexample> Counterexamples) {
+    List<Counterexample>? Counterexamples) {
     public long ResourceCount => VCResults.Sum(r => (long)r.ResourceCount);
   }
   public record ConsoleLogEntry(ImplementationLogEntry Implementation, VerificationResultLogEntry Result);
@@ -72,7 +73,7 @@ public class DafnyConsolePrinter : ConsolePrinter {
     VerificationResults.OrderBy(entry => (entry.Implementation.Tok.filename,
       entry.Implementation.Tok.line, entry.Implementation.Tok.col, entry.Implementation.Name));
 
-  public override void AdvisoryWriteLine(TextWriter output, string format, params object[] args) {
+  public override void AdvisoryWriteLine(TextWriter output, string format, params object?[] args) {
     if (output == Console.Out) {
       int foregroundColor = (int)Console.ForegroundColor;
       Console.ForegroundColor = ConsoleColor.Yellow;
@@ -89,7 +90,7 @@ public class DafnyConsolePrinter : ConsolePrinter {
     Options = options;
   }
 
-  public override void ReportBplError(Boogie.IToken tok, string message, bool error, TextWriter tw, string category = null) {
+  public override void ReportBplError(Boogie.IToken tok, string message, bool error, TextWriter tw, string? category = null) {
     if (Options.Verbosity == CoreOptions.VerbosityLevel.Silent) {
       return;
     }

@@ -135,7 +135,7 @@ public static class BoogieOptionBag {
 
   internal static void RegisterOptions() {
     DafnyOptions.RegisterLegacyBinding(BoogieArguments, (o, boogieOptions) => {
-      var splitOptions = boogieOptions.SelectMany(SplitArguments).ToArray();
+      var splitOptions = boogieOptions!.SelectMany(SplitArguments).ToArray();
       if (splitOptions.Any() && !o.ParseBoogieArguments(splitOptions)) {
         o.InvalidBoogieArguments = true;
       }

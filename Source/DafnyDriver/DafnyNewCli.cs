@@ -60,8 +60,8 @@ public static class DafnyNewCli {
         "Command-line arguments: " + string.Join(" ", parseResult.Tokens.Select(t => t.Value).
           Where(s => !string.IsNullOrEmpty(s)));
       dafnyOptions.ShowEnv = ExecutionEngineOptions.ShowEnvironment.Never;
-      var optionValues = new Dictionary<Option, object>();
-      var options = new Options(optionValues, new Dictionary<Argument, object>());
+      var optionValues = new Dictionary<Option, object?>();
+      var options = new Options(optionValues, new Dictionary<Argument, object?>());
       dafnyOptions.Options = options;
 
       foreach (var argument in command.Arguments) {

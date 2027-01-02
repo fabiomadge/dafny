@@ -50,8 +50,8 @@ public static class ExtractCommand {
       return await compilation.GetAndReportExitCode();
     }
 
-    var sourceModuleName = options.Get(SourceModule);
-    var outputPath = options.Get(Target).FullName;
+    var sourceModuleName = options.Get(SourceModule)!;
+    var outputPath = options.Get(Target)!.FullName;
     using var engine = ExecutionEngine.CreateWithoutSharedCache(options);
     try {
       var extractedProgram = BoogieExtractor.Extract(resolution.ResolvedProgram, sourceModuleName);

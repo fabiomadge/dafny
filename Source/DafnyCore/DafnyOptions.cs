@@ -1,6 +1,5 @@
 // Copyright by the contributors to the Dafny Project
 // SPDX-License-Identifier: MIT
-#nullable disable
 
 using System;
 using System.Collections.Concurrent;
@@ -48,7 +47,7 @@ namespace Dafny {
     /// Provide debugging information that's useful to a Dafny language developer
     /// </summary>
     [StringFormatMethod(nameof(message))]
-    void Debug(string message, params object[] arguments) {
+    void Debug(string message, params object?[] arguments) {
       Debug(string.Format(message, arguments));
     }
 
@@ -90,7 +89,7 @@ namespace Dafny {
     Task Error(string message);
   }
 
-  public record Options(Dictionary<Option, object> OptionArguments, Dictionary<Argument, object> Arguments);
+  public record Options(Dictionary<Option, object?> OptionArguments, Dictionary<Argument, object?> Arguments);
 
   public class DafnyOptions : Bpl.CommandLineOptions {
 
@@ -109,7 +108,7 @@ namespace Dafny {
 
     public IList<Uri> CliRootSourceUris = new List<Uri>();
 
-    public DafnyProject DafnyProject { get; set; }
+    public DafnyProject? DafnyProject { get; set; }
 
     public static void ParseDefaultFunctionOpacity(Option<CommonOptionBag.DefaultFunctionOpacityOptions> option, Bpl.CommandLineParseState ps, DafnyOptions options) {
       if (ps.ConfirmArgumentCount(1)) {
@@ -132,27 +131,27 @@ namespace Dafny {
       }
     }
 
-    public T Get<T>(Argument<T> argument) {
-      return (T)Options.Arguments.GetOrDefault(argument, () => (object)default(T));
+    public T? Get<T>(Argument<T> argument) {
+      return (T?)Options.Arguments.GetOrDefault(argument, () => (object?)default(T));
     }
 
 
-    public T Get<T>(Option<T> option) {
-      return (T)Options.OptionArguments.GetOrDefault(option, () => (object)default(T));
+    public T? Get<T>(Option<T> option) {
+      return (T?)Options.OptionArguments.GetOrDefault(option, () => (object?)default(T));
     }
 
 
-    public T GetOrOptionDefault<T>(Option<T> option) {
-      return (T)Options.OptionArguments.GetOrDefault(option, () =>
+    public T? GetOrOptionDefault<T>(Option<T> option) {
+      return (T?)Options.OptionArguments.GetOrDefault(option, () =>
        option.HasDefaultValue ? option.GetDefaultValue() : default(T)
       );
     }
 
-    public object Get(Option option) {
+    public object? Get(Option option) {
       return Options.OptionArguments[option];
     }
 
-    public void SetUntyped(Option option, object value) {
+    public void SetUntyped(Option option, object? value) {
       Options.OptionArguments[option] = value;
     }
 
@@ -165,9 +164,9 @@ namespace Dafny {
       base.AddFile(file, ps);
     }
 
-    private static readonly ConcurrentDictionary<Option, Action<DafnyOptions, object>> legacyBindings = new();
-    public static void RegisterLegacyBinding<T>(Option<T> option, Action<DafnyOptions, T> bind) {
-      legacyBindings[option] = (options, o) => bind(options, (T)o);
+    private static readonly ConcurrentDictionary<Option, Action<DafnyOptions, object?>> legacyBindings = new();
+    public static void RegisterLegacyBinding<T>(Option<T> option, Action<DafnyOptions, T?> bind) {
+      legacyBindings[option] = (options, o) => bind(options, (T?)o);
     }
 
     public static void ParseFileInfo(Option<FileInfo> option, Bpl.CommandLineParseState ps, DafnyOptions options) {
@@ -241,7 +240,7 @@ namespace Dafny {
 
     public static void RegisterLegacyUi<T>(Option<T> option,
       Action<Option<T>, Bpl.CommandLineParseState, DafnyOptions> parse,
-      string category, string legacyName = null, string legacyDescription = null, T defaultValue = default(T), string argumentName = null) {
+      string category, string? legacyName = null, string? legacyDescription = null, T? defaultValue = default(T), string? argumentName = null) {
       var legacyUi = new LegacyUiForOption(
         option,
         (state, options) => parse(option, state, options),
@@ -253,10 +252,10 @@ namespace Dafny {
       ImmutableInterlocked.Update(ref legacyUis, uis => uis.Add(legacyUi));
     }
 
-    private static DafnyOptions defaultImmutableOptions;
+    private static DafnyOptions? defaultImmutableOptions;
     public static DafnyOptions DefaultImmutableOptions => defaultImmutableOptions ??= CreateUsingOldParser(Console.Out, Console.In);
 
-    public static DafnyOptions CreateUsingOldParser(TextWriter outputWriter, TextReader input = null, params string[] arguments) {
+    public static DafnyOptions CreateUsingOldParser(TextWriter outputWriter, TextReader? input = null, params string[] arguments) {
       input ??= TextReader.Null;
       var result = new DafnyOptions(input, outputWriter, outputWriter);
       if (!result.Parse(arguments)) {
@@ -386,11 +385,11 @@ namespace Dafny {
     public override string VersionNumber {
       get {
         return FileVersionInfo
-          .GetVersionInfo(Assembly.GetExecutingAssembly().Location).FileVersion;
+          .GetVersionInfo(Assembly.GetExecutingAssembly().Location).FileVersion!;
       }
     }
 
-    public Options Options { get; set; } = new(new Dictionary<Option, object>(), new Dictionary<Argument, object>());
+    public Options Options { get; set; } = new(new Dictionary<Option, object?>(), new Dictionary<Argument, object?>());
 
     public override string Version {
       get { return ToolName + VersionSuffix; }
@@ -413,7 +412,7 @@ namespace Dafny {
     /// The error about such an option in --boogie, which takes Boogie's options only, includes the description.
     /// DafnyDriver sets it.
     /// </summary>
-    public static Func<string, string> DescribeLegacyOptionReplacement { get; set; } = _ => null;
+    public static Func<string, string?> DescribeLegacyOptionReplacement { get; set; } = _ => null;
 
     /// <summary>
     /// The help text of Boogie's options, which --boogie takes.
@@ -433,8 +432,8 @@ namespace Dafny {
     public bool DisallowSoundnessCheating = false;
     public int Induction = 4;
     public int InductionHeuristic = 6;
-    public string DafnyPrelude = null;
-    public string DafnyPrintFile = null;
+    public string? DafnyPrelude = null;
+    public string? DafnyPrintFile = null;
     public bool AllowSourceFolders = false;
     public List<string> SourceFolders { get; } = []; // list of folders, for those commands that permit processing all source files in folders
 
@@ -446,19 +445,19 @@ namespace Dafny {
 
     public PrintModes PrintMode = PrintModes.Everything; // Default to printing everything
     public bool DafnyVerify = true;
-    public string DafnyPrintResolvedFile = null;
+    public string? DafnyPrintResolvedFile = null;
     public List<string> DafnyPrintExportedViews = [];
     public bool Compile = true;
     public List<string> MainArgs = [];
     public bool FormatCheck = false;
 
-    public string CompilerName;
+    public string? CompilerName;
     public IExecutableBackend Backend;
     public bool Verbose = true;
     public bool EnforcePrintEffects = false;
-    public string DafnyPrintCompiledFile = null;
-    public string CoverageLegendFile = null;
-    public string MainMethod = null;
+    public string? DafnyPrintCompiledFile = null;
+    public string? CoverageLegendFile = null;
+    public string? MainMethod = null;
     public bool ForceCompile = false;
     public bool RunAfterCompile = false;
     public bool ResolveOnlyUsedLibraryModules = false;
@@ -468,14 +467,14 @@ namespace Dafny {
     public bool AllowExterns => !DisallowExterns;
     public bool DisableNLarith = false;
     public int ArithMode = 1; // [0..10]
-    public string AutoReqPrintFile = null;
+    public string? AutoReqPrintFile = null;
     public bool ignoreAutoReq = false;
     public bool Optimize = false;
     public bool AutoTriggers = true;
     public bool RewriteFocalPredicates = true;
     public bool PrintTooltips = false;
     public bool PrintStats = false;
-    public string MethodsToTest = null;
+    public string? MethodsToTest = null;
     public bool DisallowConstructorCaseWithoutParentheses = false;
     public bool PrintFunctionCallGraph = false;
     public bool WarnShadowing = false;
@@ -506,7 +505,7 @@ namespace Dafny {
     public bool DisableScopes = false;
     public bool UseStdin = false;
     public bool FailOnWarnings = false;
-    [CanBeNull] private TestGenerationOptions testGenOptions = null;
+    private TestGenerationOptions? testGenOptions = null;
     public bool ExtractCounterexample = false;
 
     public bool ShowProofObligationExpressions = false;
@@ -515,12 +514,12 @@ namespace Dafny {
 
     public static readonly string DefaultZ3Version = "5.5.0";
     // Not directly user-configurable, only recorded once we discover it
-    public string SolverIdentifier { get; private set; }
-    public Version SolverVersion { get; set; }
+    public string? SolverIdentifier { get; private set; }
+    public Version? SolverVersion { get; set; }
 
     public static readonly ReadOnlyCollection<Plugin> DefaultPlugins =
       new(new[] { SinglePassCodeGenerator.Plugin, InternalDocstringRewritersPluginConfiguration.Plugin });
-    private IList<Plugin> cliPluginCache;
+    private IList<Plugin>? cliPluginCache;
     public IList<Plugin> Plugins => cliPluginCache ??= ComputePlugins(AdditionalPlugins, AdditionalPluginArguments);
     public List<Plugin> AdditionalPlugins = [];
     public IList<string> AdditionalPluginArguments = new List<string>();
@@ -999,7 +998,6 @@ namespace Dafny {
     public void ApplyDefaultOptionsWithoutSettingsDefault() {
       base.ApplyDefaultOptions();
 
-      Backend ??= new CsharpBackend(this);
       // Ask Boogie to perform abstract interpretation
       UseAbstractInterpretation = true;
       Ai.J_Intervals = true;
@@ -1012,20 +1010,20 @@ namespace Dafny {
     public void ProcessSolverOptions(ErrorReporter errorReporter, IOrigin token) {
       if (IsUsingZ3()) {
         var z3Version = SetZ3ExecutablePath(errorReporter, token,
-          Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location),
+          Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location)!,
           System.Environment.GetEnvironmentVariable("PATH"));
         SetZ3Options(z3Version);
       }
     }
 
-    private static readonly ConcurrentDictionary<string, Version> z3VersionPerPath = new();
+    private static readonly ConcurrentDictionary<string, Version?> z3VersionPerPath = new();
     /// <summary>
     /// Dafny releases come with their own copy of Z3, to save users the trouble of having to install extra dependencies.
     /// For this to work, Dafny first tries any prover path explicitly provided by the user, then looks for the copy
     /// distributed with Dafny, and finally looks in any directory in the system PATH environment variable.
     /// </summary>
-    internal Version SetZ3ExecutablePath(ErrorReporter errorReporter, IOrigin token, string dafnyBinDir, string searchPath) {
-      string confirmedProverPath = null;
+    internal Version? SetZ3ExecutablePath(ErrorReporter errorReporter, IOrigin token, string dafnyBinDir, string? searchPath) {
+      string? confirmedProverPath = null;
       string nextStepsMessage = $"Please either provide a path to the `z3` executable using the `--solver-path <path>` option, manually place the `z3` directory next to the `dafny` executable you are using (this directory should contain `bin/z3-{DefaultZ3Version}` or `bin/z3-{DefaultZ3Version}.exe`), or set the PATH environment variable to also include a directory containing the `z3` executable.";
 
       // Try an explicitly provided prover path, if there is one.
@@ -1079,8 +1077,7 @@ namespace Dafny {
 
     private static readonly Regex Z3VersionRegex = new Regex(@"Z3 version (?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)");
 
-    [CanBeNull]
-    public static Version GetZ3Version(string proverPath) {
+    public static Version? GetZ3Version(string proverPath) {
       var z3Process = new ProcessStartInfo(proverPath, "-version") {
         CreateNoWindow = true,
         RedirectStandardError = true,
@@ -1113,7 +1110,7 @@ namespace Dafny {
       }
     }
 
-    public void SetZ3Options(Version z3Version) {
+    public void SetZ3Options(Version? z3Version) {
       // Don't allow changing this once set, just in case:
       // a DooFile will record this and will get confused if it changes.
       if ((SolverIdentifier != null && SolverIdentifier != "Z3")

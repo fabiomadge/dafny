@@ -26,7 +26,7 @@ public static class RunCommand {
     };
 
     DafnyOptions.RegisterLegacyBinding(Inputs, (options, files) => {
-      foreach (var file in files) {
+      foreach (var file in files!) {
         options.CliRootSourceUris.Add(new Uri(Path.GetFullPath(file)));
       }
     });

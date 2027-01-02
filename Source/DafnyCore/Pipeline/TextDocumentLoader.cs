@@ -50,7 +50,7 @@ namespace Dafny {
       await symbolResolver.ResolveSymbols(compilation, program, cancellationToken);
 
       if (compilation.ShouldProcessSolverOptions) {
-        compilation.Options.ProcessSolverOptions(compilation.Reporter, compilation.Options.DafnyProject.StartingToken);
+        compilation.Options.ProcessSolverOptions(compilation.Reporter, compilation.Project.StartingToken);
       }
 
       IDictionary<Uri, IIntervalTree<DafnyPosition, ICanVerify>>? verifiables;

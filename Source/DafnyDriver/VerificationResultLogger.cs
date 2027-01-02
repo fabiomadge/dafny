@@ -48,7 +48,7 @@ namespace Dafny {
 
       events = new LocalTestLoggerEvents();
       events.EnableEvents();
-      foreach (var loggerConfig in loggerConfigs) {
+      foreach (var loggerConfig in loggerConfigs!) {
         ParseParametersAndLoggerName(loggerConfig, out var parameters, out var loggerName);
 
         if (loggerName == "trx") {
@@ -103,7 +103,7 @@ namespace Dafny {
       // method's well-formedness and body scopes from swapping between runs.
       var scopeResults =
         canVerifyResult.Results
-          .GroupBy(v => new VerificationScope(v.Task.ScopeId, v.Task.ScopeToken))
+          .GroupBy(v => new VerificationScope(v.Task!.ScopeId, v.Task.ScopeToken))
           .OrderBy(g => g.Key.Name)
           .Select(g => new VerificationScopeResult(g.Key, g.ToList())).ToList();
       foreach (var scopeResult in scopeResults) {

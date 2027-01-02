@@ -293,7 +293,7 @@ public record IdeState(
     var beforeLegacyServerResolution = DateTime.Now;
     var legacySignatureAndCompletionTable = new SymbolTableFactory(logger).CreateFrom(Input,
       finishedResolution.Result, cancellationToken);
-    telemetryPublisher.PublishTime("LegacyServerResolution", options.DafnyProject.Uri.ToString(), DateTime.Now - beforeLegacyServerResolution);
+    telemetryPublisher.PublishTime("LegacyServerResolution", Input.Project.Uri.ToString(), DateTime.Now - beforeLegacyServerResolution);
 
     IReadOnlyDictionary<Uri, IReadOnlyList<Range>> ghostRanges = new GhostStateDiagnosticCollector(options, logger).
       GetGhostStateDiagnostics(legacySignatureAndCompletionTable, cancellationToken);

@@ -1,6 +1,4 @@
-#nullable disable
 using System;
-using JetBrains.Annotations;
 using Bpl = Microsoft.Boogie;
 
 namespace Dafny {
@@ -14,9 +12,9 @@ namespace Dafny {
     public enum Modes { None, Block, InlinedBlock, Path };
     public Modes Mode = Modes.None;
     public uint SeqLengthLimit = 0;
-    [CanBeNull] public string PrintBpl = null;
+    public string? PrintBpl = null;
     public bool ForcePrune = false;
-    public string CoverageReport = null;
+    public string? CoverageReport = null;
     public const uint DefaultTimeLimit = 20;
   }
 }

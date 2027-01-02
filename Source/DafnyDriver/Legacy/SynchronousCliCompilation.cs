@@ -377,7 +377,7 @@ namespace Dafny {
         .Where(result => result.Outcome == VcOutcome.Errors)
         .Select(result => result.Counterexamples)
         .Where(counterexampleList => counterexampleList != null)
-        .Select(counterexampleList => counterexampleList.FirstOrDefault(counterexample => counterexample.Model != null))
+        .Select(counterexampleList => counterexampleList!.FirstOrDefault(counterexample => counterexample.Model != null))
         .FirstOrDefault(counterexample => counterexample != null);
       if (firstCounterexample == null) {
         return;

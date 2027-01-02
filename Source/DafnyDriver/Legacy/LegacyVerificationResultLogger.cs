@@ -31,7 +31,7 @@ namespace Dafny {
       var events = new LocalTestLoggerEvents();
       var verificationResults = ((DafnyConsolePrinter)options.Printer).OrderedVerificationResults.ToList();
       List<IDisposable> disposables = new();
-      foreach (var loggerConfig in loggerConfigs) {
+      foreach (var loggerConfig in loggerConfigs!) {
         VerificationResultLogger.ParseParametersAndLoggerName(loggerConfig, out var parameters, out var loggerName);
 
         if (loggerName == "trx") {

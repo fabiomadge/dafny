@@ -1,6 +1,4 @@
-#nullable disable
 using System.Collections.Generic;
-using System.Diagnostics.Contracts;
 
 namespace Dafny {
   /// <summary>
@@ -12,8 +10,6 @@ namespace Dafny {
   public class AlphaConvertingSubstituter : Substituter {
     public AlphaConvertingSubstituter(Expression receiverReplacement, Dictionary<IVariable, Expression> substMap, Dictionary<TypeParameter, Type> typeMap)
       : base(receiverReplacement is ImplicitThisExpr ? new ThisExpr(receiverReplacement.Origin) { Type = receiverReplacement.Type } : receiverReplacement, substMap, typeMap) {
-      Contract.Requires(substMap != null);
-      Contract.Requires(typeMap != null);
     }
     protected override List<BoundVar> CreateBoundVarSubstitutions(List<BoundVar> vars, bool forceSubstitutionOfBoundVars) {
       var newBoundVars = vars.Count == 0 ? vars : [];

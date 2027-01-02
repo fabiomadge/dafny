@@ -1,4 +1,3 @@
-#nullable disable
 using System.Collections.Generic;
 using System.Linq;
 using DafnyCore.Verifier;
@@ -7,7 +6,7 @@ using VC;
 
 namespace Dafny;
 
-public record VerificationTaskResult(IVerificationTask Task, VerificationRunResult Result);
+public record VerificationTaskResult(IVerificationTask? Task, VerificationRunResult Result);
 
 public class ProofDependencyWarnings {
   private readonly DafnyOptions options;
@@ -23,7 +22,7 @@ public class ProofDependencyWarnings {
   public static void ReportSuspiciousDependencies(DafnyOptions dafnyOptions, IEnumerable<VerificationTaskResult> parts,
     ErrorReporter reporter, ProofDependencyManager depManager) {
     var warnings = new ProofDependencyWarnings(dafnyOptions, reporter, depManager);
-    foreach (var resultsForScope in parts.GroupBy(p => p.Task.ScopeId)) {
+    foreach (var resultsForScope in parts.GroupBy(p => p.Task!.ScopeId)) {
       warnings.WarnAboutSuspiciousDependenciesForImplementation(resultsForScope.Key,
         resultsForScope.Select(p => p.Result).ToList());
     }
@@ -31,7 +30,7 @@ public class ProofDependencyWarnings {
 
   public static void WarnAboutSuspiciousDependenciesUsingStoredPartialResults(DafnyOptions dafnyOptions, ErrorReporter reporter, ProofDependencyManager depManager) {
     var warnings = new ProofDependencyWarnings(dafnyOptions, reporter, depManager);
-    foreach (var (implementation, result) in (dafnyOptions.Printer as DafnyConsolePrinter).OrderedVerificationResults) {
+    foreach (var (implementation, result) in (dafnyOptions.Printer as DafnyConsolePrinter)!.OrderedVerificationResults) {
       if (result.Outcome != VcOutcome.Correct) {
         continue;
       }
@@ -66,9 +65,9 @@ public class ProofDependencyWarnings {
     return GetVisibleFunctions().Except(usedFunctions);
 
     HashSet<Function> GetVisibleFunctions() {
-      return axioms.Select(GetFunctionFromAttributed).Where(f => f != null).ToHashSet();
+      return axioms.Select(GetFunctionFromAttributed).OfType<Function>().ToHashSet();
 
-      Function GetFunctionFromAttributed(ICarriesAttributes construct) {
+      Function? GetFunctionFromAttributed(ICarriesAttributes construct) {
         var values = construct.FindAllAttributes("id");
         if (!values.Any()) {
           return null;
@@ -162,14 +161,14 @@ public class ProofDependencyWarnings {
 
       AssertCmdPartialCopy partialAssert = asserts.Single();
 
-      manager.ProofDependenciesById.TryGetValue(partialAssert!.Id, out var assertDepProvenByFact);
+      manager.ProofDependenciesById.TryGetValue(partialAssert.Id, out var assertDepProvenByFact);
 
       var factAlreadyInByBlock = assertDepProvenByFact != null && (fact == assertDepProvenByFact || assertDepProvenByFact.Range.Intersects(fact.Range));
       if (factAlreadyInByBlock) {
         continue;
       }
 
-      TokenRange range = null;
+      TokenRange? range = null;
       var factProvider = "";
       var factConsumer = "";
       var recommendation = "";
@@ -206,7 +205,7 @@ public class ProofDependencyWarnings {
       }
 
       if (completeInformation) {
-        reporter.Info(MessageSource.Verifier, range.StartToken,
+        reporter.Info(MessageSource.Verifier, range!.StartToken,
           $"This {factProvider} was only used to prove the {factConsumer}. Consider {recommendation} a by-proof.");
       }
     }

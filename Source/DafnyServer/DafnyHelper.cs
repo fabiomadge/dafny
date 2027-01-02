@@ -121,7 +121,7 @@ namespace Dafny {
             BoogieOnce(boogieProgram.Item1, boogieProgram.Item2);
             var models = printer.OrderedVerificationResults
               .Where(entry => entry.Result.Outcome == VC.VcOutcome.Errors)
-              .SelectMany(entry => entry.Result.Counterexamples.Order(new CounterexampleComparer()))
+              .SelectMany(entry => entry.Result.Counterexamples!.Order(new CounterexampleComparer()))
               .Select(counterexample => counterexample.Model)
               .OfType<Model>();
             var model = CounterExampleProvider.LoadCounterModel(options, models);

@@ -52,7 +52,7 @@ class DafnyDoc {
     var dafnyFileNames = DafnyFile.FileNames(dafnyFiles);
     string programName = dafnyFileNames.Count == 1 ? dafnyFileNames[0] : "the_program";
 
-    string outputDir = options.DafnyPrintCompiledFile;
+    string? outputDir = options.DafnyPrintCompiledFile;
     if (outputDir == null) {
       outputDir = DefaultOutputDir;
     }

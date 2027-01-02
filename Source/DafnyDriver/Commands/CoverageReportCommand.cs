@@ -50,8 +50,8 @@ static class CoverageReportCommand {
 
     DafnyNewCli.SetHandlerUsingDafnyOptionsContinuation(result, async (options, _) => {
       var coverageReporter = new CoverageReporter(options);
-      await coverageReporter.Merge(options.Get(ReportsArgument).ConvertAll(fileInfo => fileInfo.FullName),
-        options.Get(OutDirArgument));
+      await coverageReporter.Merge(options.Get(ReportsArgument)!.ConvertAll(fileInfo => fileInfo.FullName),
+        options.Get(OutDirArgument)!);
       return 0;
     });
     return result;

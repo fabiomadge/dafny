@@ -22,7 +22,7 @@ public class DooFileTest {
     Assert.Equal(DooFile.ManifestData.CurrentDooFileVersion, loadedDooFile.Manifest.DooFileVersion);
     Assert.Equal(options.VersionNumber, loadedDooFile.Manifest.DafnyVersion);
     Assert.Equal(options.SolverIdentifier, loadedDooFile.Manifest.SolverIdentifier);
-    Assert.Equal(options.SolverVersion.ToString(), loadedDooFile.Manifest.SolverVersion);
+    Assert.Equal(options.SolverVersion!.ToString(), loadedDooFile.Manifest.SolverVersion);
   }
 
   [Fact]

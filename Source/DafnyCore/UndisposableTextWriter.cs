@@ -1,5 +1,5 @@
-#nullable disable
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Text;
 using System.Threading;
@@ -41,7 +41,7 @@ public class UndisposableTextWriter : TextWriter {
     textWriterImplementation.Write(value);
   }
 
-  public override void Write(char[] buffer) {
+  public override void Write(char[]? buffer) {
     textWriterImplementation.Write(buffer);
   }
 
@@ -65,7 +65,7 @@ public class UndisposableTextWriter : TextWriter {
     textWriterImplementation.Write(value);
   }
 
-  public override void Write(object value) {
+  public override void Write(object? value) {
     textWriterImplementation.Write(value);
   }
 
@@ -77,27 +77,27 @@ public class UndisposableTextWriter : TextWriter {
     textWriterImplementation.Write(value);
   }
 
-  public override void Write(string value) {
+  public override void Write(string? value) {
     textWriterImplementation.Write(value);
   }
 
-  public override void Write(string format, object arg0) {
+  public override void Write(string format, object? arg0) {
     textWriterImplementation.Write(format, arg0);
   }
 
-  public override void Write(string format, object arg0, object arg1) {
+  public override void Write(string format, object? arg0, object? arg1) {
     textWriterImplementation.Write(format, arg0, arg1);
   }
 
-  public override void Write(string format, object arg0, object arg1, object arg2) {
+  public override void Write(string format, object? arg0, object? arg1, object? arg2) {
     textWriterImplementation.Write(format, arg0, arg1, arg2);
   }
 
-  public override void Write(string format, params object[] arg) {
+  public override void Write(string format, params object?[] arg) {
     textWriterImplementation.Write(format, arg);
   }
 
-  public override void Write(StringBuilder value) {
+  public override void Write(StringBuilder? value) {
     textWriterImplementation.Write(value);
   }
 
@@ -121,11 +121,11 @@ public class UndisposableTextWriter : TextWriter {
     return textWriterImplementation.WriteAsync(buffer, cancellationToken);
   }
 
-  public override Task WriteAsync(string value) {
+  public override Task WriteAsync(string? value) {
     return textWriterImplementation.WriteAsync(value);
   }
 
-  public override Task WriteAsync(StringBuilder value, CancellationToken cancellationToken = new CancellationToken()) {
+  public override Task WriteAsync(StringBuilder? value, CancellationToken cancellationToken = new CancellationToken()) {
     return textWriterImplementation.WriteAsync(value, cancellationToken);
   }
 
@@ -141,7 +141,7 @@ public class UndisposableTextWriter : TextWriter {
     textWriterImplementation.WriteLine(value);
   }
 
-  public override void WriteLine(char[] buffer) {
+  public override void WriteLine(char[]? buffer) {
     textWriterImplementation.WriteLine(buffer);
   }
 
@@ -165,7 +165,7 @@ public class UndisposableTextWriter : TextWriter {
     textWriterImplementation.WriteLine(value);
   }
 
-  public override void WriteLine(object value) {
+  public override void WriteLine(object? value) {
     textWriterImplementation.WriteLine(value);
   }
 
@@ -177,27 +177,27 @@ public class UndisposableTextWriter : TextWriter {
     textWriterImplementation.WriteLine(value);
   }
 
-  public override void WriteLine(string value) {
+  public override void WriteLine(string? value) {
     textWriterImplementation.WriteLine(value);
   }
 
-  public override void WriteLine(string format, object arg0) {
+  public override void WriteLine(string format, object? arg0) {
     textWriterImplementation.WriteLine(format, arg0);
   }
 
-  public override void WriteLine(string format, object arg0, object arg1) {
+  public override void WriteLine(string format, object? arg0, object? arg1) {
     textWriterImplementation.WriteLine(format, arg0, arg1);
   }
 
-  public override void WriteLine(string format, object arg0, object arg1, object arg2) {
+  public override void WriteLine(string format, object? arg0, object? arg1, object? arg2) {
     textWriterImplementation.WriteLine(format, arg0, arg1, arg2);
   }
 
-  public override void WriteLine(string format, params object[] arg) {
+  public override void WriteLine(string format, params object?[] arg) {
     textWriterImplementation.WriteLine(format, arg);
   }
 
-  public override void WriteLine(StringBuilder value) {
+  public override void WriteLine(StringBuilder? value) {
     textWriterImplementation.WriteLine(value);
   }
 
@@ -225,16 +225,17 @@ public class UndisposableTextWriter : TextWriter {
     return textWriterImplementation.WriteLineAsync(buffer, cancellationToken);
   }
 
-  public override Task WriteLineAsync(string value) {
+  public override Task WriteLineAsync(string? value) {
     return textWriterImplementation.WriteLineAsync(value);
   }
 
-  public override Task WriteLineAsync(StringBuilder value, CancellationToken cancellationToken = new CancellationToken()) {
+  public override Task WriteLineAsync(StringBuilder? value, CancellationToken cancellationToken = new CancellationToken()) {
     return textWriterImplementation.WriteLineAsync(value, cancellationToken);
   }
 
   public override IFormatProvider FormatProvider => textWriterImplementation.FormatProvider;
 
+  [AllowNull]
   public override string NewLine {
     get => textWriterImplementation.NewLine;
     set => textWriterImplementation.NewLine = value;

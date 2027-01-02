@@ -5,7 +5,6 @@
 // SPDX-License-Identifier: MIT
 //
 //-----------------------------------------------------------------------------
-#nullable disable
 using System;
 using System.IO;
 using System.Collections.Generic;
@@ -42,7 +41,7 @@ namespace Dafny {
       yield return StandardLibrariesDooUri;
     }
 
-    public static void MaybePrintProgram(Program program, string filename, bool afterResolver) {
+    public static void MaybePrintProgram(Program program, string? filename, bool afterResolver) {
       if (filename == null) {
         return;
       }
@@ -55,8 +54,8 @@ namespace Dafny {
     /// <summary>
     /// Returns null on success, or an error string otherwise.
     /// </summary>
-    public static async Task<(Program Program, string Error)> ParseCheck(TextReader stdIn,
-        IReadOnlyList<DafnyFile /*!*/> /*!*/ files, string /*!*/ programName,
+    public static async Task<(Program Program, string? Error)> ParseCheck(TextReader stdIn,
+        IReadOnlyList<DafnyFile> files, string programName,
         DafnyOptions options)
     //modifies Bpl.options.XmlSink.*;
     {
@@ -68,11 +67,8 @@ namespace Dafny {
       return (program, Resolve(program));
     }
 
-    public static async Task<(Program Program, string Error)> Parse(IReadOnlyList<DafnyFile> files,
+    public static async Task<(Program Program, string? Error)> Parse(IReadOnlyList<DafnyFile> files,
       string programName, DafnyOptions options) {
-      Contract.Requires(programName != null);
-      Contract.Requires(files != null);
-
       ErrorReporter reporter = options.DiagnosticsFormat switch {
         DafnyOptions.DiagnosticsFormats.PlainText => new ConsoleErrorReporter(options),
         DafnyOptions.DiagnosticsFormats.JSON => new JsonConsoleErrorReporter(options),
@@ -95,7 +91,7 @@ namespace Dafny {
     public static readonly TaskFactory LargeStackFactory = new(CancellationToken.None,
       TaskCreationOptions.DenyChildAttach, TaskContinuationOptions.None, LargeThreadScheduler);
 
-    public static string Resolve(Program program) {
+    public static string? Resolve(Program program) {
       if (program.Options.NoResolve || program.Options.NoTypecheck) {
         return null;
       }
@@ -120,7 +116,7 @@ namespace Dafny {
       ExecutionEngine engine,
       string baseFile,
       string moduleName,
-      Boogie.Program boogieProgram, string programId) {
+      Boogie.Program boogieProgram, string? programId) {
       var moduleId = (programId ?? "main_program_id") + "_" + moduleName;
 
       string bplFilename;
@@ -141,7 +137,7 @@ namespace Dafny {
 
     public static string BoogieProgramSuffix(string printFile, string suffix) {
       var baseName = Path.GetFileNameWithoutExtension(printFile);
-      var dirName = Path.GetDirectoryName(printFile);
+      var dirName = Path.GetDirectoryName(printFile) ?? throw new ArgumentException($"'{printFile}' names no file", nameof(printFile));
 
       return Path.Combine(dirName, baseName + "_" + suffix + Path.GetExtension(printFile));
     }
@@ -166,11 +162,8 @@ namespace Dafny {
     /// </summary>
     private static async Task<(PipelineOutcome Outcome, PipelineStatistics Statistics)> BoogiePipelineWithRerun(
       DafnyOptions options,
-      TextWriter output, ExecutionEngine engine, Microsoft.Boogie.Program /*!*/ program, string /*!*/ bplFileName,
-      string programId) {
-      Contract.Requires(program != null);
-      Contract.Requires(bplFileName != null);
-
+      TextWriter output, ExecutionEngine engine, Microsoft.Boogie.Program program, string bplFileName,
+      string? programId) {
       var stats = new PipelineStatistics();
       var outcome = engine.ResolveAndTypecheck(program, bplFileName, out _);
       switch (outcome) {
@@ -183,8 +176,7 @@ namespace Dafny {
           options.OutputWriter.Exception(
             "*** Encountered internal translation error - re-running Boogie to get better debug information");
 
-          var /*!*/
-            fileNames = new List<string /*!*/> { bplFileName };
+          var fileNames = new List<string> { bplFileName };
           var reparsedProgram = engine.ParseBoogieProgram(fileNames, true);
           if (reparsedProgram != null) {
             engine.ResolveAndTypecheck(reparsedProgram, bplFileName, out _);

@@ -137,7 +137,7 @@ static class MeasureComplexityCommand {
     await sw.WriteLineAsync($"The total consumed resources are {totalResources}");
     await sw.WriteLineAsync($"The most demanding {worstAmount} verification tasks consumed these resources:");
     foreach (var performer in decreasingWorst) {
-      var location = BoogieGenerator.ToDafnyToken(performer.Task.Token).OriginToString(cliCompilation.Options);
+      var location = BoogieGenerator.ToDafnyToken(performer.Task!.Token).OriginToString(cliCompilation.Options);
       await sw.WriteLineAsync($"{location}: {performer.Result.ResourceCount}");
     }
   }
@@ -184,12 +184,12 @@ static class MeasureComplexityCommand {
     var options = cliCompilation.Options;
     var statistics = new Dictionary<(string ScopeId, int VcNum), BatchStatistics>();
     verificationResults.Subscribe(result => {
-      foreach (var scope in result.Results.GroupBy(taskResult => taskResult.Task.ScopeId)) {
+      foreach (var scope in result.Results.GroupBy(taskResult => taskResult.Task!.ScopeId)) {
         var batchesInScope = scope.Count();
         foreach (var taskResult in scope) {
           var key = (scope.Key, taskResult.Result.VcNum);
           if (!statistics.TryGetValue(key, out var batch)) {
-            var origin = new SourceOrigin(BoogieGenerator.ToDafnyToken(taskResult.Task.Token).ReportingRange);
+            var origin = new SourceOrigin(BoogieGenerator.ToDafnyToken(taskResult.Task!.Token).ReportingRange);
             batch = new BatchStatistics(key.Key, key.VcNum, origin);
             statistics[key] = batch;
           }

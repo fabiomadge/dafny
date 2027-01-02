@@ -1,4 +1,3 @@
-#nullable disable
 using System;
 using System.Diagnostics.Contracts;
 using System.Linq;
@@ -7,12 +6,12 @@ namespace Dafny;
 
 public class FeatureDescriptionAttribute : Attribute {
   public readonly string Description;
-  public readonly string ReferenceManualSection;
-  public readonly string FootnoteIdentifier;
-  public readonly string Footnote;
+  public readonly string? ReferenceManualSection;
+  public readonly string? FootnoteIdentifier;
+  public readonly string? Footnote;
 
 
-  public FeatureDescriptionAttribute(string description, string refmanSec, string footnoteIdentifier = null, string footnote = null) {
+  public FeatureDescriptionAttribute(string description, string? refmanSec, string? footnoteIdentifier = null, string? footnote = null) {
     Contract.Requires((footnoteIdentifier == null) == (footnote == null));
     Description = description;
     ReferenceManualSection = refmanSec;
@@ -22,12 +21,12 @@ public class FeatureDescriptionAttribute : Attribute {
 
   public static FeatureDescriptionAttribute GetDescription(Feature feature) {
     var memberInfo = typeof(Feature).GetMember(feature.ToString()).First();
-    return (FeatureDescriptionAttribute)GetCustomAttribute(memberInfo, typeof(FeatureDescriptionAttribute));
+    return (FeatureDescriptionAttribute)GetCustomAttribute(memberInfo, typeof(FeatureDescriptionAttribute))!;
   }
 
   public static Feature ForDescription(string description) {
     var memberInfo = typeof(Feature).GetMembers().FirstOrDefault(memberInfo => {
-      var attribute = (FeatureDescriptionAttribute)GetCustomAttribute(memberInfo, typeof(FeatureDescriptionAttribute));
+      var attribute = (FeatureDescriptionAttribute?)GetCustomAttribute(memberInfo, typeof(FeatureDescriptionAttribute));
       return attribute != null && attribute.Description == description;
     });
     if (memberInfo == null) {

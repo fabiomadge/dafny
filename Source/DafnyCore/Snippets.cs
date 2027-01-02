@@ -1,4 +1,3 @@
-#nullable disable
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -24,7 +23,7 @@ public class Snippets {
   public static void WriteSourceCodeSnippet(DafnyOptions options, TokenRange range, TextWriter tw) {
     var start = range.StartToken;
     var end = range.EndToken;
-    string line = range.Uri == null ? null : GetFileLine(options, range.Uri, start.line - 1);
+    string? line = range.Uri == null ? null : GetFileLine(options, range.Uri, start.line - 1);
     if (line == null) {
       return;
     }
@@ -58,14 +57,17 @@ public class Snippets {
     }
   }
 
-  private static string GetFileLine(DafnyOptions options, Uri uri, int lineIndex) {
-    var fsCache = FsCaches.GetOrCreateValue(options)!;
+  private static string? GetFileLine(DafnyOptions options, Uri uri, int lineIndex) {
+    var fsCache = FsCaches.GetOrCreateValue(options);
     List<string> lines = fsCache.GetOrAdd(uri, key => {
       try {
         // Note: Unless Dafny parsed the file from memory, as it does a .doo file, this is not guaranteed to be the text
         // Dafny parsed.
         var file = RememberedFiles.GetOrCreateValue(options).GetValueOrDefault(uri) ??
                    DafnyFile.HandleDafnyFile(OnDiskFileSystem.Instance, new ErrorReporterSink(options), options, uri, Token.NoToken);
+        if (file == null) {
+          return [];
+        }
         using var reader = file.GetContent().Reader;
         lines = Util.Lines(reader).ToList();
       } catch (Exception) {
