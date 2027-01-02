@@ -146,7 +146,7 @@ public class ProofDependencyWarnings {
   }
 
   private void SuggestFunctionHiding(IEnumerable<Function> unusedFunctions, MethodOrConstructor method) {
-    if (unusedFunctions.Any()) {
+    if (method.Body != null && unusedFunctions.Any()) {
       reporter.Info(MessageSource.Verifier, method.Body.StartToken,
         $"Consider hiding {(unusedFunctions.Count() > 1 ? "these functions, which are" : "this function, which is")} unused by the proof: {unusedFunctions.Comma()}");
     }

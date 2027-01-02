@@ -1,0 +1,3 @@
+FunctionHidingWithoutBody.dfy(14,0): Info: Consider hiding this function, which is unused by the proof: Id
+
+Dafny program verifier finished with 2 verified, 0 errors

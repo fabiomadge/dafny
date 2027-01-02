@@ -1,0 +1,1 @@
+No longer crash on suggesting proof refactorings, with `--suggest-proof-refactoring` or `--analyze-proofs`, for a method or lemma without a body whose specification uses a function, such as `lemma L(i: int) requires i > 0 requires 10 / i == Id(i)`; such a declaration gets no suggestion to hide functions.
