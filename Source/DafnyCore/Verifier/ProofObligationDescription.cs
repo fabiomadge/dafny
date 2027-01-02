@@ -33,6 +33,13 @@ public abstract class ProofObligationDescription : Boogie.ProofObligationDescrip
     return new ParensExpression(bvar.Origin, expression) { Type = bvar.Type, ResolvedExpression = expression };
   }
 
+  // An index or bound of a sequence or array as an int, so that it compares with 0 and the length.
+  protected static Expression AsInt(Expression indexOrBound) {
+    return indexOrBound.Type.NormalizeExpand() is IntType
+      ? indexOrBound
+      : new ConversionExpr(indexOrBound.Origin, indexOrBound, Type.Int);
+  }
+
   // Returns a list of primed copies of the given `BoundVar`s.
   protected static List<BoundVar> MakePrimedBoundVars(List<BoundVar> bvars) {
     return bvars.Select(bvar => new BoundVar(Token.NoToken, bvar.Name + "'", bvar.Type)).ToList();
@@ -1665,13 +1672,13 @@ public class InRange : ProofObligationDescription {
     this.dimension = dimension;
   }
   public override Expression GetAssertedExpr(DafnyOptions options) {
-    if (sequence.Type is SeqType || sequence.Type.IsArrayType) {
+    if (sequence.Type.NormalizeToAncestorType() is SeqType || sequence.Type.IsArrayType) {
       Expression bound = sequence.Type.IsArrayType ?
           new MemberSelectExpr(sequence.Origin, sequence, new Name("Length" + (dimension >= 0 ? "" + dimension : "")))
         : new UnaryOpExpr(sequence.Origin, UnaryOpExpr.Opcode.Cardinality, sequence);
       return new ChainingExpression(sequence.Origin, [
           new LiteralExpr(sequence.Origin, 0),
-        index,
+        AsInt(index),
         bound
         ], [
           BinaryExpr.Opcode.Le,
@@ -1709,10 +1716,13 @@ public class SequenceSelectRangeValid : ProofObligationDescription {
   }
 
   public override Expression GetAssertedExpr(DafnyOptions options) {
+    Expression length = sequence.Type.IsArrayType
+      ? new MemberSelectExpr(sequence.Origin, sequence, new Name("Length"))
+      : new UnaryOpExpr(sequence.Origin, UnaryOpExpr.Opcode.Cardinality, sequence);
     return new ChainingExpression(sequence.Origin, [
-      lowerBound,
-      upperBound,
-      new UnaryOpExpr(sequence.Origin, UnaryOpExpr.Opcode.Cardinality, sequence)
+      lowerBound == null ? new LiteralExpr(sequence.Origin, 0) : AsInt(lowerBound),
+      AsInt(upperBound),
+      length
     ], [
       BinaryExpr.Opcode.Le,
       BinaryExpr.Opcode.Le

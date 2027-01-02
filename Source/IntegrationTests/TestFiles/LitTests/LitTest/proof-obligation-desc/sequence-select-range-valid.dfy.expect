@@ -1,0 +1,14 @@
+sequence-select-range-valid.dfy(5,12): Error: upper bound below lower bound or above length of sequence
+ Asserted expression: 0 <= j <= |s|
+sequence-select-range-valid.dfy(11,12): Error: upper bound below lower bound or above length of sequence
+ Asserted expression: i <= j <= |s|
+sequence-select-range-valid.dfy(15,12): Error: upper bound below lower bound or above length of array
+ Asserted expression: 0 <= j <= a.Length
+sequence-select-range-valid.dfy(21,12): Error: upper bound below lower bound or above length of array
+ Asserted expression: i <= j <= a.Length
+sequence-select-range-valid.dfy(27,12): Error: upper bound below lower bound or above length of sequence
+ Asserted expression: i as int <= j as int <= |s|
+sequence-select-range-valid.dfy(33,12): Error: upper bound below lower bound or above length of sequence
+ Asserted expression: 0 <= j as int <= |s|
+
+Dafny program verifier finished with 2 verified, 6 errors

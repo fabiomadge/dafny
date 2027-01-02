@@ -1,0 +1,20 @@
+in-range.dfy(4,54): Error: index out of range
+ Asserted expression: 0 <= i < |s|
+in-range.dfy(5,50): Error: index out of range
+ Asserted expression: 0 <= i < |s|
+in-range.dfy(6,60): Error: lower bound out of range
+ Asserted expression: 0 <= i <= |s|
+in-range.dfy(8,53): Error: index out of range
+ Asserted expression: 0 <= i < |s|
+in-range.dfy(9,54): Error: index out of range
+ Asserted expression: 0 <= i < |s|
+in-range.dfy(10,55): Error: index out of range
+ Asserted expression: 0 <= i as int < |s|
+in-range.dfy(11,53): Error: index out of range
+ Asserted expression: 0 <= i < a.Length
+in-range.dfy(12,64): Error: index 0 out of range
+ Asserted expression: 0 <= i < m.Length0
+in-range.dfy(12,67): Error: index 1 out of range
+ Asserted expression: 0 <= j < m.Length1
+
+Dafny program verifier finished with 1 verified, 9 errors

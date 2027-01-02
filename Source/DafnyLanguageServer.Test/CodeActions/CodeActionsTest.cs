@@ -453,6 +453,17 @@ method Foo(i: int)
     }
 
     [Fact]
+    public async Task ExplicitSliceUpperBound() {
+      await TestCodeAction(@"
+method Foo(s: seq<int>, j: int)
+{
+  var t := s[..><j](>Insert explicit failing assertion-> by {
+    assert 0 <= j <= |s|;
+  }:::;<)
+}");
+    }
+
+    [Fact]
     public async Task ExplicitDivisionImpFunction() {
       await TestCodeAction(@"
 function Foo(b: bool, i: int, j: int): bool
