@@ -216,13 +216,13 @@ Instance members of traits are described in docs/Compilation/ReferenceTypes.md.
 A class or array type is compiled into a _pointer type_ in Go. This means it
 includes the Go value `nil`. A trait is compiled into a Go _interface_. Abstractly,
 an interface value is either `nil` or a (value, type) pair. This means that
-the Dafny `null` value for a trait may be represented either as the Go
-interface value `nil` or a pair (`nil`, class pointer type).
+the Dafny `null` value for a trait that extends `object` may be represented
+either as the Go interface value `nil` or a pair (`nil`, class pointer type).
 
 For instance, consider the following program:
 
 ```dafny
-trait Trait { }
+trait Trait extends object { }
 class Class extends Trait { }
 method TestNil() {
   var c: Class? := null;
@@ -494,7 +494,7 @@ An interface can be imported in Dafny code by declaring it as a trait with an
 
 ```dafny
 module {:extern ""} Builtins {
-  trait {:extern} error {
+  trait {:extern} error extends object {
     method {:extern} Error() returns (s : string)
   }
 }

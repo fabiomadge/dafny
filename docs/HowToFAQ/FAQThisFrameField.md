@@ -11,7 +11,7 @@ How do I say 'reads if x then this\`y else this\`z'? Dafny complains about the '
 Here is some sample code that show a workaround.
 
 ```dafny
-trait Test {
+trait Test extends object {
   var y: int
   var z: int
   function {:opaque} MyFunc(x: bool): int

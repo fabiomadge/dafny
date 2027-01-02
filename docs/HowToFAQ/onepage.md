@@ -81,12 +81,8 @@ I heard a rumor of datatypes extending traits coming in the pipeline. How will t
 
 ## Answer
 
-Yes, datatypes can extend traits. To enable this functionality, you need to supply the command-line options
-`--type-system-refresh --general-traits=datatype` (and, while you're at it, we suggest you also use `--general-newtypes`).
-These options will become the default in Dafny 5.0.
-
-Under these options, a trait is no longer necessarily a reference type. If you want to restrict a trait `MyTrait` to be a reference type,
-declare it with `trait MyTrait extends object`.
+Yes, a datatype can extend a trait, as in `datatype D extends MyTrait = A | B`, unless the trait is a reference type,
+that is, unless it or a trait it extends is declared with `extends object`.
 
 The traits need to be declared when the datatype is declared; the trait cannot be added later on.
 
@@ -548,7 +544,7 @@ It depends on the types. If the different types are subset types of a common bas
 
 Here is some sample code:
 ```dafny
-trait T {}
+trait T extends object {}
 class A extends T {}
 class B extends T {}
 
@@ -1162,12 +1158,13 @@ A `seq` is an object reference, right?
 
 ## Answer
 
-No. Types in Dafny are either heap-dependent (reference) types or strict value-types. Built-in types are typically value types.
+No. Most types in Dafny are either heap-dependent (reference) types or strict value-types. Built-in types are typically value types.
 Value types are heap independent, though they may be stored in the heap as part of an object.
 
 Value types include `bool`, `int`, `char`, `real`, `ORDINAL`, datatypes and co-datatypes, arrow types, bit-vector types, `seq`, `set`, `iset`, `multiset`, `map`, `imap`, `string`, tuple types,  and subset or newtypes with value type bases.
 
-Reference types are classes, traits, arrays, and iterators.
+Reference types are classes, arrays, iterators, and traits that extend `object`.
+Other traits are neither, since both classes and datatypes can extend them.
 
 The values of value types are immutable; new values may be computed but are not modified. Integers are a good mental
 model for value types, but in Dafny, datatypes, sequences, sets, and maps are also immutable values. 
@@ -1690,7 +1687,7 @@ More on the topic of termination metrics can be found [here](../DafnyRef/DafnyRe
 
 Can it be proved that a class instance is not an instance of a trait, as in the following example?
 ```dafny
-trait A<T> {}
+trait A<T> extends object {}
 
 class B {}
 
@@ -2111,7 +2108,7 @@ Why can\'t I write `forall t: Test :: t.i == 1` for an object `t`?
 This code
 
 ```dafny
-trait Test {
+trait Test extends object {
  var i: int
 }
 class A {
@@ -2125,7 +2122,7 @@ class A {
 can be better written as
 
 ```dafny
-trait Test {
+trait Test extends object {
  var i: int
 }
 class A {
@@ -2151,7 +2148,7 @@ How do I say 'reads if x then this\`y else this\`z'? Dafny complains about the '
 Here is some sample code that show a workaround.
 
 ```dafny
-trait Test {
+trait Test extends object {
   var y: int
   var z: int
   function {:opaque} MyFunc(x: bool): int
@@ -2177,7 +2174,7 @@ It's better to have a predicate that takes the input of a function, an object, a
 For example:
 
 ```dafny
-trait {:extern} {:compile false} Test {
+trait {:extern} {:compile false} Test extends object {
   var i: int
   var y: int
 }
@@ -2199,7 +2196,7 @@ In this case, it's better to write a predicate, and use existential quantifiers 
 and there is no need to prove uniqueness because we are in ghost code!
 
 ```dafny
-trait {:extern} {:compile false} Test {
+trait {:extern} {:compile false} Test extends object {
   var i: int
 }
 trait {:extern} {:compile false} Importer {
@@ -2684,7 +2681,7 @@ Ordinarily, a type parameter `X` can be instantiated with any type.
 
 However, in some cases, it is desirable to say that `X` is only allowed to be instantiated by types that have certain characteristics. One such characteristic is that the type does not have any references.
 
-A “reference”, here, refers to a type that is or contains a reference type. Reference types are class and trait types. So, if a type parameter is restricted to only “no reference” types, then you cannot instantiate it with a class type or a trait type.
+A “reference”, here, refers to a type that is or contains a reference type. Reference types include class types and traits that extend `object`; other traits can still contain references, since classes can extend them. So, if a type parameter is restricted to only “no reference” types, then you cannot instantiate it with a class type or a trait type.
 A datatype can also include a reference. For example,
 datatype MyDatatype = Ctor(x: MyClass)
 More subtly, a type
@@ -2856,7 +2853,7 @@ soundness and ease of reasoning.
 
 Another variation on the above is this example:
 ```dafny
-trait A { var x: int }
+trait A extends object { var x: int }
 type AZero = a: A | a.x == 0 witness *
 ```
 where again the predicate depends on a heap variable `x`, which Dafny does not permit.

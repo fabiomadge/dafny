@@ -323,12 +323,15 @@ with the result being of the given type. The following combinations
 of conversions are permitted:
 
 * Any type to itself
-* Any int-based or real-based numeric type or bit-vector type to another int-based or real-based numeric type or bit-vector type
+* Any integer-based or bit-vector type to another integer-based or bit-vector type
+* Any integer-based, bit-vector or `ORDINAL` type to `char` or a type based on it, and vice versa
+* Any integer-based type to `real` or `ORDINAL`, and vice versa
+* Any integer-based or real-based type to `fp32`, `fp64` or a type based on them, and vice versa
 * Any base type to a subset or newtype with that base
 * Any subset or newtype to its base type or a subset or newtype of the same base
 * Any type to a subset or newtype that has the type as its base
-* Any trait to a class or trait that extends (perhaps recursively) that trait
-* Any class or trait to a trait extended by that class or trait
+* Any trait to a type that extends (perhaps recursively) that trait
+* Any type that extends a trait to that trait
 
 Some of the conversions above are already implicitly allowed, without the
 `as` operation, such as from a subset type to its base. In any case, it
@@ -344,16 +347,13 @@ The `is` expression is grammatically similar to the `as` expression, with the
 same binding power. The `is` expression is a type test that
 returns a `bool` value indicating whether the LHS expression is a legal
 value of the RHS type. The expression can be used to check
-whether a trait value is of a particular class type. That is, the expression
-in effect checks the allocated type of a trait.
+whether a trait value is of a particular type that extends the trait, such as a class or a
+datatype.
 
-The RHS type of an `is` expression can always be a supertype of the type of the LHS
-expression, in which case the result is trivially true. 
-Other than that, the RHS must be based on a reference type and the
-LHS expression must be assignable to the RHS type. Furthermore, in order to be
-compilable, the RHS type must not be a subset type other than a non-null reference
-type, and the type parameters of the RHS must be uniquely determined from the
-type parameters of the LHS type. The last restriction is designed to make it
+The LHS expression must be convertible to the RHS type with `as`; if the RHS type is a supertype
+of the type of the LHS expression, the result is trivially true. Furthermore, in order to be
+compilable, any constraint of the RHS type must be compilable, and the type parameters of the RHS
+must be uniquely determined from the type parameters of the LHS type. The last restriction is designed to make it
 possible to perform type tests without inspecting type parameters at run time.
 For example, consider the following types:
 
@@ -376,8 +376,6 @@ it can be used in ghost contexts, but not in compiled contexts.
 
 For an expression `e` and type `t`, `e is t` is the condition determining whether
 `e as t` is well-defined (but, as noted above, is not always a legal expression).
-
-*The repertoire of types allowed in `is` tests may be expanded in the future.*
 
 ## 9.11. Unary Expressions ([grammar](#g-unary-expression)) {#sec-unary-expression}
 

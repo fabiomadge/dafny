@@ -12,7 +12,7 @@ It depends on the types. If the different types are subset types of a common bas
 
 Here is some sample code:
 ```dafny
-trait T {}
+trait T extends object {}
 class A extends T {}
 class B extends T {}
 

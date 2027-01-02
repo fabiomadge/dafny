@@ -105,7 +105,7 @@ dafnydir=$dir/../Scripts
 dafny="$dafnydir/dafny"
 
 permOptions="--show-snippets:false "
-defOptions="--function-syntax:4 --use-basename-for-filename --type-system-refresh=true --general-traits=datatype --general-newtypes=true"
+defOptions="--function-syntax:4 --use-basename-for-filename"
 
 jobs=1
 while getopts 'j:' opt; do

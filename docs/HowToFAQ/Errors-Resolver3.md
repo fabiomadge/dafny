@@ -10,9 +10,7 @@ datatype D = A | B
 newtype T = D
 ```
 
-In the current definition of the Dafny language, newtypes may only be 
-based on numeric types: int and real and subtypes and newtypes based on them.
-This may change in the future.
+[Section 5.7](../DafnyRef/DafnyRef#sec-newtypes) describes which types a newtype can be based on.
 
 ## **Error: newtype constraint must be of type bool (instead got _type_)**
 

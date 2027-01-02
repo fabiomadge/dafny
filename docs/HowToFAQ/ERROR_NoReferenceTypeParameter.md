@@ -6,7 +6,7 @@ Ordinarily, a type parameter `X` can be instantiated with any type.
 
 However, in some cases, it is desirable to say that `X` is only allowed to be instantiated by types that have certain characteristics. One such characteristic is that the type does not have any references.
 
-A “reference”, here, refers to a type that is or contains a reference type. Reference types are class and trait types. So, if a type parameter is restricted to only “no reference” types, then you cannot instantiate it with a class type or a trait type.
+A “reference”, here, refers to a type that is or contains a reference type. Reference types include class types and traits that extend `object`; other traits can still contain references, since classes can extend them. So, if a type parameter is restricted to only “no reference” types, then you cannot instantiate it with a class type or a trait type.
 A datatype can also include a reference. For example,
 datatype MyDatatype = Ctor(x: MyClass)
 More subtly, a type
