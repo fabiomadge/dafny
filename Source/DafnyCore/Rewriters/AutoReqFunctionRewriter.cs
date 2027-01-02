@@ -202,7 +202,7 @@ public class AutoReqFunctionRewriter : IRewriter {
       }
     } else if (expr is MemberSelectExpr) {
       MemberSelectExpr e = (MemberSelectExpr)expr;
-      Contract.Assert(e.Member != null && e.Member is Field);
+      Contract.Assert(e.Member is Field or Function);
 
       reqs.AddRange(GenerateAutoReqs(e.Obj));
     } else if (expr is SeqSelectExpr) {

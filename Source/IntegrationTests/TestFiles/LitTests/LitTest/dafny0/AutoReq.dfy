@@ -334,6 +334,20 @@ module {:autoReq} TypeParameterTest {
   }
 }
 
+// A function used as a value is not called, so it adds no requirement
+module FunctionValue {
+  function G(x: int): int
+    requires x > 0
+  {
+    x
+  }
+
+  function {:autoReq} F(): int --> int
+  {
+    G
+  }
+}
+
 // autoTriggers added because it causes an extra error message related to
 // violated preconditions to appear. That extra message is due to the extra
 // precondition involving a split quantifier: the user now gets two traces, one
