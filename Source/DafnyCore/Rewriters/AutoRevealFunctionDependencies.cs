@@ -1,4 +1,3 @@
-#nullable disable
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.Contracts;
@@ -34,8 +33,6 @@ public class AutoRevealFunctionDependencies : IRewriter {
   }
 
   internal override void PostResolveIntermediate(ModuleDefinition moduleDefinition) {
-    Contract.Requires(moduleDefinition != null);
-
     foreach (var decl in moduleDefinition.TopLevelDecls) {
       if (decl is ICanAutoRevealDependencies m) {
         m.AutoRevealDependencies(this, Options, Reporter);
@@ -66,7 +63,7 @@ public class AutoRevealFunctionDependencies : IRewriter {
       Depth = depth;
     }
 
-    public override bool Equals(object obj) {
+    public override bool Equals(object? obj) {
       var other = obj as GraphTraversalVertex;
       return other?.Vertex.N.FullSanitizedName == Vertex.N.FullSanitizedName;
     }
@@ -123,7 +120,7 @@ public class AutoRevealFunctionDependencies : IRewriter {
       this.Depth = Depth;
     }
 
-    public override bool Equals(object obj) {
+    public override bool Equals(object? obj) {
       var item = obj as RevealStmtWithDepth;
       return item != null && this.RevealStmt.ToString().Equals(item.RevealStmt.ToString());
     }
@@ -138,7 +135,7 @@ public class AutoRevealFunctionDependencies : IRewriter {
 
   public record FunctionWithDepth(Function Function, int Depth);
 
-  public IEnumerable<FunctionWithDepth> GetEnumerator(ICallable m, TopLevelDecl currentClass, IEnumerable<Expression> subexpressions, ModuleDefinition rootModule = null) {
+  public IEnumerable<FunctionWithDepth> GetEnumerator(ICallable m, TopLevelDecl currentClass, IEnumerable<Expression> subexpressions, ModuleDefinition? rootModule = null) {
     var origVertex = currentClass.EnclosingModuleDefinition.CallGraph.FindVertex(m);
     var interModuleVertex = currentClass.EnclosingModuleDefinition.InterModuleCallGraph.FindVertex(m);
 
@@ -197,8 +194,8 @@ public class AutoRevealFunctionDependencies : IRewriter {
       if (!visited.Contains(vertex)) {
         visited.Add(vertex);
 
-        Graph<ICallable>.Vertex graphVertex;
-        Graph<ICallable>.Vertex interModuleGraphVertex;
+        Graph<ICallable>.Vertex? graphVertex;
+        Graph<ICallable>.Vertex? interModuleGraphVertex;
 
         if (vertex.Local) {
           graphVertex = vertex.Vertex;
@@ -242,7 +239,7 @@ public class AutoRevealFunctionDependencies : IRewriter {
   }
 
   private static IEnumerable<Type> ExprListToTypeList(IEnumerable<Expression> exprList) {
-    if (exprList is null || !exprList.Any()) {
+    if (!exprList.Any()) {
       return new List<Type>();
     }
 
@@ -303,7 +300,7 @@ public class AutoRevealFunctionDependencies : IRewriter {
     return finalExpr;
   }
 
-  public static HideRevealStmt BuildRevealStmt(Function func, IOrigin tok, ModuleDefinition rootModule) {
+  public static HideRevealStmt? BuildRevealStmt(Function func, IOrigin tok, ModuleDefinition rootModule) {
     List<Type> args = [];
     foreach (var _ in func.EnclosingClass.TypeArgs) {
       args.Add(new IntType());

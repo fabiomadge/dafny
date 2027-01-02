@@ -1,6 +1,3 @@
-#nullable disable
-using System.Diagnostics.Contracts;
-
 namespace Dafny;
 
 public class RefinementOrigin : NestedOrigin {
@@ -9,8 +6,6 @@ public class RefinementOrigin : NestedOrigin {
 
   public RefinementOrigin(IOrigin refineeOrigin, ModuleDefinition inheritingModule)
     : base(refineeOrigin, inheritingModule.Origin, "refining module") {
-    Contract.Requires(refineeOrigin != null);
-    Contract.Requires(inheritingModule != null);
     this.InheritingModule = inheritingModule;
   }
 

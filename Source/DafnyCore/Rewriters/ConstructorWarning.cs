@@ -1,4 +1,3 @@
-#nullable disable
 using System.Linq;
 using System.Reactive;
 using Dafny;
@@ -56,9 +55,8 @@ class ConstructorWarningVisitor : TopDownVisitor<Unit> {
     if (pattern is not IdPattern idPattern) {
       return;
     }
-    var isConstructor = idPattern.Arguments != null;
-    if (isConstructor) {
-      foreach (var nestedPattern in idPattern.Arguments) {
+    if (idPattern.Arguments is { } arguments) {
+      foreach (var nestedPattern in arguments) {
         CheckPattern(nestedPattern);
       }
       if (!idPattern.HasParenthesis) {

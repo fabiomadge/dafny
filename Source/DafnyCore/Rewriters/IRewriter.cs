@@ -1,8 +1,6 @@
 // Copyright by the contributors to the Dafny Project
 // SPDX-License-Identifier: MIT
-#nullable disable
 
-using System.Diagnostics.Contracts;
 using static Dafny.RewriterErrors;
 
 namespace Dafny {
@@ -32,7 +30,6 @@ namespace Dafny {
     /// </summary>
     /// <param name="reporter">The error reporter. Usually outputs automatically to IDE or command-line</param>
     protected internal IRewriter(ErrorReporter reporter) {
-      Contract.Requires(reporter != null);
       this.Reporter = reporter;
     }
 
@@ -43,7 +40,6 @@ namespace Dafny {
     /// </summary>
     /// <param name="program">The entire program</param>
     internal virtual void PreResolve(Program program) {
-      Contract.Requires(program != null);
     }
 
     /// <summary>
@@ -54,7 +50,6 @@ namespace Dafny {
     /// </summary>
     /// <param name="moduleDefinition">A module definition before is resolved</param>
     internal virtual void PreResolve(ModuleDefinition moduleDefinition) {
-      Contract.Requires(moduleDefinition != null);
     }
 
     /// <summary>
@@ -65,7 +60,6 @@ namespace Dafny {
     /// </summary>
     /// <param name="moduleDefinition">A module definition after it is resolved and type-checked</param>
     internal virtual void PostResolveIntermediate(ModuleDefinition moduleDefinition) {
-      Contract.Requires(moduleDefinition != null);
     }
 
     /// <summary>
@@ -78,7 +72,6 @@ namespace Dafny {
     ///   is resolved, type-checked and SCC/Cyclicity/Recursivity have been performed</param>
     /// <param name="errorReporter"></param>
     internal virtual void PostCyclicityResolve(ModuleDefinition moduleDefinition) {
-      Contract.Requires(moduleDefinition != null);
     }
 
     /// <summary>
@@ -89,7 +82,6 @@ namespace Dafny {
     /// <param name="moduleDefinition">A module definition after it
     /// is resolved, type-checked and SCC/Cyclicity/Recursivity and decreasesResolve checks have been performed</param>
     internal virtual void PostDecreasesResolve(ModuleDefinition moduleDefinition) {
-      Contract.Requires(moduleDefinition != null);
     }
 
     /// <summary>
@@ -100,7 +92,6 @@ namespace Dafny {
     /// <param name="moduleDefinition">A module definition after it
     /// is resolved, type-checked and SCC/Cyclicity/Recursivity have been performed</param>
     internal virtual void PostResolve(ModuleDefinition moduleDefinition) {
-      Contract.Requires(moduleDefinition != null);
     }
 
     /// <summary>
@@ -111,15 +102,12 @@ namespace Dafny {
     /// </summary>
     /// <param name="program">The entire program after it is fully resolved</param>
     internal virtual void PostResolve(Program program) {
-      Contract.Requires(program != null);
     }
 
     internal virtual void PreVerify(ModuleDefinition module) {
-      Contract.Requires(module != null);
     }
 
     public virtual void PostVerification(Program program) {
-      Contract.Requires(program != null);
     }
 
     public virtual void ReportWarning(ErrorId errorId, IOrigin t, params object[] messageParts) {

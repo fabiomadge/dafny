@@ -1,6 +1,4 @@
-#nullable disable
 using System.Collections.Generic;
-using System.Diagnostics.Contracts;
 using static Dafny.RewriterErrors;
 
 namespace Dafny;
@@ -12,7 +10,6 @@ namespace Dafny;
 public class TimeLimitRewriter : IRewriter {
   public TimeLimitRewriter(ErrorReporter reporter)
     : base(reporter) {
-    Contract.Requires(reporter != null);
   }
 
   internal override void PreResolve(ModuleDefinition m) {
@@ -22,7 +19,7 @@ public class TimeLimitRewriter : IRewriter {
           if (member is Function || member is MethodOrConstructor) {
             // Check for the timeLimitMultiplier attribute
             if (Attributes.Contains(member.Attributes, "timeLimitMultiplier")) {
-              Attributes attrs = member.Attributes;
+              Attributes? attrs = member.Attributes;
               foreach (var attr in attrs.AsEnumerable()) {
                 if (attr.Name == "timeLimitMultiplier") {
                   if (attr.Args.Count == 1 && attr.Args[0] is LiteralExpr { Value: System.Numerics.BigInteger value }) {

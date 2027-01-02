@@ -1,4 +1,3 @@
-#nullable disable
 using System.Collections.Generic;
 using System.Diagnostics.Contracts;
 using System.Linq;
@@ -83,11 +82,11 @@ public class ExpectContracts : IRewriter {
   /// </summary>
   /// <param name="parent">The declaration containing the on to be wrapped.</param>
   /// <param name="decl">The declaration to be wrapped.</param>
-  private void GenerateWrapper(ModuleDefinition module, TopLevelDeclWithMembers parent, MemberDecl decl) {
+  private void GenerateWrapper(TopLevelDeclWithMembers parent, MemberDecl decl) {
     var tok = decl.Origin;
 
     var newName = decl.Name + "__dafny_checked";
-    MemberDecl newDecl = null;
+    MemberDecl? newDecl = null;
 
     if (decl is MethodOrConstructor origMethod) {
       newDecl = GenerateMethodWrapper(parent, decl, origMethod, newName);
@@ -102,7 +101,6 @@ public class ExpectContracts : IRewriter {
       newDecl.EnclosingClass = parent;
       wrappedDeclarations.Add(decl, newDecl);
       parent.Members.Add(newDecl);
-      module.CallRedirector.AddFullName(newDecl, decl.FullName + "__dafny_checked");
     }
   }
 
@@ -159,7 +157,7 @@ public class ExpectContracts : IRewriter {
 
   private void RegisterResolvedByMethod(Formal resultVar, Function f, TopLevelDeclWithMembers cl) {
 
-    var tok = f.ByMethodTok;
+    var tok = f.ByMethodTok!;
     var r = Expression.CreateIdentExpr(resultVar);
     // To construct the receiver, we want to know if the function is static or instance. That information is ordinarily computed
     // by f.IsStatic, which looks at f.HasStaticKeyword and f.EnclosingClass. However, at this time, f.EnclosingClass hasn't yet
@@ -176,10 +174,9 @@ public class ExpectContracts : IRewriter {
     // If f.Reads is empty, replace it with an explicit `reads {}` so that we don't replace that
     // with the default `reads *` for methods later.
     var reads = f.Reads;
-    if (!reads.Expressions.Any()) {
-      reads = new Specification<FrameExpression>();
+    if (!reads.Expressions!.Any()) {
       var emptySet = new SetDisplayExpr(tok, true, []);
-      reads.Expressions.Add(new FrameExpression(tok, emptySet, null));
+      reads = new Specification<FrameExpression>([new FrameExpression(tok, emptySet, null)], null);
     }
     var method = new Method(f.Origin, f.NameNode, f.Attributes, f.HasStaticKeyword, false, f.TypeArgs,
         f.Ins, f.Req, [post], reads, f.Decreases, [resultVar],
@@ -225,7 +222,7 @@ public class ExpectContracts : IRewriter {
       // because it adds new declarations and would invalidate the iterator
       // used during identification.
       foreach (var (topLevelDecl, decl) in membersToWrap) {
-        GenerateWrapper(moduleDefinition, topLevelDecl, decl);
+        GenerateWrapper(topLevelDecl, decl);
       }
       moduleDefinition.CallRedirector.NewRedirections = wrappedDeclarations;
 
@@ -235,12 +232,12 @@ public class ExpectContracts : IRewriter {
       foreach (var topLevelDecl in moduleDefinition.TopLevelDecls.OfType<TopLevelDeclWithMembers>()) {
         foreach (var decl in topLevelDecl.Members) {
           if (decl is ICallable callable) {
-            moduleDefinition.CallRedirector?.Visit(callable, decl);
+            moduleDefinition.CallRedirector.Visit(callable, decl);
           }
         }
         if (topLevelDecl is IteratorDecl { Body: { } body } iterator) {
           // The body runs in MoveNext, whose own body is null
-          moduleDefinition.CallRedirector?.Visit(body, iterator.Member_MoveNext);
+          moduleDefinition.CallRedirector.Visit(body, iterator.Member_MoveNext);
         }
       }
     }
@@ -272,16 +269,11 @@ public class ExpectContracts : IRewriter {
 /// </summary>
 public class CallRedirector : TopDownVisitor<MemberDecl> {
   public Dictionary<MemberDecl, MemberDecl> NewRedirections { get; set; } = new();
-  private readonly Dictionary<MemberDecl, string> newFullNames = new();
   private readonly ErrorReporter reporter;
   public HashSet<MemberDecl> CalledWrappers { get; } = [];
 
   public CallRedirector(ErrorReporter reporter) {
     this.reporter = reporter;
-  }
-
-  internal void AddFullName(MemberDecl decl, string fullName) {
-    newFullNames.Add(decl, fullName);
   }
 
   internal static bool HasTestAttribute(MemberDecl decl) {

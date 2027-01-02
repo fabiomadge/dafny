@@ -1,7 +1,5 @@
-#nullable disable
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.Contracts;
 
 namespace Dafny;
 
@@ -14,8 +12,6 @@ public class ExpandAtAttributes : IRewriter {
   private readonly SystemModuleManager systemModuleManager;
   public ExpandAtAttributes(Program program, ErrorReporter reporter)
     : base(reporter) {
-    Contract.Requires(reporter != null);
-    Contract.Requires(systemModuleManager != null);
     systemModuleManager = program.SystemModuleManager;
   }
 
@@ -25,7 +21,7 @@ public class ExpandAtAttributes : IRewriter {
         return true;
       }
 
-      Attributes extraAttrs = null;
+      Attributes? extraAttrs = null;
       foreach (var attr in attributeHost.Attributes.AsEnumerable()) {
         if (attr is not UserSuppliedAtAttribute userSuppliedAtAttribute) {
           continue;

@@ -1,4 +1,3 @@
-#nullable disable
 namespace Dafny;
 
 class PluginRewriter : IRewriter {

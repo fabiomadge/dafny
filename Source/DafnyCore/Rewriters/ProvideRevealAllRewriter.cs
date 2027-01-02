@@ -1,13 +1,10 @@
-#nullable disable
 using System.Collections.Generic;
-using System.Diagnostics.Contracts;
 
 namespace Dafny;
 
 public class ProvideRevealAllRewriter : IRewriter {
   public ProvideRevealAllRewriter(ErrorReporter reporter)
     : base(reporter) {
-    Contract.Requires(reporter != null);
   }
 
   internal override void PreResolve(ModuleDefinition m) {
@@ -17,7 +14,7 @@ public class ProvideRevealAllRewriter : IRewriter {
       if (d is ModuleExportDecl me) {
         var revealAll = me.RevealAll || Reporter.Options.DisableScopes;
 
-        HashSet<string> explicitlyRevealedTopLevelIDs = null;
+        HashSet<string>? explicitlyRevealedTopLevelIDs = null;
         if (!revealAll) {
           explicitlyRevealedTopLevelIDs = [];
           foreach (var esig in me.Exports) {
@@ -38,7 +35,7 @@ public class ProvideRevealAllRewriter : IRewriter {
             }
 
             if (newt is TopLevelDeclWithMembers cl) {
-              var newtIsRevealed = revealAll || explicitlyRevealedTopLevelIDs.Contains(newt.Name);
+              var newtIsRevealed = revealAll || explicitlyRevealedTopLevelIDs!.Contains(newt.Name);
 
               foreach (var mem in cl.Members) {
                 var opaque = !revealAll || !mem.CanBeRevealed();

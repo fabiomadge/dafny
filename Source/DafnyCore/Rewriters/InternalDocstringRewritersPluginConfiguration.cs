@@ -1,5 +1,4 @@
-﻿#nullable disable
-using System.CommandLine;
+﻿using System.CommandLine;
 using DafnyCore;
 using Dafny.Compilers;
 using Dafny.Plugins;

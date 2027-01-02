@@ -1,4 +1,3 @@
-#nullable disable
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.Contracts;
@@ -11,7 +10,6 @@ namespace Dafny;
 /// </summary>
 public class ForallStmtRewriter : IRewriter {
   public ForallStmtRewriter(ErrorReporter reporter) : base(reporter) {
-    Contract.Requires(reporter != null);
   }
 
   internal override void PostResolveIntermediate(ModuleDefinition m) {
@@ -24,7 +22,6 @@ public class ForallStmtRewriter : IRewriter {
   internal class ForAllStmtVisitor : TopDownVisitor<bool> {
     readonly ErrorReporter reporter;
     public ForAllStmtVisitor(ErrorReporter reporter) {
-      Contract.Requires(reporter != null);
       this.reporter = reporter;
     }
     protected override bool VisitOneStmt(Statement stmt, ref bool st) {
@@ -50,7 +47,7 @@ public class ForallStmtRewriter : IRewriter {
     }
 
     private static void VisitCall(ForallStmt s) {
-      var s0 = (CallStmt)s.S0;
+      var s0 = (CallStmt)s.S0!;
       var argsSubstMap = new Dictionary<IVariable, Expression>(); // maps formal arguments to actuals
       Contract.Assert(s0.Method.Ins.Count == s0.Args.Count);
       for (int i = 0; i < s0.Method.Ins.Count; i++) {
@@ -91,14 +88,14 @@ public class ForallStmtRewriter : IRewriter {
         return;
       }
 
-      var s0 = (SingleAssignStmt)stmt.S0;
+      var s0 = (SingleAssignStmt)stmt.S0!;
       if (s0.Rhs is not ExprRhs exprRhs) {
         return;
       }
 
       List<Expression> exprList = [];
-      Expression Fi = null;
-      Func<Expression, Expression> lhsBuilder = null;
+      Expression? Fi = null;
+      Func<Expression, Expression>? lhsBuilder = null;
       var lhs = s0.Lhs.Resolved;
       var i = stmt.BoundVars[0];
       if (stmt.BoundVars.Count == 1 && !stmt.Attributes.AsEnumerable().Any(aa => aa.Name == "trigger" && aa.Args.Count != 0)) {
@@ -123,7 +120,7 @@ public class ForallStmtRewriter : IRewriter {
                 lhsBuilder = e => new SeqSelectExpr(ll.Origin, true, ll.Seq, e, null, ll.CloseParen) {
                   Type = ll.Type
                 };
-              } else if (!FreeVariablesUtil.ContainsFreeVariable(ll.E0, false, i)) {
+              } else if (!FreeVariablesUtil.ContainsFreeVariable(ll.E0!, false, i)) {
                 Fi = ll.Seq;
                 lhsBuilder = e => new SeqSelectExpr(ll.Origin, true, e, ll.E0, null, ll.CloseParen) {
                   Type = ll.Type
@@ -157,7 +154,7 @@ public class ForallStmtRewriter : IRewriter {
 #endif
         if (vals != null) {
           foreach (var val in vals) {
-            lhs = lhsBuilder(jj);
+            lhs = lhsBuilder!(jj);
             Attributes attributes = new Attributes("trigger", [lhs], stmt.Attributes);
             var newRhs = Substitute(rhs, i, val.FInverse);
             var newBounds = SubstituteBoundedPoolList(stmt.Bounds, i, val.FInverse);
@@ -201,14 +198,10 @@ public class ForallStmtRewriter : IRewriter {
       public readonly Expression Range;
       public readonly Expression FInverse;
       public ForallStmtTranslationValues(Expression range, Expression fInverse) {
-        Contract.Requires(range != null);
-        Contract.Requires(fInverse != null);
         Range = range;
         FInverse = fInverse;
       }
       public ForallStmtTranslationValues Subst(IVariable j, Expression e) {
-        Contract.Requires(j != null);
-        Contract.Requires(e != null);
         Dictionary<TypeParameter, Type> typeMap = new Dictionary<TypeParameter, Type>();
         var substMap = new Dictionary<IVariable, Expression>();
         substMap.Add(j, e);
@@ -231,11 +224,7 @@ public class ForallStmtRewriter : IRewriter {
     ///     * The predicate P_k(j), which is an expression that may have free occurrences of j (but no free occurrences of i)
     ///     * The expression F-1_k(j), which also may have free occurrences of j but not of i
     /// </summary>
-    private List<ForallStmtTranslationValues> InvertExpression(BoundVar i, BoundVar j, Expression R, Expression F) {
-      Contract.Requires(i != null);
-      Contract.Requires(j != null);
-      Contract.Requires(R != null);
-      Contract.Requires(F != null);
+    private List<ForallStmtTranslationValues>? InvertExpression(BoundVar i, BoundVar j, Expression R, Expression F) {
       var vals = new List<ForallStmtTranslationValues>(InvertExpressionIter(i, j, R, F));
       if (vals.Count == 0) {
         return null;
@@ -247,16 +236,12 @@ public class ForallStmtRewriter : IRewriter {
     /// See InvertExpression.
     /// </summary>
     private IEnumerable<ForallStmtTranslationValues> InvertExpressionIter(BoundVar i, BoundVar j, Expression R, Expression F) {
-      Contract.Requires(i != null);
-      Contract.Requires(j != null);
-      Contract.Requires(R != null);
-      Contract.Requires(F != null);
       F = F.Resolved;
       if (!FreeVariablesUtil.ContainsFreeVariable(F, false, i)) {
         // We're looking at R(i) && j == K.
         // We cannot invert j == K, but if we're lucky, R(i) contains a conjunct i==G.
         Expression r = Expression.CreateBoolLiteral(new AutoGeneratedOrigin(R.Origin), true);
-        Expression G = null;
+        Expression? G = null;
         foreach (var c in Expression.Conjuncts(R)) {
           if (G == null && c is BinaryExpr) {
             var bin = (BinaryExpr)c;
@@ -351,7 +336,7 @@ public class ForallStmtRewriter : IRewriter {
       return sub.Substitute(expr);
     }
 
-    List<BoundedPool>/*?*/ SubstituteBoundedPoolList(List<BoundedPool>/*?*/ list, IVariable v, Expression e) {
+    List<BoundedPool?>? SubstituteBoundedPoolList(List<BoundedPool?>? list, IVariable v, Expression e) {
       Dictionary<IVariable, Expression/*!*/> substMap = new Dictionary<IVariable, Expression>();
       Dictionary<TypeParameter, Type> typeMap = new Dictionary<TypeParameter, Type>();
       substMap.Add(v, e);

@@ -1,8 +1,6 @@
 // Copyright by the contributors to the Dafny Project
 // SPDX-License-Identifier: MIT
-#nullable disable
 
-using System.Diagnostics.Contracts;
 using Microsoft.Boogie;
 using Bpl = Microsoft.Boogie;
 using static Dafny.RewriterErrors;
@@ -12,7 +10,6 @@ namespace Dafny {
 
   public class PrintEffectEnforcement : IRewriter {
     internal PrintEffectEnforcement(ErrorReporter reporter) : base(reporter) {
-      Contract.Requires(reporter != null);
     }
 
     internal override void PostDecreasesResolve(ModuleDefinition m) {
@@ -32,7 +29,7 @@ namespace Dafny {
                 ReportError(ErrorId.rw_print_attribute_forbidden_on_functions, member.Origin, ":print attribute is not allowed on functions");
               }
               if (f.ByMethodDecl != null && Reporter.Options.EnforcePrintEffects) {
-                f.ByMethodDecl.Body.Body.ForEach(stmt => CheckNoPrintEffects(stmt, f.ByMethodDecl));
+                f.ByMethodDecl.Body!.Body.ForEach(stmt => CheckNoPrintEffects(stmt, f.ByMethodDecl));
               }
             } else if (member is MethodOrConstructor method) {
               if (hasPrintAttribute) {
@@ -53,7 +50,7 @@ namespace Dafny {
       }
     }
 
-    bool HasPrintAttribute(Attributes attrs, bool checkParameters = true) {
+    bool HasPrintAttribute(Attributes? attrs, bool checkParameters = true) {
       var printAttribute = Attributes.Find(attrs, "print");
       if (checkParameters && printAttribute != null && printAttribute.Args.Count != 0) {
         ReportError(ErrorId.rw_print_attribute_takes_no_arguments, printAttribute.Args[0].Origin, ":print attribute does not take any arguments");

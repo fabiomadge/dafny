@@ -1,4 +1,3 @@
-#nullable disable
 using System.Collections.Generic;
 using System.CommandLine;
 using System.Diagnostics.Contracts;
@@ -56,7 +55,7 @@ public class RunAllTestsMainMethod : IRewriter {
       [],
       new Specification<FrameExpression>([], null), null, null);
     mainMethod.Attributes = new Attributes("main", [], mainMethod.Attributes);
-    var defaultClass = program.DefaultModule.ModuleDef.DefaultClass;
+    var defaultClass = program.DefaultModule.ModuleDef.DefaultClass!;
     defaultClass.Members.Add(mainMethod);
   }
 
@@ -165,7 +164,7 @@ public class RunAllTestsMainMethod : IRewriter {
             continue;
           }
 
-          Expression resultVarExpr = null;
+          Expression? resultVarExpr = null;
           var lhss = new List<Expression>();
 
           // If the method returns a value, check for a failure using IsFailure() as if this
